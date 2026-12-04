@@ -1,10 +1,7 @@
 {
   "functions": {
     "api/index.ts": {
-      "includeFiles": [
-        "data/processed/**",
-        "data/raw/trains.json"
-      ],
+      "includeFiles": "data/**",
       "maxDuration": 30
     }
   },
