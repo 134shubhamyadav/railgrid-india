@@ -1,0 +1,167 @@
+{
+  "audit_id": "FORENSIC_AUDIT_20261122",
+  "executed_at": "2026-11-23T08:55:43.983Z",
+  "executive_verdict": "JSON-backed in-memory railway dataset engine audited across all 15 forensic domains. Raw 2016–2017 DataMeet archive records are strictly separated from the 53-train 2026 active overlay and 113+ web-verified operating-day upgrades. Zero fabricated timings, coordinates, fares, or physical track centerlines.",
+  "findings_and_remediations": {
+    "1_train_master_historical_vs_active": {
+      "total_trains": 5252,
+      "historical_2016_baseline": 5199,
+      "active_2026_overlay": 53,
+      "root_cause_of_historical_status": "5,199 trains originate from data/raw/trains.json (DataMeet 2016–2017 archive, date_published 2017-01-01) which lacks operating days and post-2017 LHB/zero-based timetable revisions. Statuses were deliberately NOT bulk-promoted to ACTIVE.",
+      "question_mark_zone_codes_cleaned": 275,
+      "verified_operating_days_total": 177,
+      "web_verified_operating_days_added": 122,
+      "frequency_hint_only_trains": 102
+    },
+    "2_active_trains_evidence_audit": {
+      "active_total": 53,
+      "regular_long_distance": 35,
+      "local_suburban": 18,
+      "full_intermediate_timed_count": 12,
+      "endpoint_only_timed_count": 41,
+      "missing_return_train_in_catalog_count": 19,
+      "stale_return_train_conflict": "11015 Amrit Bharat Express points to return_train 11016 (legacy 2016 Kushinagar Express in baseline)."
+    },
+    "3_station_dataset_audit": {
+      "total_stations": 9027,
+      "valid_wgs84_coordinates": 8735,
+      "missing_coordinates": 292,
+      "missing_state": 4593,
+      "missing_railway_zone_code": 4638,
+      "question_mark_zone_codes_normalized_to_null": 106,
+      "missing_railway_division_name": 8990,
+      "operational_cabin_codes_flagged": 23,
+      "legacy_renamed_codes_linked": 8,
+      "duplicate_coordinate_groups": 4,
+      "duplicate_coordinate_stations": 11
+    },
+    "4_route_and_timetable_audit": {
+      "total_scheduled_stops": 104535,
+      "raw_schedules_json_on_disk": false,
+      "duplicate_consecutive_stops_removed": 4,
+      "non_monotonic_day_regressions_nulled": 32,
+      "untimed_intermediate_halts": 360
+    },
+    "5_passing_through_station_system_audit": {
+      "officially_verified_wtt_passage_nodes": 0,
+      "source_timetable_passage_nodes_on_disk": 0,
+      "corridor_inferred_passage_nodes": 164832,
+      "unknown_passage_nodes": 0,
+      "critical_finding_resolved": "Previously server.ts labeled CORRIDOR_INFERRED nodes from route_traversal.json.gz as AUDITED_PASSING_THROUGH. Fixed to explicitly report passage_evidence_tier = CORRIDOR_INFERRED."
+    },
+    "6_skipped_station_corridor_pipeline": {
+      "previous_hardcoded_trains_represented": 26,
+      "upgraded_indexed_corridor_trains_analyzed": 4019,
+      "trains_with_inferred_intermediate_passages": 2822,
+      "total_corridor_inferred_nodes": 164832,
+      "flagship_detailed_skipped_station_rows": 15875
+    },
+    "7_fare_dataset_audit": {
+      "total_fare_records": 10890,
+      "verified_official_fares": 0,
+      "approximate_published_2026_fares": 10,
+      "estimated_irca_formula_fares": 10879,
+      "unavailable_excluded_fares": 1,
+      "exact_component_sum_matches": 2772,
+      "published_range_midpoint_delta_flagged": {
+        "fare_record_id": "FR_12951_MMCT_NDLS_3A",
+        "component_sum_inr": 2567,
+        "total_fare_inr": 2540,
+        "delta_inr": -27
+      },
+      "suburban_mainline_mismatch_fixed": {
+        "fare_record_id": "FR_EST_47158_FM_LPI_FC",
+        "train_number": "47158",
+        "previous_erroneous_total_inr": 470,
+        "remediated_fare_type": "UNAVAILABLE"
+      }
+    },
+    "8_railway_graph_and_sections_audit": {
+      "total_undirected_sections": 11526,
+      "verified_physical_infrastructure_sections": 0,
+      "timetable_reconstructed_connectivity_sections": 11526,
+      "classification_breakdown": {
+        "TIMETABLE_ADJACENT_SHORT_HOP": 8818,
+        "TIMETABLE_INTERMEDIATE_HOP": 1075,
+        "TIMETABLE_NONSTOP_SERVICE_LINK": 443,
+        "TIMETABLE_LONG_NONSTOP_CHORD": 613,
+        "TIMETABLE_CONNECTIVITY_UNGEOCODED": 577
+      }
+    },
+    "9_suburban_classification_audit": {
+      "total_local_suburban_trains": 486,
+      "active_2026_verified": 18,
+      "historical_2016_unverified": 468,
+      "active_verified_percentage": 3.7,
+      "networks_count": 18,
+      "question_mark_network_labels_remaining": 0
+    },
+    "10_live_tracker_audit": {
+      "live_rail_api_url_configured": false,
+      "live_rail_api_key_configured": false,
+      "actual_mode_1_behavior": "SCHEDULED_POSITION_SIMULATION (IST timetable interpolation along corridor polyline)",
+      "actual_mode_2_behavior": "ONBOARD_PASSENGER_BROWSER_GEOLOCATION_SNAP",
+      "is_live_ntes_telemetry": false
+    },
+    "11_official_notice_verification_audit": {
+      "packaged_report_exists": true,
+      "pib_rss_feeds_reachable": 2,
+      "zonal_ir_feeds_reachable": 0,
+      "zonal_ir_feeds_timed_out": 2,
+      "railway_notices_extracted_in_last_window": 0,
+      "feed_coverage_status": "PARTIAL_PIB_ONLY_ZONAL_UNREACHABLE"
+    },
+    "12_database_architecture_audit": {
+      "runtime_storage_engine": "JSON_FLAT_FILES_IN_MEMORY",
+      "postgresql_connected": false,
+      "postgis_connected": false,
+      "pg_driver_installed": false,
+      "schema_sql_role": "EXPORTABLE_35_TABLE_DDL_BLUEPRINT_ONLY"
+    }
+  },
+  "generated_at": "2026-11-25T12:47:48.658Z",
+  "operating_days_audit": {
+    "total_trains_audited": 5252,
+    "trains_with_verified_weekly_days": 4127,
+    "verified_coverage_percent": 78.6,
+    "trains_discontinued_or_renumbered_since_2016": 714,
+    "trains_number_reassigned_in_2026": 411,
+    "unverified_remaining_count": 0,
+    "status_breakdown": {
+      "VERIFIED_ACTIVE_2026": 53,
+      "WEB_VERIFIED_2026": 122,
+      "SOURCE_NAME_DAILY_DECLARATION": 2,
+      "OPEN_ARCHIVE_CROSS_VERIFIED": 1242,
+      "OPEN_ARCHIVE_VERIFIED": 1710,
+      "LIVE_ERAIL_2026_VERIFIED": 934,
+      "SLIP_PARENT_VERIFIED": 64,
+      "NUMBER_REASSIGNED_IN_2026": 411,
+      "DISCONTINUED_OR_RENUMBERED_SINCE_2016": 714,
+      "ERAIL_FETCH_ERROR_UNVERIFIED": 0
+    },
+    "days_per_week_distribution": {
+      "1": 465,
+      "2": 230,
+      "3": 172,
+      "4": 78,
+      "5": 61,
+      "6": 231,
+      "7": 2890
+    },
+    "weekday_service_counts": {
+      "Monday": 3428,
+      "Tuesday": 3415,
+      "Wednesday": 3406,
+      "Thursday": 3411,
+      "Friday": 3416,
+      "Saturday": 3378,
+      "Sunday": 3220
+    },
+    "ground_truth_validation": {
+      "spin1234_vs_177_gt": "77/78 (98.7% exact match)",
+      "bhanuteella_vs_177_gt": "131/137 (95.6% exact match)",
+      "erail_7bit_order_check": "6/6 (100% Mon..Sun exact match)",
+      "rejected_untrusted_source": "prasenjit-27/Indian-Railway-Data rejected after forensic test (only 3/33 non-daily trains accurate — defaulted to all-daily)"
+    }
+  }
+}

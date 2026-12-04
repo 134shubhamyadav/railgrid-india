@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Raw third-party ingestion caches (data/processed/*.json.gz is committed so the app runs out-of-the-box)
+data/raw/running_days_sources/
+data/raw/erail_2026_routes_cache.json.gz
+data/raw/trains.json

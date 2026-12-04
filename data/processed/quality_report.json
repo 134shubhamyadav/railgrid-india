@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-12-04T12:00:00.000Z",
+  "stations": {
+    "raw_count": 8990,
+    "normalized_count": 9915,
+    "valid_coordinates": 9742,
+    "missing_coordinates": 173,
+    "out_of_india_coordinates": 0,
+    "duplicate_station_codes": 0,
+    "duplicate_coordinate_groups": 4,
+    "duplicate_coordinate_stations": 11,
+    "missing_zone": 706,
+    "missing_state": 5473,
+    "operational_cabin_codes": 23,
+    "renamed_legacy_codes_flagged": 8,
+    "modern_verified_additions": 779,
+    "sample_anomalies": [
+      {
+        "code": "ABW,DHH,FLM,NGTG",
+        "issue": "IDENTICAL_COORDINATES",
+        "detail": "Shared point 26.07078,89.58688"
+      },
+      {
+        "code": "RRP,OND",
+        "issue": "IDENTICAL_COORDINATES",
+        "detail": "Shared point 22.44096,86.16421"
+      },
+      {
+        "code": "VTG,COB,DWT",
+        "issue": "IDENTICAL_COORDINATES",
+        "detail": "Shared point 26.30297,89.66531"
+      },
+      {
+        "code": "BWC,FSW",
+        "issue": "IDENTICAL_COORDINATES",
+        "detail": "Shared point 29.91998,74.02989"
+      }
+    ],
+    "missing_division": 1309,
+    "question_mark_zones_cleaned": 106
+  },
+  "trains": {
+    "raw_count": 5208,
+    "normalized_count": 17503,
+    "duplicate_train_numbers": 0,
+    "leading_zero_train_numbers": 1885,
+    "missing_distance": 29,
+    "missing_route_in_schedules": 0,
+    "special_number_pattern_trains": 1885,
+    "missing_operating_days_in_baseline": 845,
+    "modern_verified_overlay": 15213,
+    "type_distribution": {
+      "Special": 1549,
+      "Rajdhani": 57,
+      "DEMU": 701,
+      "Suburban": 6188,
+      "MEMU": 1746,
+      "Humsafar": 79,
+      "Vande Bharat": 180,
+      "Amrit Bharat": 75,
+      "Garib Rath": 78,
+      "Shatabdi": 49,
+      "Tejas": 13,
+      "Express": 2314,
+      "Superfast": 1417,
+      "Mail": 38,
+      "Jan Shatabdi": 57,
+      "Sampark Kranti": 38,
+      "Duronto": 54,
+      "Double Decker": 6,
+      "Antyodaya": 17,
+      "Passenger": 2779,
+      "Namo Bharat Rapid Rail": 4,
+      "Unknown": 3,
+      "Other": 4
+    },
+    "service_type_distribution": {
+      "SPECIAL": 1694,
+      "LOCAL_SUBURBAN": 8639,
+      "REGULAR": 7113
+    },
+    "verified_operating_days_count": 16658,
+    "web_verified_operating_days_added": 122,
+    "frequency_hint_only_count": 102,
+    "question_mark_zones_cleaned": 275,
+    "active_full_timed_count": 15205,
+    "active_endpoint_only_timed_count": 6,
+    "operating_days_status_breakdown": {
+      "VERIFIED_ACTIVE_2026": 15215,
+      "NUMBER_REASSIGNED_IN_2026": 132,
+      "DISCONTINUED_OR_RENUMBERED_SINCE_2016": 713,
+      "LIVE_ERAIL_2026_VERIFIED": 506,
+      "OPEN_ARCHIVE_VERIFIED": 778,
+      "SOURCE_NAME_DAILY_DECLARATION": 2,
+      "SLIP_PARENT_VERIFIED": 64,
+      "OPEN_ARCHIVE_CROSS_VERIFIED": 34,
+      "WEB_VERIFIED_2026": 2
+    },
+    "operating_days_frequency_distribution": {
+      "1": 3052,
+      "2": 654,
+      "3": 400,
+      "4": 136,
+      "5": 248,
+      "6": 1634,
+      "7": 10477
+    },
+    "active_partial_timed_count": 2,
+    "active_2026_count": 15270,
+    "historical_archived_count": 2233
+  },
+  "schedules": {
+    "raw_row_count": 417080,
+    "normalized_stop_count": 337927,
+    "distinct_trains_in_schedules": 17446,
+    "orphan_station_codes": 0,
+    "missing_day_rows": 22561,
+    "midnight_halt_transitions": 121,
+    "invalid_time_rows": 6,
+    "duplicate_consecutive_stops": 314,
+    "duplicate_consecutive_stops_removed_in_forensic_audit": 4,
+    "non_monotonic_day_regressions_nulled": 32,
+    "untimed_intermediate_halts_count": 360
+  },
+  "graph": {
+    "verified_directed_edges": 36632,
+    "verified_undirected_sections": 18316,
+    "connected_stations": 9102,
+    "skipped_station_corridors_analyzed": 10487,
+    "physical_infrastructure_verified_sections": 0,
+    "timetable_reconstructed_sections": 18316,
+    "section_classification_breakdown": {
+      "TIMETABLE_ADJACENT_SHORT_HOP": 15311,
+      "TIMETABLE_INTERMEDIATE_HOP": 2175,
+      "TIMETABLE_NONSTOP_SERVICE_LINK": 525,
+      "TIMETABLE_LONG_NONSTOP_CHORD": 170,
+      "TIMETABLE_CONNECTIVITY_UNGEOCODED": 135
+    },
+    "total_corridor_inferred_passing_nodes": 699345
+  },
+  "halt_audit": {
+    "audit_date": "2026-11-22",
+    "total_raw_rows_audited": 417080,
+    "origin_nodes": 5252,
+    "destination_nodes": 5252,
+    "verified_scheduled_halts": 94031,
+    "reclassified_to_passing_through_zero_halt": 0,
+    "reclassified_to_passing_through_untimed": 0,
+    "corridor_inferred_passing_nodes_retained": 164832,
+    "reclassified_to_operational_or_cabin": 0,
+    "reclassified_to_unknown_ambiguous": 0,
+    "duplicate_consecutive_removed": 4,
+    "total_corrections_applied": 489,
+    "forensic_reconciliation_note": "In the initial ETL over data/raw/schedules.json (417,080 raw rows, no longer stored on disk), 312,537 non-halt rows were stripped to produce routes.json (104,535 stops across 5,252 trains). Every PASSING_THROUGH node currently stored in route_traversal.json.gz is CORRIDOR_INFERRED (0 officially verified WTT passages; 0 retained raw source-timetable passing rows)."
+  },
+  "fares": {
+    "total_records": 24007,
+    "verified_official_fare_records": 0,
+    "approximate_cross_verified_records": 10,
+    "estimated_irca_formula_records": 23996,
+    "unavailable_or_excluded_records": 1,
+    "trains_with_unavailable_fares": 22,
+    "negative_fare_errors": 0,
+    "duplicate_fare_errors": 0,
+    "class_mismatch_errors": 0,
+    "component_consistency_passed": 5327,
+    "published_range_midpoint_component_variances": 18680,
+    "suburban_mainline_formula_exclusions": 1
+  },
+  "suburban_ingestion": {
+    "last_run_id": "SUB_SCAN_20261125122712",
+    "last_run_at": "2026-11-25T12:27:12.182Z",
+    "local_suburban_total": 8193,
+    "long_distance_regular_total": 7305,
+    "special_services_total": 1948,
+    "network_count": 46
+  }
+}
