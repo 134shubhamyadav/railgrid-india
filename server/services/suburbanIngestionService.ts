@@ -318,20 +318,25 @@ export function runSuburbanIngestionScan(
     };
   }
 
-  if (persistToDisk) {
-    const processedDir = path.resolve('data/processed');
-    const gzTrainsPath = path.join(processedDir, 'trains.json.gz');
-    if (fs.existsSync(gzTrainsPath)) {
-      const tmp = `${gzTrainsPath}.tmp`;
-      fs.writeFileSync(tmp, zlib.gzipSync(JSON.stringify(trains), { level: 6 }));
-      fs.renameSync(tmp, gzTrainsPath);
-    } else {
-      writeJsonAtomic(path.join(processedDir, 'trains.json'), trains);
+  const isReadOnlyRuntime = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (persistToDisk && !isReadOnlyRuntime) {
+    try {
+      const processedDir = path.join(process.cwd(), 'data', 'processed');
+      const gzTrainsPath = path.join(processedDir, 'trains.json.gz');
+      if (fs.existsSync(gzTrainsPath)) {
+        const tmp = `${gzTrainsPath}.tmp`;
+        fs.writeFileSync(tmp, zlib.gzipSync(JSON.stringify(trains), { level: 6 }));
+        fs.renameSync(tmp, gzTrainsPath);
+      } else {
+        writeJsonAtomic(path.join(processedDir, 'trains.json'), trains);
+      }
+      if (qualityReport) {
+        writeJsonAtomic(path.join(processedDir, 'quality_report.json'), qualityReport);
+      }
+      writeJsonAtomic(path.join(processedDir, 'suburban_ingestion_report.json'), report);
+    } catch (err) {
+      console.warn('[SuburbanIngest] Skipping disk persistence on read-only filesystem:', err);
     }
-    if (qualityReport) {
-      writeJsonAtomic(path.join(processedDir, 'quality_report.json'), qualityReport);
-    }
-    writeJsonAtomic(path.join(processedDir, 'suburban_ingestion_report.json'), report);
   }
 
   return report;

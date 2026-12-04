@@ -28,6 +28,9 @@
     "open-data"
   ],
   "description": "Open-source Indian Railways journey planner, geospatial station atlas, 2026 timetable explorer, and dynamic booking-window fare & confirmation forecast engine.",
+  "engines": {
+    "node": "22.x"
+  },
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -39,7 +42,6 @@
     "sync:latest": "node scripts/refresh_december_2026_live.mjs"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/leaflet": "^1.9.22",
     "@vitejs/plugin-react": "^6.1.1",

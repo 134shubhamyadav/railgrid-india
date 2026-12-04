@@ -309,12 +309,21 @@ async function fetchAllowlistedFeed(feed: (typeof OFFICIAL_NOTICE_FEEDS)[number]
 }
 
 function writeReportAtomic(report: NoticeVerificationReport) {
-  const baseDir = path.resolve('data/processed');
-  const targetPath = path.join(baseDir, 'notice_verification_report.json');
-  if (!targetPath.startsWith(baseDir + path.sep)) return;
-  const tmpPath = `${targetPath}.tmp-${process.pid}-${Date.now()}`;
-  fs.writeFileSync(tmpPath, JSON.stringify(report, null, 2), 'utf8');
-  fs.renameSync(tmpPath, targetPath);
+  const isReadOnlyRuntime = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  try {
+    if (isReadOnlyRuntime) {
+      fs.writeFileSync('/tmp/notice_verification_report.json', JSON.stringify(report, null, 2), 'utf8');
+      return;
+    }
+    const baseDir = path.join(process.cwd(), 'data', 'processed');
+    const targetPath = path.join(baseDir, 'notice_verification_report.json');
+    if (!targetPath.startsWith(baseDir + path.sep)) return;
+    const tmpPath = `${targetPath}.tmp-${process.pid}-${Date.now()}`;
+    fs.writeFileSync(tmpPath, JSON.stringify(report, null, 2), 'utf8');
+    fs.renameSync(tmpPath, targetPath);
+  } catch (err) {
+    console.warn('[NoticeVerifier] Skipping disk persistence on read-only filesystem:', err);
+  }
 }
 
 export class NoticeVerificationService {

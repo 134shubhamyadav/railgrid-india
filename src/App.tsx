@@ -57,12 +57,18 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/overview').then((r) => {
-        if (!r.ok) throw new Error('Failed to load overview');
+      fetch('/api/overview').then(async (r) => {
+        if (!r.ok) {
+          const text = await r.text().catch(() => '');
+          throw new Error(`Failed to load overview (HTTP ${r.status}${text ? `: ${text.slice(0, 120)}` : ''})`);
+        }
         return r.json();
       }),
-      fetch('/api/stations/geo').then((r) => {
-        if (!r.ok) throw new Error('Failed to load geo coordinates');
+      fetch('/api/stations/geo').then(async (r) => {
+        if (!r.ok) {
+          const text = await r.text().catch(() => '');
+          throw new Error(`Failed to load geo coordinates (HTTP ${r.status}${text ? `: ${text.slice(0, 120)}` : ''})`);
+        }
         return r.json();
       })
     ])
