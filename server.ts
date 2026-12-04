@@ -1,9 +1,9 @@
 import express from 'express';
+import type { Express } from 'express';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import JSZip from 'jszip';
-import { createServer as createViteServer } from 'vite';
 import {
   PHASE1_SOURCE_INVENTORY,
   OFFICIAL_RAILWAY_ZONES,
@@ -171,7 +171,8 @@ interface RailwaySection {
   geometry_status?: string;
 }
 
-const PROCESSED_DIR = path.resolve('data/processed');
+const IS_VERCEL = process.env.VERCEL === '1';
+const PROCESSED_DIR = path.join(process.cwd(), 'data', 'processed');
 
 function loadProcessedJson<T>(baseName: string): T {
   const gzPath = path.join(PROCESSED_DIR, `${baseName}.json.gz`);
@@ -182,12 +183,13 @@ function loadProcessedJson<T>(baseName: string): T {
   return JSON.parse(fs.readFileSync(plainPath, 'utf8')) as T;
 }
 
-// Load normalized datasets into memory for sub-10ms analytical & journey queries
+// Load the compact datasets needed by the common API paths. Large audit indexes are
+// exposed through lazy proxies below so Vercel cold starts do not inflate memory.
 console.log('[Server] Loading normalized & audited Indian Railways datasets...');
 const stations: ProcessedStation[] = loadProcessedJson<ProcessedStation[]>('stations');
 const trains: ProcessedTrain[] = loadProcessedJson<ProcessedTrain[]>('trains');
 const routesByTrain: Record<string, RouteStop[]> = loadProcessedJson<Record<string, RouteStop[]>>('routes');
-const traversalByTrain: Record<string, TraversalNode[]> = (() => {
+function loadTraversalByTrain(): Record<string, TraversalNode[]> {
   const gzPath = path.join(PROCESSED_DIR, 'route_traversal.json.gz');
   const plainPath = path.join(PROCESSED_DIR, 'route_traversal.json');
   if (fs.existsSync(gzPath)) {
@@ -214,11 +216,65 @@ const traversalByTrain: Record<string, TraversalNode[]> = (() => {
     }));
   }
   return fallback;
-})();
+}
+
+let traversalData: Record<string, TraversalNode[]> | null = IS_VERCEL ? null : loadTraversalByTrain();
+const traversalByTrain = new Proxy({} as Record<string, TraversalNode[]>, {
+  get(_target, property: string | symbol) {
+    const loaded = traversalData || loadTraversalByTrain();
+    traversalData = loaded;
+    return loaded[property as keyof typeof loaded];
+  },
+  ownKeys() {
+    return Reflect.ownKeys(traversalData || (traversalData = loadTraversalByTrain()));
+  },
+  getOwnPropertyDescriptor(_target, property: string | symbol) {
+    const loaded = traversalData || loadTraversalByTrain();
+    traversalData = loaded;
+    const descriptor = Object.getOwnPropertyDescriptor(loaded, property);
+    return descriptor ? { ...descriptor, configurable: true } : undefined;
+  }
+});
 const trainFares: TrainFareRecord[] = loadProcessedJson<TrainFareRecord[]>('train_fares');
-const correctionLog: { summary: any; sample_records: any[] } = loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
+let correctionLogData: { summary: any; sample_records: any[] } | null = IS_VERCEL ? null : loadProcessedJson('correction_log');
+const correctionLog = new Proxy({} as { summary: any; sample_records: any[] }, {
+  get(_target, property: string | symbol) {
+    const loaded = correctionLogData || loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
+    correctionLogData = loaded;
+    return loaded[property as keyof typeof loaded];
+  },
+  ownKeys() {
+    const loaded = correctionLogData || loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
+    correctionLogData = loaded;
+    return Reflect.ownKeys(loaded);
+  },
+  getOwnPropertyDescriptor(_target, property: string | symbol) {
+    const loaded = correctionLogData || loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
+    correctionLogData = loaded;
+    const descriptor = Object.getOwnPropertyDescriptor(loaded, property);
+    return descriptor ? { ...descriptor, configurable: true } : undefined;
+  }
+});
 const sections: RailwaySection[] = loadProcessedJson<RailwaySection[]>('sections');
-const precomputedSkipped: Record<string, any[]> = loadProcessedJson<Record<string, any[]>>('skipped_stations');
+let precomputedSkippedData: Record<string, any[]> | null = IS_VERCEL ? null : loadProcessedJson('skipped_stations');
+const precomputedSkipped = new Proxy({} as Record<string, any[]>, {
+  get(_target, property: string | symbol) {
+    const loaded = precomputedSkippedData || loadProcessedJson<Record<string, any[]>>('skipped_stations');
+    precomputedSkippedData = loaded;
+    return loaded[property as keyof typeof loaded];
+  },
+  ownKeys() {
+    const loaded = precomputedSkippedData || loadProcessedJson<Record<string, any[]>>('skipped_stations');
+    precomputedSkippedData = loaded;
+    return Reflect.ownKeys(loaded);
+  },
+  getOwnPropertyDescriptor(_target, property: string | symbol) {
+    const loaded = precomputedSkippedData || loadProcessedJson<Record<string, any[]>>('skipped_stations');
+    precomputedSkippedData = loaded;
+    const descriptor = Object.getOwnPropertyDescriptor(loaded, property);
+    return descriptor ? { ...descriptor, configurable: true } : undefined;
+  }
+});
 const qualityReport: any = loadProcessedJson<any>('quality_report');
 const forensicAuditReport: any = fs.existsSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'))
   ? JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'), 'utf8'))
@@ -258,13 +314,16 @@ try {
 }
 
 // Hydrate in-process SQLite 3 relational database (5 normalized B-tree indexed tables)
-const sqliteSummary = sqliteRailStore.init({
-  stations,
-  trains,
-  routesByTrain,
-  trainFares,
-  sections
-});
+const sqliteSummary = IS_VERCEL
+  ? {
+      active: false,
+      engine: 'JSON flat files',
+      tables: {},
+      indexes: 0,
+      total_rows: 0,
+      load_time_ms: 0
+    }
+  : sqliteRailStore.init({ stations, trains, routesByTrain, trainFares, sections });
 
 // Build fast in-memory indexes
 const stationByCode = new Map<string, ProcessedStation>();
@@ -288,7 +347,7 @@ const noticeVerifier = new NoticeVerificationService(
   () => trainByNumber,
   30
 );
-noticeVerifier.startBackgroundScheduler();
+if (!IS_VERCEL) noticeVerifier.startBackgroundScheduler();
 
 // Strict passenger boarding/alighting eligibility check (bars operational cabins, goods yards, freight nodes)
 function isPassengerBoardingStation(code: string): boolean {
@@ -316,7 +375,9 @@ for (const [tNum, stops] of Object.entries(routesByTrain)) {
 // Inverted index 2: station_code -> trains passing through without passenger halt (from audited route_traversal.json)
 const passingAtStation = new Map<string, Array<{ train_number: string; travIndex: number }>>();
 const traversalAtStation = new Map<string, Array<{ train_number: string; travIndex: number }>>();
-for (const [tNum, nodes] of Object.entries(traversalByTrain)) {
+function rebuildTraversalIndexes(): void {
+  if (traversalAtStation.size > 0 || passingAtStation.size > 0) return;
+  for (const [tNum, nodes] of Object.entries(traversalByTrain)) {
   for (let i = 0; i < nodes.length; i++) {
     const code = nodes[i].code.toUpperCase();
     if (!traversalAtStation.has(code)) traversalAtStation.set(code, []);
@@ -327,6 +388,8 @@ for (const [tNum, nodes] of Object.entries(traversalByTrain)) {
     }
   }
 }
+}
+if (!IS_VERCEL) rebuildTraversalIndexes();
 
 // Fare indexes: by train_number and by origin->destination station codes
 const faresByTrain = new Map<string, TrainFareRecord[]>();
@@ -417,6 +480,9 @@ function toCsv(headers: string[], rows: Array<Record<string, unknown>>): string 
 
 // Dynamically compute corridor-verified skipped stations for any train
 function computeSkippedStationsForTrain(trainNumber: string): any[] {
+  if (IS_VERCEL && !precomputedSkippedData) {
+    precomputedSkippedData = loadProcessedJson<Record<string, any[]>>('skipped_stations');
+  }
   if (precomputedSkipped[trainNumber]) return precomputedSkipped[trainNumber];
   const stops = routesByTrain[trainNumber] || [];
   if (stops.length < 2) return [];
@@ -567,12 +633,28 @@ console.log(
   `[Server] Loaded ${stations.length} stations, ${trains.length} trains, ${sections.length} railway sections, ${trainFares.length} fare records.`
 );
 
-async function startServer() {
-  const app = express();
+export const app = express();
+let appInitialization: Promise<Express> | null = null;
+
+async function initializeApp(): Promise<Express> {
   app.use(express.json());
+
+  // Keep the common shell endpoints fast and memory-light on Vercel. The large
+  // traversal/skipped-station indexes are loaded only by routes that need them.
+  app.use('/api', (req, _res, next) => {
+    if (
+      IS_VERCEL &&
+      (/^\/(trains|journey|corridor|live|graph|export|suburban)/.test(req.path) || req.path === '/sql/status')
+    ) {
+      if (!traversalData) traversalData = loadTraversalByTrain();
+      rebuildTraversalIndexes();
+    }
+    next();
+  });
 
   // 1. Overview & Phase 1 Inventory
   app.get('/api/overview', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     const zoneStationCounts: Record<string, number> = {};
     for (const s of stations) {
       if (s.railway_zone_code) {
@@ -644,7 +726,15 @@ async function startServer() {
     if (!indiaStatesGeoJson) {
       return res.status(404).json({ error: 'India administrative boundaries GeoJSON is not available on disk.' });
     }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.json(indiaStatesGeoJson);
+  });
+
+  app.get('/api/geo/india-states', (_req, res) => {
+    if (!indiaStatesGeoJson) {
+      return res.status(404).json({ error: 'India administrative boundaries GeoJSON is not available on disk.' });
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.json(indiaStatesGeoJson);
   });
 
@@ -653,7 +743,7 @@ async function startServer() {
     if (!indiaDistrictsGeoJson || !indiaDistrictsGzBuffer) {
       return res.status(404).json({ error: 'India district boundaries GeoJSON is not available on disk.' });
     }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
     const acceptEnc = String(req.headers['accept-encoding'] || '');
     if (acceptEnc.includes('gzip')) {
@@ -708,6 +798,7 @@ async function startServer() {
 
   // 3. Compact Geospatial Payload for ALL Geocoded Stations across India (Canvas Map)
   app.get('/api/stations/geo', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     const points = [];
     for (const s of stations) {
       if (s.latitude !== null && s.longitude !== null) {
@@ -2906,24 +2997,34 @@ async function startServer() {
 
   // Mount Vite middleware in development or serve built dist/ in production
   const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  if (!process.env.VERCEL && !isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa'
     });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve('dist');
+    app.use(vite.middlewares as express.RequestHandler);
+  } else if (!process.env.VERCEL) {
+    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  const PORT = 3000;
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] RailGrid India Data Engine running on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-startServer();
+export function createApp(): Promise<Express> {
+  if (!appInitialization) appInitialization = initializeApp();
+  return appInitialization;
+}
+
+if (!process.env.VERCEL) {
+  createApp().then((server) => {
+    const port = Number(process.env.PORT) || 3000;
+    server.listen(port, '0.0.0.0', () => {
+      console.log(`[Server] RailGrid India Data Engine running on http://0.0.0.0:${port}`);
+    });
+  });
+}
