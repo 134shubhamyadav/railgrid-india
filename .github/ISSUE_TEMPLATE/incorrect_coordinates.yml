@@ -1,0 +1,24 @@
+name: Incorrect Station Coordinates
+description: Report inaccurate or missing WGS84 latitude/longitude for a station.
+labels: ["data-correction", "geospatial"]
+body:
+  - type: input
+    id: station_code
+    attributes:
+      label: Station Code
+      placeholder: "e.g., PUNE"
+    validations:
+      required: true
+  - type: input
+    id: corrected_coords
+    attributes:
+      label: Verified WGS84 Coordinates (lat, lon)
+      placeholder: "e.g., 18.5289, 73.8744"
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Verification source (OpenStreetMap / Wikidata QID / Survey map)
+    validations:
+      required: true

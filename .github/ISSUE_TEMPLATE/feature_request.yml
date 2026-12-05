@@ -1,0 +1,16 @@
+name: Feature Request
+description: Propose a new open-data artifact, API endpoint, SDK capability, or UI improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or developer use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true

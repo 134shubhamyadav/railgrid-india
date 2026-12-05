@@ -1,0 +1,619 @@
+{
+  "dataset_version": "2026.12.04",
+  "generated_at": "2026-12-05T05:02:32.997Z",
+  "count": 68,
+  "divisions": [
+    {
+      "division_id": "DIV_BB",
+      "division_code": "BB",
+      "division_name": "Mumbai (CR)",
+      "zone_code": "CR",
+      "headquarters": "Mumbai CSMT",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BSL",
+      "division_code": "BSL",
+      "division_name": "Bhusawal",
+      "zone_code": "CR",
+      "headquarters": "Bhusawal",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_NGP-CR",
+      "division_code": "NGP-CR",
+      "division_name": "Nagpur (CR)",
+      "zone_code": "CR",
+      "headquarters": "Nagpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_PA",
+      "division_code": "PA",
+      "division_name": "Pune",
+      "zone_code": "CR",
+      "headquarters": "Pune",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SUR",
+      "division_code": "SUR",
+      "division_name": "Solapur",
+      "zone_code": "CR",
+      "headquarters": "Solapur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_ASN",
+      "division_code": "ASN",
+      "division_name": "Asansol",
+      "zone_code": "ER",
+      "headquarters": "Asansol",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_HWH",
+      "division_code": "HWH",
+      "division_name": "Howrah",
+      "zone_code": "ER",
+      "headquarters": "Howrah",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_MLDT",
+      "division_code": "MLDT",
+      "division_name": "Malda",
+      "zone_code": "ER",
+      "headquarters": "Malda",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SDAH",
+      "division_code": "SDAH",
+      "division_name": "Sealdah",
+      "zone_code": "ER",
+      "headquarters": "Sealdah",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_DNR",
+      "division_code": "DNR",
+      "division_name": "Danapur",
+      "zone_code": "ECR",
+      "headquarters": "Danapur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_DHN",
+      "division_code": "DHN",
+      "division_name": "Dhanbad",
+      "zone_code": "ECR",
+      "headquarters": "Dhanbad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_DDU",
+      "division_code": "DDU",
+      "division_name": "Pt. Deen Dayal Upadhyaya",
+      "zone_code": "ECR",
+      "headquarters": "Pt. Deen Dayal Upadhyaya (formerly Mughalsarai)",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SPJ",
+      "division_code": "SPJ",
+      "division_name": "Samastipur",
+      "zone_code": "ECR",
+      "headquarters": "Samastipur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SEE",
+      "division_code": "SEE",
+      "division_name": "Sonpur",
+      "zone_code": "ECR",
+      "headquarters": "Sonpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_KUR",
+      "division_code": "KUR",
+      "division_name": "Khurda Road",
+      "zone_code": "ECoR",
+      "headquarters": "Khurda Road",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SBP",
+      "division_code": "SBP",
+      "division_name": "Sambalpur",
+      "zone_code": "ECoR",
+      "headquarters": "Sambalpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_WAT",
+      "division_code": "WAT",
+      "division_name": "Waltair",
+      "zone_code": "ECoR",
+      "headquarters": "Visakhapatnam",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_UMB",
+      "division_code": "UMB",
+      "division_name": "Ambala",
+      "zone_code": "NR",
+      "headquarters": "Ambala",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_DLI",
+      "division_code": "DLI",
+      "division_name": "Delhi",
+      "zone_code": "NR",
+      "headquarters": "New Delhi",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_FZR",
+      "division_code": "FZR",
+      "division_name": "Firozpur",
+      "zone_code": "NR",
+      "headquarters": "Firozpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_LKO-NR",
+      "division_code": "LKO-NR",
+      "division_name": "Lucknow (NR)",
+      "zone_code": "NR",
+      "headquarters": "Lucknow",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_MB",
+      "division_code": "MB",
+      "division_name": "Moradabad",
+      "zone_code": "NR",
+      "headquarters": "Moradabad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_AGC",
+      "division_code": "AGC",
+      "division_name": "Agra",
+      "zone_code": "NCR",
+      "headquarters": "Agra",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_JHS",
+      "division_code": "JHS",
+      "division_name": "Jhansi",
+      "zone_code": "NCR",
+      "headquarters": "Jhansi",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_PRYJ",
+      "division_code": "PRYJ",
+      "division_name": "Prayagraj",
+      "zone_code": "NCR",
+      "headquarters": "Prayagraj (formerly Allahabad)",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_IZN",
+      "division_code": "IZN",
+      "division_name": "Izzatnagar",
+      "zone_code": "NER",
+      "headquarters": "Izzatnagar",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_LJN",
+      "division_code": "LJN",
+      "division_name": "Lucknow (NER)",
+      "zone_code": "NER",
+      "headquarters": "Lucknow",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BSB",
+      "division_code": "BSB",
+      "division_name": "Varanasi",
+      "zone_code": "NER",
+      "headquarters": "Varanasi",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_APDJ",
+      "division_code": "APDJ",
+      "division_name": "Alipurduar",
+      "zone_code": "NFR",
+      "headquarters": "Alipurduar",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_KIR",
+      "division_code": "KIR",
+      "division_name": "Katihar",
+      "zone_code": "NFR",
+      "headquarters": "Katihar",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_LMG",
+      "division_code": "LMG",
+      "division_name": "Lumding",
+      "zone_code": "NFR",
+      "headquarters": "Lumding",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_RNY",
+      "division_code": "RNY",
+      "division_name": "Rangiya",
+      "zone_code": "NFR",
+      "headquarters": "Rangiya",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_TSK",
+      "division_code": "TSK",
+      "division_name": "Tinsukia",
+      "zone_code": "NFR",
+      "headquarters": "Tinsukia",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_AII",
+      "division_code": "AII",
+      "division_name": "Ajmer",
+      "zone_code": "NWR",
+      "headquarters": "Ajmer",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BKN",
+      "division_code": "BKN",
+      "division_name": "Bikaner",
+      "zone_code": "NWR",
+      "headquarters": "Bikaner",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_JP",
+      "division_code": "JP",
+      "division_name": "Jaipur",
+      "zone_code": "NWR",
+      "headquarters": "Jaipur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_JU",
+      "division_code": "JU",
+      "division_name": "Jodhpur",
+      "zone_code": "NWR",
+      "headquarters": "Jodhpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_MAS",
+      "division_code": "MAS",
+      "division_name": "Chennai",
+      "zone_code": "SR",
+      "headquarters": "Chennai",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_MDU",
+      "division_code": "MDU",
+      "division_name": "Madurai",
+      "zone_code": "SR",
+      "headquarters": "Madurai",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_PGT",
+      "division_code": "PGT",
+      "division_name": "Palakkad",
+      "zone_code": "SR",
+      "headquarters": "Palakkad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SA",
+      "division_code": "SA",
+      "division_name": "Salem",
+      "zone_code": "SR",
+      "headquarters": "Salem",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_TVC",
+      "division_code": "TVC",
+      "division_name": "Thiruvananthapuram",
+      "zone_code": "SR",
+      "headquarters": "Thiruvananthapuram",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_TPJ",
+      "division_code": "TPJ",
+      "division_name": "Tiruchchirappalli",
+      "zone_code": "SR",
+      "headquarters": "Tiruchchirappalli",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_GTL",
+      "division_code": "GTL",
+      "division_name": "Guntakal",
+      "zone_code": "SCR",
+      "headquarters": "Guntakal",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_GNT",
+      "division_code": "GNT",
+      "division_name": "Guntur",
+      "zone_code": "SCR",
+      "headquarters": "Guntur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_HYB",
+      "division_code": "HYB",
+      "division_name": "Hyderabad",
+      "zone_code": "SCR",
+      "headquarters": "Hyderabad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_NED",
+      "division_code": "NED",
+      "division_name": "Nanded",
+      "zone_code": "SCR",
+      "headquarters": "Nanded",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SC",
+      "division_code": "SC",
+      "division_name": "Secunderabad",
+      "zone_code": "SCR",
+      "headquarters": "Secunderabad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BZA",
+      "division_code": "BZA",
+      "division_name": "Vijayawada",
+      "zone_code": "SCR",
+      "headquarters": "Vijayawada",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_ADA",
+      "division_code": "ADA",
+      "division_name": "Adra",
+      "zone_code": "SER",
+      "headquarters": "Adra",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_CKP",
+      "division_code": "CKP",
+      "division_name": "Chakradharpur",
+      "zone_code": "SER",
+      "headquarters": "Chakradharpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_KGP",
+      "division_code": "KGP",
+      "division_name": "Kharagpur",
+      "zone_code": "SER",
+      "headquarters": "Kharagpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_RNC",
+      "division_code": "RNC",
+      "division_name": "Ranchi",
+      "zone_code": "SER",
+      "headquarters": "Ranchi",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BSP",
+      "division_code": "BSP",
+      "division_name": "Bilaspur",
+      "zone_code": "SECR",
+      "headquarters": "Bilaspur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_NGP-SECR",
+      "division_code": "NGP-SECR",
+      "division_name": "Nagpur (SECR)",
+      "zone_code": "SECR",
+      "headquarters": "Nagpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_R",
+      "division_code": "R",
+      "division_name": "Raipur",
+      "zone_code": "SECR",
+      "headquarters": "Raipur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_SBC",
+      "division_code": "SBC",
+      "division_name": "Bengaluru",
+      "zone_code": "SWR",
+      "headquarters": "Bengaluru",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_UBL",
+      "division_code": "UBL",
+      "division_name": "Hubballi",
+      "zone_code": "SWR",
+      "headquarters": "Hubballi",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_MYS",
+      "division_code": "MYS",
+      "division_name": "Mysuru",
+      "zone_code": "SWR",
+      "headquarters": "Mysuru",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_ADI",
+      "division_code": "ADI",
+      "division_name": "Ahmedabad",
+      "zone_code": "WR",
+      "headquarters": "Ahmedabad",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BVP",
+      "division_code": "BVP",
+      "division_name": "Bhavnagar",
+      "zone_code": "WR",
+      "headquarters": "Bhavnagar",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BCT",
+      "division_code": "BCT",
+      "division_name": "Mumbai Central",
+      "zone_code": "WR",
+      "headquarters": "Mumbai Central",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_RJT",
+      "division_code": "RJT",
+      "division_name": "Rajkot",
+      "zone_code": "WR",
+      "headquarters": "Rajkot",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_RTM",
+      "division_code": "RTM",
+      "division_name": "Ratlam",
+      "zone_code": "WR",
+      "headquarters": "Ratlam",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BRC",
+      "division_code": "BRC",
+      "division_name": "Vadodara",
+      "zone_code": "WR",
+      "headquarters": "Vadodara",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_BPL",
+      "division_code": "BPL",
+      "division_name": "Bhopal",
+      "zone_code": "WCR",
+      "headquarters": "Bhopal",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_JBP",
+      "division_code": "JBP",
+      "division_name": "Jabalpur",
+      "zone_code": "WCR",
+      "headquarters": "Jabalpur",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    },
+    {
+      "division_id": "DIV_KOTA",
+      "division_code": "KOTA",
+      "division_name": "Kota",
+      "zone_code": "WCR",
+      "headquarters": "Kota",
+      "source": "Ministry of Railways 68-Division Roster",
+      "verification_status": "VERIFIED_OFFICIAL"
+    }
+  ]
+}

@@ -39,6 +39,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "validate:data": "node scripts/data-validation/validate_datasets.mjs",
+    "build:datasets": "node scripts/build_open_data_distribution.mjs",
+    "build:release-artifacts": "node scripts/build_open_data_distribution.mjs --with-sqlite",
+    "test": "node --test tests/*.test.mjs packages/sdk/test/*.test.mjs",
     "sync:latest": "node scripts/refresh_december_2026_live.mjs"
   },
   "dependencies": {

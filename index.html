@@ -3,19 +3,127 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RailGrid India — Indian Railways Planner, Timetables &amp; Open Atlas</title>
-    <meta name="description" content="Open-source Indian Railways journey planner, 2026 timetables, interactive India station atlas with state and district borders, dynamic 60-day and Tatkal fare forecast, live IST tracking, and SQL/GeoJSON datasets." />
-    <meta property="og:title" content="RailGrid India — Indian Railways Planner, Timetables &amp; Open Atlas" />
-    <meta property="og:description" content="Open-source Indian Railways journey planner, 2026 timetables, interactive India station atlas, dynamic 60-day and Tatkal fare forecast, and downloadable open datasets." />
+    <title>RailGrid India — Indian Railways Open-Data Platform, Timetables &amp; Atlas</title>
+    <meta
+      name="description"
+      content="Open-source Indian Railways dataset platform, REST API v1, journey planner, 9,915 stations, 17,503 trains (15,270 active 2026), 337,927 stops, geospatial atlas, and reproducible CSV/JSON/GeoJSON/SQLite exports."
+    />
+    <meta
+      name="keywords"
+      content="Indian Railways open data, railway dataset, Indian railway stations CSV, train timetable API, railway GeoJSON, RailGrid India, Indian train routes"
+    />
+    <meta name="author" content="Shubham Yadav" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://railgridindia.vercel.app/" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RailGrid India" />
+    <meta property="og:url" content="https://railgridindia.vercel.app/" />
+    <meta property="og:title" content="RailGrid India — Indian Railways Open-Data Platform &amp; Atlas" />
+    <meta
+      property="og:description"
+      content="Verified Indian Railways stations (9,915), trains (17,503), timetables (337,927 stops), REST API v1, and standalone CSV/JSON/GeoJSON datasets."
+    />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RailGrid India — Indian Railways Open-Data Platform &amp; Atlas" />
+    <meta
+      name="twitter:description"
+      content="Explore 9,915 Indian railway stations, 17,503 trains, 337,927 stops, REST API v1, and downloadable open datasets."
+    />
+
+    <!-- Structured Data: WebApplication + Open Dataset (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "RailGrid India",
+            "url": "https://railgridindia.vercel.app/",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "Web",
+            "description": "Open-source Indian Railways journey planner, geospatial station atlas, 2026 timetable explorer, and versioned open-data REST API.",
+            "author": {
+              "@type": "Person",
+              "name": "Shubham Yadav",
+              "url": "https://github.com/134shubhamyadav"
+            },
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "codeRepository": "https://github.com/134shubhamyadav/railgrid-india"
+          },
+          {
+            "@type": "Dataset",
+            "name": "RailGrid India Open Railway Dataset (2026.12.04)",
+            "description": "Structured Indian Railways dataset containing 9,915 stations (9,742 WGS84 geocoded), 17,503 trains (15,270 active 2026), 337,927 scheduled stops, 19 railway zones, 68 divisions, and timetable-reconstructed network links.",
+            "url": "https://railgridindia.vercel.app/",
+            "sameAs": "https://github.com/134shubhamyadav/railgrid-india",
+            "version": "2026.12.04",
+            "dateModified": "2026-12-04",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "license": "https://github.com/134shubhamyadav/railgrid-india/blob/main/docs/LICENSE_AND_DATA_USAGE.md",
+            "creator": {
+              "@type": "Person",
+              "name": "Shubham Yadav",
+              "url": "https://github.com/134shubhamyadav"
+            },
+            "keywords": [
+              "indian-railways",
+              "railway-dataset",
+              "train-dataset",
+              "railway-stations",
+              "open-data",
+              "geojson",
+              "transportation"
+            ],
+            "spatialCoverage": {
+              "@type": "Place",
+              "name": "India"
+            },
+            "distribution": [
+              {
+                "@type": "DataDownload",
+                "name": "Dataset Manifest (JSON with SHA-256 checksums)",
+                "encodingFormat": "application/json",
+                "contentUrl": "https://railgridindia.vercel.app/api/v1/manifest"
+              },
+              {
+                "@type": "DataDownload",
+                "name": "Indian Railway Stations (CSV)",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://railgridindia.vercel.app/api/v1/datasets/stations_csv"
+              },
+              {
+                "@type": "DataDownload",
+                "name": "Indian Railways Trains (CSV)",
+                "encodingFormat": "text/csv",
+                "contentUrl": "https://railgridindia.vercel.app/api/v1/datasets/trains_csv"
+              },
+              {
+                "@type": "DataDownload",
+                "name": "OpenAPI 3.1 REST API Specification",
+                "encodingFormat": "application/yaml",
+                "contentUrl": "https://railgridindia.vercel.app/api/v1/openapi.yaml"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

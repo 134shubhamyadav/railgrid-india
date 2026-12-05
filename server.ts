@@ -29,6 +29,7 @@ import {
   computeTrainFareForecast,
   type ForecastQuota
 } from './server/services/fareForecastService.ts';
+import { createApiV1Router } from './server/routes/apiV1Router.ts';
 
 interface ProcessedStation {
   station_id: string;
@@ -599,7 +600,34 @@ console.log(
 );
 
 export const app = express();
-app.use(express.json());
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), payment=()');
+  next();
+});
+app.use(express.json({ limit: '1mb' }));
+
+app.use(
+  '/api/v1',
+  createApiV1Router({
+    stations,
+    trains,
+    routesByTrain,
+    stationByCode,
+    trainByNumber,
+    trainsAtStation,
+    faresByTrain,
+    sectionsByStation,
+    officialZones: OFFICIAL_RAILWAY_ZONES,
+    officialDivisions: OFFICIAL_RAILWAY_DIVISIONS,
+    verifiedRenamings: VERIFIED_STATION_RENAMINGS,
+    expandStationAliases,
+    computeAverageFaresBetweenStations,
+    isPassengerBoardingStation
+  })
+);
 
 function registerApiRoutes() {
   // 1. Overview & Inventory

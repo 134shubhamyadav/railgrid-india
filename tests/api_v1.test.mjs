@@ -1,0 +1,179 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+
+// Ensure importing server.ts does NOT start port 3000 or attempt disk writes during unit tests
+process.env.VERCEL = '1';
+process.env.API_V1_RATE_LIMIT = '500';
+
+const { app } = await import('../server.ts');
+
+let server;
+let baseUrl;
+
+test.before(async () => {
+  await new Promise((resolve) => {
+    server = http.createServer(app);
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      baseUrl = `http://127.0.0.1:${addr.port}`;
+      resolve();
+    });
+  });
+});
+
+test.after(async () => {
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('GET /api/v1 returns discovery index with security and rate-limit headers', async () => {
+  const res = await fetch(`${baseUrl}/api/v1`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-api-version'), '1.0.0');
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.ok(Number(res.headers.get('x-ratelimit-limit')) >= 10);
+  assert.equal(res.headers.get('x-powered-by'), null);
+
+  const body = await res.json();
+  assert.equal(body.api_version, '1.0.0');
+  assert.equal(body.dataset_version, '2026.12.04');
+  assert.ok(body.endpoints.stations);
+});
+
+test('GET /api/v1/stations supports pagination, zone filtering, and geocoded validation', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/stations?zone=CR&geocoded=true&limit=10&page=1`);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.pagination.limit, 10);
+  assert.equal(body.data.length, 10);
+  for (const st of body.data) {
+    assert.equal(st.railway_zone_code, 'CR');
+    assert.equal(typeof st.latitude, 'number');
+    assert.equal(typeof st.longitude, 'number');
+  }
+
+  const bad = await fetch(`${baseUrl}/api/v1/stations?geocoded=maybe`);
+  assert.equal(bad.status, 400);
+  const badBody = await bad.json();
+  assert.equal(badBody.error.code, 'INVALID_PARAMETER');
+});
+
+test('GET /api/v1/stations/search and /api/v1/stations/:code handle valid & invalid queries', async () => {
+  const missingQ = await fetch(`${baseUrl}/api/v1/stations/search`);
+  assert.equal(missingQ.status, 400);
+
+  const searchRes = await fetch(`${baseUrl}/api/v1/stations/search?q=CSMT&limit=5`);
+  assert.equal(searchRes.status, 200);
+  const searchBody = await searchRes.json();
+  assert.ok(searchBody.count >= 1);
+  assert.equal(searchBody.data[0].station_code, 'CSMT');
+
+  const detailRes = await fetch(`${baseUrl}/api/v1/stations/CSMT`);
+  assert.equal(detailRes.status, 200);
+  const detail = await detailRes.json();
+  assert.equal(detail.data.station_code, 'CSMT');
+  assert.ok(detail.data.halting_train_count > 0);
+
+  const notFound = await fetch(`${baseUrl}/api/v1/stations/ZZZZZZ`);
+  assert.equal(notFound.status, 404);
+  assert.equal((await notFound.json()).error.code, 'STATION_NOT_FOUND');
+});
+
+test('GET /api/v1/trains, /trains/:number, and /trains/:number/route return valid structured schedules', async () => {
+  const listRes = await fetch(`${baseUrl}/api/v1/trains?status=ACTIVE&day=Mon&limit=5`);
+  assert.equal(listRes.status, 200);
+  const listBody = await listRes.json();
+  assert.equal(listBody.data.length, 5);
+  for (const t of listBody.data) {
+    assert.equal(t.train_status, 'ACTIVE');
+    assert.ok(t.operating_days.includes('Monday'));
+  }
+
+  const firstNum = listBody.data[0].train_number;
+  const trainRes = await fetch(`${baseUrl}/api/v1/trains/${firstNum}`);
+  assert.equal(trainRes.status, 200);
+  const trainBody = await trainRes.json();
+  assert.equal(trainBody.data.train_number, firstNum);
+  assert.ok(trainBody.meta.fare_disclaimer.includes('NOT guaranteed live IRCTC'));
+
+  const routeRes = await fetch(`${baseUrl}/api/v1/trains/${firstNum}/route`);
+  assert.equal(routeRes.status, 200);
+  const routeBody = await routeRes.json();
+  assert.ok(routeBody.data.stop_count >= 2);
+  assert.equal(routeBody.data.stops[0].stop_sequence, 1);
+
+  const badDay = await fetch(`${baseUrl}/api/v1/trains?day=Funday`);
+  assert.equal(badDay.status, 400);
+});
+
+test('GET /api/v1/zones, /divisions, and /routes work accurately', async () => {
+  const zonesRes = await fetch(`${baseUrl}/api/v1/zones`);
+  assert.equal(zonesRes.status, 200);
+  const zonesBody = await zonesRes.json();
+  assert.equal(zonesBody.count, 19);
+
+  const divsRes = await fetch(`${baseUrl}/api/v1/divisions?zone=CR`);
+  assert.equal(divsRes.status, 200);
+  const divsBody = await divsRes.json();
+  assert.ok(divsBody.count >= 4);
+  for (const d of divsBody.data) assert.equal(d.zone_code, 'CR');
+
+  const odRes = await fetch(`${baseUrl}/api/v1/routes?from=CSMT&to=PUNE&status=ACTIVE`);
+  assert.equal(odRes.status, 200);
+  const odBody = await odRes.json();
+  assert.ok(odBody.count >= 1);
+
+  const partialOd = await fetch(`${baseUrl}/api/v1/routes?from=CSMT`);
+  assert.equal(partialOd.status, 400);
+});
+
+test('GET /api/v1/manifest, /quality, /data-sources, /openapi.yaml, and allowlisted dataset download', async () => {
+  const manRes = await fetch(`${baseUrl}/api/v1/manifest`);
+  assert.equal(manRes.status, 200);
+  const manBody = await manRes.json();
+  assert.equal(manBody.data.dataset_version, '2026.12.04');
+  assert.ok(manBody.data.artifact_count >= 10);
+
+  const qualRes = await fetch(`${baseUrl}/api/v1/quality`);
+  assert.equal(qualRes.status, 200);
+  const qualBody = await qualRes.json();
+  assert.equal(qualBody.data.overall_status, 'PASSED');
+  assert.equal(qualBody.data.checks_passed, qualBody.data.checks_total);
+
+  const srcRes = await fetch(`${baseUrl}/api/v1/data-sources`);
+  assert.equal(srcRes.status, 200);
+
+  const specRes = await fetch(`${baseUrl}/api/v1/openapi.yaml`);
+  assert.equal(specRes.status, 200);
+  const specTxt = await specRes.text();
+  assert.ok(specTxt.includes('openapi: 3.1.0'));
+
+  const dlRes = await fetch(`${baseUrl}/api/v1/datasets/railway_zones_json`);
+  assert.equal(dlRes.status, 200);
+  assert.ok(dlRes.headers.get('x-content-sha256'));
+
+  // Security: Reject path traversal or unknown artifact IDs
+  const traversal = await fetch(`${baseUrl}/api/v1/datasets/..%2Fpackage.json`);
+  assert.equal(traversal.status, 404);
+});
+
+test('POST /api/v1/stations is rejected as read-only (405)', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/stations`, { method: 'POST' });
+  assert.equal(res.status, 405);
+  const body = await res.json();
+  assert.equal(body.error.code, 'METHOD_NOT_ALLOWED');
+});
+
+test('Backward compatibility: legacy /api/overview and /api/stations/geo still return 200', async () => {
+  const [ov, geo] = await Promise.all([
+    fetch(`${baseUrl}/api/overview`),
+    fetch(`${baseUrl}/api/stations/geo`)
+  ]);
+  assert.equal(ov.status, 200);
+  assert.equal(geo.status, 200);
+  const geoBody = await geo.json();
+  assert.equal(geoBody.count, 9742);
+});

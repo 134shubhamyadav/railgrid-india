@@ -1,0 +1,24 @@
+name: Incorrect Timetable / Route
+description: Report wrong arrival/departure time, missing halt, wrong running days, or cancelled/rerouted train.
+labels: ["data-correction", "timetable"]
+body:
+  - type: input
+    id: train_number
+    attributes:
+      label: Train Number
+      placeholder: "e.g., 12951"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Timetable discrepancy details
+      placeholder: "Station code, current arrival/departure or running days vs. verified timetable..."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official notice or public timetable source URL
+    validations:
+      required: true

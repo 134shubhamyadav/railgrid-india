@@ -1,0 +1,39 @@
+{
+  "validated_at": "2026-12-05T05:11:05.149Z",
+  "total_records": 9915,
+  "unique_station_codes": 9915,
+  "valid_primary_key_records": 9915,
+  "duplicate_station_codes": 0,
+  "missing_station_codes": 0,
+  "duplicate_station_names_groups": 103,
+  "geocoded_valid_in_india": 9742,
+  "geocoded_coverage_pct": 98.26,
+  "missing_coordinates": 173,
+  "invalid_latitude": 0,
+  "invalid_longitude": 0,
+  "outside_india_bounds": 0,
+  "suspicious_coordinate_clusters_gte4": 1,
+  "suspicious_coordinate_cluster_samples": [
+    {
+      "coord": "26.0708,89.5869",
+      "count": 4,
+      "sample_codes": [
+        "ABW",
+        "DHH",
+        "FLM",
+        "NGTG"
+      ]
+    }
+  ],
+  "missing_zone_assignments": 706,
+  "unrecognized_zone_codes": 0,
+  "missing_division_assignments": 1309,
+  "missing_state_assignments": 5473,
+  "source_distribution": {
+    "SRC_DATAMEET_RAILWAYS": 8990,
+    "SRC_IRCTC_PRS": 10,
+    "SRC_SUBURBAN_TIMETABLES": 27,
+    "SRC_PIB_RAILWAYS": 1,
+    "SRC_ERAIL_LIVE_2026": 887
+  }
+}

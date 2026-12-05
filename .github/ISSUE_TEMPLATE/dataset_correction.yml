@@ -1,0 +1,25 @@
+name: Dataset Correction
+description: Report a general data error (zone, division, state, train name, class, or status).
+labels: ["data-correction"]
+body:
+  - type: input
+    id: record_id
+    attributes:
+      label: Station code or Train number
+      placeholder: "e.g., CSMT or 12951"
+    validations:
+      required: true
+  - type: textarea
+    id: current_vs_expected
+    attributes:
+      label: Current value vs. Expected value
+      placeholder: "Current: ...\nExpected: ..."
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Verifiable public reference (NTES / Indian Railways notice / WTT / Wikidata)
+      placeholder: "https://..."
+    validations:
+      required: true

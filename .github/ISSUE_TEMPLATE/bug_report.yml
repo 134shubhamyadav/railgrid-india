@@ -1,0 +1,23 @@
+name: Bug Report
+description: Report a software bug in the web app, REST API v1, SDK, or validation scripts.
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      placeholder: "1. Go to...\n2. Call GET /api/v1/...\n3. Observe error..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Browser / Node.js version / URL"

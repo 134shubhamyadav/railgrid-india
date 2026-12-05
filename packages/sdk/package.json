@@ -1,0 +1,42 @@
+{
+  "name": "@railgrid-india/sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript & JavaScript client for the RailGrid India Open-Data REST API v1 (Indian Railways stations, trains, timetables, zones, divisions, and dataset manifests).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "indian-railways",
+    "railgrid-india",
+    "railway-api",
+    "train-dataset",
+    "open-data",
+    "stations",
+    "timetables"
+  ],
+  "author": "Shubham Yadav <shubhamyadavcodes@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/134shubhamyadav/railgrid-india.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/134shubhamyadav/railgrid-india/tree/main/packages/sdk",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

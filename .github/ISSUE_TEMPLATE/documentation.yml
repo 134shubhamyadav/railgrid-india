@@ -1,0 +1,17 @@
+name: Documentation Improvement
+description: Flag unclear schemas, broken examples, or missing API/dataset documentation.
+labels: ["documentation"]
+body:
+  - type: input
+    id: doc_location
+    attributes:
+      label: Document or UI Docs section
+      placeholder: "e.g., README.md, docs/openapi.yaml, or Developer Docs > REST API"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested clarification or correction
+    validations:
+      required: true
