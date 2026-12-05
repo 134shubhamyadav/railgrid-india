@@ -1,0 +1,36 @@
+{
+  "executed_at": "2026-12-05T06:16:03.060Z",
+  "wikidata_missing_coords_checked": 173,
+  "wikidata_missing_coords_enriched": 0,
+  "wikidata_audit_sample_requested": 300,
+  "wikidata_audit_matched": 288,
+  "wikidata_within_1km": 281,
+  "wikidata_within_1km_pct": 97.57,
+  "wikidata_within_5km": 287,
+  "wikidata_within_5km_pct": 99.65,
+  "wikidata_median_offset_meters": 0,
+  "wikidata_p95_offset_meters": 313,
+  "wikidata_outliers_gt_5km_count": 1,
+  "wikidata_outliers_gt_15km_repaired": 0,
+  "wikidata_outliers_sample": [
+    {
+      "station_code": "KTNA",
+      "station_name": "Kathana",
+      "local_coord": [
+        22.235721,
+        72.752631
+      ],
+      "wikidata_coord": [
+        22.299443,
+        72.807412
+      ],
+      "wikidata_qid": "Q60686338",
+      "delta_km": 9.05,
+      "repaired": false
+    }
+  ],
+  "pip_states_enriched": 5359,
+  "pip_districts_enriched": 9735,
+  "pip_existing_state_cross_checked": 4377,
+  "pip_existing_state_agreement_pct": 93.79
+}

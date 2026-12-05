@@ -145,6 +145,12 @@ test('GET /api/v1/manifest, /quality, /data-sources, /openapi.yaml, and allowlis
   assert.equal(qualBody.data.overall_status, 'PASSED');
   assert.equal(qualBody.data.checks_passed, qualBody.data.checks_total);
 
+  const verRes = await fetch(`${baseUrl}/api/v1/verification`);
+  assert.equal(verRes.status, 200);
+  const verBody = await verRes.json();
+  assert.ok(verBody.data.live_hub_roster_verification.distinct_live_trains_observed > 1000);
+  assert.ok(verBody.data.station_coordinate_verification_wikidata_cc0.matched_in_wikidata > 200);
+
   const srcRes = await fetch(`${baseUrl}/api/v1/data-sources`);
   assert.equal(srcRes.status, 200);
 
@@ -213,5 +219,5 @@ test('Backward compatibility: legacy /api/overview and /api/stations/geo still r
   assert.equal(ov.status, 200);
   assert.equal(geo.status, 200);
   const geoBody = await geo.json();
-  assert.equal(geoBody.count, 9738);
+  assert.equal(geoBody.count, 9742);
 });

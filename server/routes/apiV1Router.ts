@@ -299,6 +299,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
         routes: '/api/v1/routes?from=CSMT&to=NDLS',
         manifest: '/api/v1/manifest',
         quality: '/api/v1/quality',
+        verification: '/api/v1/verification',
         data_sources: '/api/v1/data-sources',
         dataset_download: '/api/v1/datasets/:artifactId'
       }
@@ -758,6 +759,21 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
     }
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.json({ api_version: API_VERSION, data: quality });
+  });
+
+  // 12b. GET /api/v1/verification (Independent cross-verification audit report)
+  router.get('/verification', (_req, res) => {
+    const verification = loadJsonArtifact('datasets/quality-reports/independent-verification.json');
+    if (!verification) {
+      return sendError(
+        res,
+        503,
+        'VERIFICATION_REPORT_UNAVAILABLE',
+        'Independent verification audit report has not been generated yet.'
+      );
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.json({ api_version: API_VERSION, data: verification });
   });
 
   // 13. GET /api/v1/data-sources

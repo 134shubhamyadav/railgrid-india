@@ -532,7 +532,7 @@ function main() {
       id: 'independent_official_ntes_audit',
       severity: 'LIMITATION',
       count: 0,
-      detail: 'Internal consistency validation does NOT independently compare all 15,270 active schedules against official CRIS/NTES live feeds. Coverage != independently verified operational accuracy.'
+      detail: `Internal consistency validation does NOT independently compare all ${activeTrainsCount.toLocaleString()} active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes).`
     }
   ];
 
@@ -571,8 +571,8 @@ function main() {
     },
     known_limitations: [
       'Internal consistency checks validate schemas, keys, bounds, and formats — they do NOT constitute independent verification of every train against official NTES/CRIS records.',
-      `${missingCoords} of ${stations.length} stations (${pct(missingCoords, stations.length)}%) do not yet have verified individual WGS84 coordinates (including 4 stations whose upstream DataMeet fallback centroid collision was nulled) and are left null rather than fabricated.`,
-      `${missingState} stations (${pct(missingState, stations.length)}%) lack a state value in upstream baseline sources; state values are not fabricated.`,
+      `${missingCoords} of ${stations.length} stations (${pct(missingCoords, stations.length)}%) do not yet have verified individual WGS84 coordinates and are left null rather than fabricated.`,
+      `${missingState} stations (${pct(missingState, stations.length)}%) lack a state value (neither upstream nor GeoJSON PIP matched); state values are not fabricated.`,
       `${missingZone} stations lack railway zone assignment and ${missingDivision} lack division assignment.`,
       `${historicalCount} historical 2016–2017 train records are preserved for archival completeness; ${missingOperatingDaysTotal} discontinued/reassigned legacy trains intentionally have empty 2026 operating days.`,
       `0 of ${fares.length} fare records are official live IRCTC prices (10 are cross-verified approximate benchmarks and 23,996 are IRCA telescopic distance model estimates).`,
