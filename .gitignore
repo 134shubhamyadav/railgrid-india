@@ -11,4 +11,6 @@ coverage/
 data/raw/running_days_sources/
 data/raw/erail_2026_routes_cache.json.gz
 data/raw/trains.json
+dist-releases/
 metadata.json
+

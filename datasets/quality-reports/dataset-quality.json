@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0.0",
+  "validated_at": "2026-12-05T05:19:30.590Z",
+  "overall_status": "PASSED",
+  "checks_passed": 12,
+  "checks_total": 12,
+  "checks": [
+    {
+      "id": "stations_unique_codes",
+      "label": "Unique station codes (0 duplicates)",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "stations_non_empty_codes",
+      "label": "All stations have non-empty code",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "stations_india_bounds",
+      "label": "All geocoded stations within India WGS84 bounds",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_unique_numbers",
+      "label": "Unique train numbers (0 duplicates)",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_non_empty_names",
+      "label": "All trains have non-empty names",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_valid_days",
+      "label": "All operating-day values valid (Mon–Sun)",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_active_days_coverage",
+      "label": "100% of active 2026 trains have operating days",
+      "passed": true,
+      "value": "15270/15270"
+    },
+    {
+      "id": "timetables_zero_blank_routes",
+      "label": "Zero trains with blank or <2-stop routes",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "timetables_monotonic_sequence",
+      "label": "Strictly increasing stop sequences",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "timetables_valid_hhmm",
+      "label": "All arrival/departure timestamps valid 24h HH:MM",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "fares_non_negative",
+      "label": "Zero negative fare records",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "fares_no_duplicates",
+      "label": "Zero duplicate fare records",
+      "passed": true,
+      "value": 0
+    }
+  ],
+  "source_priority_policy": [
+    "1. Official Government of India / Ministry of Railways / PIB / IRCTC PRS identifiers",
+    "2. Wikidata CC0 (P5696/P625) verified WGS84 station coordinates",
+    "3. Publicly indexed 2026 national rail timetable catalog (eRail 2026)",
+    "4. Community-maintained open baseline (DataMeet Railways 2016–2017 archive)"
+  ],
+  "stations": {
+    "validated_at": "2026-12-05T05:19:30.590Z",
+    "total_records": 9915,
+    "unique_station_codes": 9915,
+    "valid_primary_key_records": 9915,
+    "duplicate_station_codes": 0,
+    "missing_station_codes": 0,
+    "duplicate_station_names_groups": 103,
+    "geocoded_valid_in_india": 9742,
+    "geocoded_coverage_pct": 98.26,
+    "missing_coordinates": 173,
+    "invalid_latitude": 0,
+    "invalid_longitude": 0,
+    "outside_india_bounds": 0,
+    "suspicious_coordinate_clusters_gte4": 1,
+    "suspicious_coordinate_cluster_samples": [
+      {
+        "coord": "26.0708,89.5869",
+        "count": 4,
+        "sample_codes": [
+          "ABW",
+          "DHH",
+          "FLM",
+          "NGTG"
+        ]
+      }
+    ],
+    "missing_zone_assignments": 706,
+    "unrecognized_zone_codes": 0,
+    "missing_division_assignments": 1309,
+    "missing_state_assignments": 5473,
+    "source_distribution": {
+      "SRC_DATAMEET_RAILWAYS": 8990,
+      "SRC_IRCTC_PRS": 10,
+      "SRC_SUBURBAN_TIMETABLES": 27,
+      "SRC_PIB_RAILWAYS": 1,
+      "SRC_ERAIL_LIVE_2026": 887
+    }
+  },
+  "trains": {
+    "validated_at": "2026-12-05T05:19:30.590Z",
+    "total_records": 17503,
+    "unique_train_numbers": 17503,
+    "duplicate_train_numbers": 0,
+    "missing_train_names": 0,
+    "invalid_train_numbers": 69,
+    "active_2026_trains": 15270,
+    "active_2026_with_operating_days": 15270,
+    "active_2026_operating_days_pct": 100,
+    "historical_archived_trains": 2233,
+    "missing_operating_days_total": 845,
+    "invalid_operating_day_values": 0,
+    "missing_origin_or_destination": 0,
+    "origin_equals_destination_circular": 5,
+    "invalid_origin_or_dest_station_refs": 0,
+    "source_distribution": {
+      "SRC_ERAIL_LIVE_2026": 15268,
+      "SRC_PIB_RAILWAYS": 2,
+      "SRC_DATAMEET_RAILWAYS": 2231,
+      "SRC_SUBURBAN_TIMETABLES": 2
+    }
+  },
+  "timetables": {
+    "validated_at": "2026-12-05T05:19:30.590Z",
+    "trains_with_routes": 17503,
+    "trains_missing_routes_lt2": 0,
+    "total_scheduled_stops": 337927,
+    "non_monotonic_sequence_errors": 0,
+    "consecutive_duplicate_stops": 0,
+    "invalid_time_formats": 0,
+    "missing_intermediate_times": 28,
+    "invalid_halt_durations": 31,
+    "distance_inversions": 0,
+    "missing_station_references": 0,
+    "overnight_midnight_crossing_trains": 1196
+  },
+  "fares": {
+    "validated_at": "2026-12-05T05:19:30.590Z",
+    "total_records": 24007,
+    "negative_fares": 0,
+    "missing_travel_classes": 0,
+    "duplicate_fare_records": 0,
+    "invalid_origin_destination_refs": 0,
+    "unclear_methodology_records": 24007,
+    "official_live_irctc_fares": 0,
+    "by_fare_type": {
+      "APPROXIMATE_FARE": 10,
+      "ESTIMATED_FARE": 23996,
+      "UNAVAILABLE": 1
+    },
+    "by_verification_status": {
+      "VERIFIED_MULTIPLE_SOURCES": 10,
+      "INFERRED": 23996,
+      "EXCLUDED_SUBURBAN_MAINLINE_MISMATCH": 1
+    }
+  },
+  "geospatial": {
+    "timetable_reconstructed_undirected_links": 18316,
+    "verified_physical_track_centerlines": 0,
+    "india_states_ut_polygons": 36,
+    "india_district_polygons": 737,
+    "note": "Timetable links connect consecutive scheduled stops and are NOT claimed to be physical surveyed track geometry."
+  },
+  "known_limitations": [
+    "173 of 9915 stations (1.74%) do not yet have verified WGS84 coordinates and are left null rather than fabricated.",
+    "5473 stations (55.2%) lack a state value in upstream baseline sources; state values are not fabricated.",
+    "706 stations lack railway zone assignment and 1309 lack division assignment.",
+    "2233 historical 2016–2017 train records are preserved for archival completeness; 845 discontinued/reassigned legacy trains intentionally have empty 2026 operating days.",
+    "0 of 24007 fare records are official live IRCTC prices (10 are cross-verified approximate benchmarks and 23,996 are IRCA telescopic distance model estimates).",
+    "0 route stop references and 0 train origin/destination references point to minor operational or legacy codes absent from the primary station master."
+  ]
+}

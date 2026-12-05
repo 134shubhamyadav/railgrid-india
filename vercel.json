@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "data/processed/**",
+      "includeFiles": "{data/processed/**,datasets/**,docs/openapi.yaml}",
       "maxDuration": 30
     }
   },

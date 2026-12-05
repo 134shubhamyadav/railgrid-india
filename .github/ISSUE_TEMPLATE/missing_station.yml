@@ -1,0 +1,33 @@
+name: Missing Station
+description: Suggest adding a verified Indian Railways station missing from the 9,915-station catalog.
+labels: ["data-correction", "missing-station"]
+body:
+  - type: input
+    id: station_code
+    attributes:
+      label: Official Station Code
+      placeholder: "e.g., VGLJ"
+    validations:
+      required: true
+  - type: input
+    id: station_name
+    attributes:
+      label: Official Station Name
+    validations:
+      required: true
+  - type: input
+    id: zone_division
+    attributes:
+      label: Railway Zone & Division (if known)
+      placeholder: "e.g., NCR / Jhansi"
+  - type: input
+    id: coords
+    attributes:
+      label: WGS84 Latitude, Longitude (optional — leave blank if unverified)
+      placeholder: "e.g., 25.4484, 78.5685"
+  - type: input
+    id: source
+    attributes:
+      label: Verifiable reference URL
+    validations:
+      required: true

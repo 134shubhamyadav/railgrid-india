@@ -8,6 +8,7 @@ import {
   Radio,
   ShieldCheck,
   Download,
+  BookOpen,
   Menu,
   X
 } from 'lucide-react';
@@ -19,9 +20,10 @@ import { JourneyPlannerView } from './components/JourneyPlannerView';
 import { LiveTrackerView } from './components/LiveTrackerView';
 import { QualityAuditView } from './components/QualityAuditView';
 import { SchemaExportsView } from './components/SchemaExportsView';
+import { DeveloperDocsView } from './components/DeveloperDocsView';
 import type { GeoPointTuple, OverviewResponse } from './types/railway';
 
-type NavTab = 'home' | 'planner' | 'trains' | 'live' | 'stations' | 'overview' | 'quality' | 'exports';
+type NavTab = 'home' | 'planner' | 'trains' | 'live' | 'stations' | 'overview' | 'quality' | 'exports' | 'docs';
 
 interface NavItem {
   id: NavTab;
@@ -39,7 +41,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'stations', label: 'Stations & Map', breadcrumb: 'Stations Atlas & India Map', group: 'explore', icon: MapPin },
   { id: 'overview', label: 'Zones & Sources', breadcrumb: 'Railway Zones & Source Provenance', group: 'data', icon: Database },
   { id: 'quality', label: 'Data Quality', breadcrumb: 'Coverage & Verification Audit', group: 'data', icon: ShieldCheck },
-  { id: 'exports', label: 'Exports & SQL', breadcrumb: 'Open Data Exports & SQL Schema', group: 'data', icon: Download }
+  { id: 'exports', label: 'Exports & SQL', breadcrumb: 'Open Data Exports & SQL Schema', group: 'data', icon: Download },
+  { id: 'docs', label: 'Developer Docs', breadcrumb: 'REST API v1, Schemas & Open Data Docs', group: 'data', icon: BookOpen }
 ];
 
 export default function App() {
@@ -319,6 +322,7 @@ export default function App() {
                 />
               )}
               {activeTab === 'exports' && <SchemaExportsView overview={overview} />}
+              {activeTab === 'docs' && <DeveloperDocsView overview={overview} />}
             </>
           )}
         </main>
@@ -382,6 +386,13 @@ export default function App() {
                 className="hover:text-slate-900 transition-colors whitespace-nowrap"
               >
                 Exports
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('docs')}
+                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+              >
+                API &amp; Docs
               </button>
             </div>
           </div>
