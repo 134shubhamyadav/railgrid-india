@@ -420,7 +420,7 @@ async function main() {
         verification_status: 'INFERRED'
       },
       {
-        source_id: 'SRC_IRCA_DYNAMIC_FARE_MODEL',
+        source_id: 'SRC_IRCA_DISTANCE_TARIFF_MODEL',
         name: 'IRCA Distance Tariff & 60-Day / Tatkal Dynamic Forecast Model',
         classification: 'Estimated data',
         url: 'https://github.com/134shubhamyadav/railgrid-india',
@@ -432,6 +432,20 @@ async function main() {
         transformations: 'Computed base tariff estimates, Flexi-Fare multipliers, Tatkal/Premium Tatkal surcharges, and modeled confirmation probabilities',
         limitations: 'Estimated informational fares and modeled confirmation probabilities — NOT live IRCTC ticket prices or real berth inventory',
         verification_status: 'ESTIMATED'
+      },
+      {
+        source_id: 'SRC_CROSSCHECK_TIMETABLES',
+        name: 'Cross-Checked Published 2026 Base Fare Benchmarks (10 Premium Train Benchmarks)',
+        classification: 'Approximate reference data',
+        url: 'https://www.indianrail.gov.in/',
+        retrieval_method: 'Manual benchmark cross-checking of published non-dynamic base fare ranges',
+        collection_date: '2026-11-22',
+        last_update: '2026-11-22',
+        license: 'Public reference benchmarks — no official IRCTC API license',
+        redistribution_permission: 'Informational reference only; not guaranteed live ticket pricing',
+        transformations: 'Recorded midpoint base fare benchmarks excluding dynamic Flexi-Fare surges',
+        limitations: 'Covers only 10 benchmark records; does not reflect live dynamic pricing or catering changes',
+        verification_status: 'VERIFIED_MULTIPLE_SOURCES'
       }
     ]
   };
@@ -486,7 +500,7 @@ async function main() {
       format: 'JSON',
       record_count: trains.length,
       api_endpoint: '/api/v1/trains',
-      description: 'Standalone weekly operating-day lookup table (100% verified for active 2026 services).'
+      description: 'Standalone weekly operating-day lookup table (100% populated for active 2026 services; not independently NTES-audited).'
     }),
     statArtifact('datasets/railway-zones/railway-zones.json', {
       id: 'railway_zones_json',
@@ -540,9 +554,11 @@ async function main() {
       id: 'dataset_quality_json',
       category: 'quality-reports',
       format: 'JSON',
-      record_count: 12,
+      record_count: fs.existsSync(path.join(DS_DIR, 'quality-reports', 'dataset-quality.json'))
+        ? JSON.parse(fs.readFileSync(path.join(DS_DIR, 'quality-reports', 'dataset-quality.json'), 'utf8')).checks_total || 19
+        : 19,
       api_endpoint: '/api/v1/quality',
-      description: 'Automated data-quality validation report computed directly from dataset files.'
+      description: 'Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.'
     })
   ];
 
@@ -590,8 +606,8 @@ ${artifacts
 
 RailGrid India strictly separates four geospatial layers and never conflates them:
 
-1. **Station Point Coordinates** (\`datasets/stations/stations.csv\`, \`data/processed/stations.json\`): 9,742 WGS84 points (173 stations lack verified coordinates and remain \`null\`).
-2. **Train Route Sequences** (\`data/processed/routes.json.gz\`): Ordered stop timetables (337,927 stops across 17,503 trains).
+1. **Station Point Coordinates** (\`datasets/stations/stations.csv\`, \`data/processed/stations.json\`): ${stations.filter((s) => s.latitude !== null && s.longitude !== null).length.toLocaleString()} WGS84 points (${stations.filter((s) => s.latitude === null || s.longitude === null).length.toLocaleString()} stations lack verified individual coordinates and remain \`null\`).
+2. **Train Route Sequences** (\`data/processed/routes.json.gz\`): Ordered stop timetables (${totalStops.toLocaleString()} stops across ${trains.length.toLocaleString()} trains).
 3. **Timetable-Reconstructed Network Links** (\`datasets/railway-tracks/railway-network-links.geojson.gz\`): Straight-line connectivity between consecutive scheduled halts — **explicitly flagged \`physical_track_verified: false\`** and NOT claimed to be surveyed railway track centerlines.
 4. **Administrative Boundaries** (\`data/processed/india_states.geojson\`, \`data/processed/india_districts.geojson.gz\`): Indicative 36-State/UT and 737-District polygons.
 

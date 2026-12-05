@@ -7,6 +7,7 @@ process.env.VERCEL = '1';
 process.env.API_V1_RATE_LIMIT = '500';
 
 const { app } = await import('../server.ts');
+const { extractTrustedClientIp } = await import('../server/routes/apiV1Router.ts');
 
 let server;
 let baseUrl;
@@ -34,6 +35,7 @@ test('GET /api/v1 returns discovery index with security and rate-limit headers',
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-api-version'), '1.0.0');
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.equal(res.headers.get('x-ratelimit-scope'), 'process-local');
   assert.ok(Number(res.headers.get('x-ratelimit-limit')) >= 10);
   assert.equal(res.headers.get('x-powered-by'), null);
 
@@ -167,6 +169,42 @@ test('POST /api/v1/stations is rejected as read-only (405)', async () => {
   assert.equal(body.error.code, 'METHOD_NOT_ALLOWED');
 });
 
+test('extractTrustedClientIp ignores spoofed leftmost X-Forwarded-For and respects Vercel/trusted proxy headers', () => {
+  const prevVercel = process.env.VERCEL;
+  const prevHops = process.env.TRUST_PROXY_HOPS;
+  try {
+    // 1. Direct server (no VERCEL, TRUST_PROXY_HOPS=0): ignore client-spoofed X-Forwarded-For completely
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY_HOPS;
+    const directIp = extractTrustedClientIp({
+      headers: { 'x-forwarded-for': '203.0.113.99, 10.0.0.1' },
+      socket: { remoteAddress: '::ffff:198.51.100.7' }
+    });
+    assert.equal(directIp, '198.51.100.7');
+
+    // 2. Behind 1 trusted proxy: pick rightmost hop appended by proxy, NOT client-spoofed leftmost IP
+    process.env.TRUST_PROXY_HOPS = '1';
+    const proxyIp = extractTrustedClientIp({
+      headers: { 'x-forwarded-for': '1.1.1.1, 198.51.100.25' },
+      socket: { remoteAddress: '10.0.0.2' }
+    });
+    assert.equal(proxyIp, '198.51.100.25');
+
+    // 3. On Vercel: prefer platform-managed x-vercel-forwarded-for over spoofable x-forwarded-for
+    process.env.VERCEL = '1';
+    const vercelIp = extractTrustedClientIp({
+      headers: { 'x-forwarded-for': '1.2.3.4', 'x-vercel-forwarded-for': '198.51.100.42' },
+      socket: { remoteAddress: '10.0.0.3' }
+    });
+    assert.equal(vercelIp, '198.51.100.42');
+  } finally {
+    if (prevVercel !== undefined) process.env.VERCEL = prevVercel;
+    else delete process.env.VERCEL;
+    if (prevHops !== undefined) process.env.TRUST_PROXY_HOPS = prevHops;
+    else delete process.env.TRUST_PROXY_HOPS;
+  }
+});
+
 test('Backward compatibility: legacy /api/overview and /api/stations/geo still return 200', async () => {
   const [ov, geo] = await Promise.all([
     fetch(`${baseUrl}/api/overview`),
@@ -175,5 +213,5 @@ test('Backward compatibility: legacy /api/overview and /api/stations/geo still r
   assert.equal(ov.status, 200);
   assert.equal(geo.status, 200);
   const geoBody = await geo.json();
-  assert.equal(geoBody.count, 9742);
+  assert.equal(geoBody.count, 9738);
 });

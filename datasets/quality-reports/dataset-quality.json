@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "validated_at": "2026-12-05T05:19:30.590Z",
+  "schema_version": "1.1.0",
+  "validation_scope": "INTERNAL_CONSISTENCY_SCHEMA_AND_GEOSPATIAL_VALIDATION",
+  "independent_ntes_verification": false,
+  "validated_at": "2026-12-05T05:39:22.820Z",
   "overall_status": "PASSED",
-  "checks_passed": 12,
-  "checks_total": 12,
+  "checks_passed": 19,
+  "checks_total": 19,
   "checks": [
     {
       "id": "stations_unique_codes",
@@ -24,6 +26,18 @@
       "value": 0
     },
     {
+      "id": "stations_zero_centroid_clusters",
+      "label": "Zero suspicious coordinate clusters (>=4 stations sharing exact 4-decimal coord)",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "stations_valid_zone_codes",
+      "label": "All populated station railway zone codes match 18 IR zones + KRCL",
+      "passed": true,
+      "value": 0
+    },
+    {
       "id": "trains_unique_numbers",
       "label": "Unique train numbers (0 duplicates)",
       "passed": true,
@@ -36,14 +50,26 @@
       "value": 0
     },
     {
+      "id": "trains_active_5digit_numbers",
+      "label": "All active 2026 trains have strict 5-digit numbers",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_valid_identifier_format",
+      "label": "All catalog trains match 4–5 digit or historical slip-coach identifier format",
+      "passed": true,
+      "value": 0
+    },
+    {
       "id": "trains_valid_days",
-      "label": "All operating-day values valid (Mon–Sun)",
+      "label": "All populated operating-day values valid (Monday–Sunday)",
       "passed": true,
       "value": 0
     },
     {
       "id": "trains_active_days_coverage",
-      "label": "100% of active 2026 trains have operating days",
+      "label": "100% of active 2026 trains have populated operating-day arrays (coverage check)",
       "passed": true,
       "value": "15270/15270"
     },
@@ -61,7 +87,13 @@
     },
     {
       "id": "timetables_valid_hhmm",
-      "label": "All arrival/departure timestamps valid 24h HH:MM",
+      "label": "All populated arrival/departure timestamps valid 24h HH:MM",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "timetables_zero_negative_halts",
+      "label": "Zero negative halt durations across all stops",
       "passed": true,
       "value": 0
     },
@@ -76,6 +108,44 @@
       "label": "Zero duplicate fare records",
       "passed": true,
       "value": 0
+    },
+    {
+      "id": "fares_complete_provenance",
+      "label": "100% of fare records have explicit fare_type and source_id",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "geojson_valid_structure_and_bounds",
+      "label": "All GeoJSON boundary & network-link layers pass structural and WGS84 bounds validation",
+      "passed": true,
+      "value": 0
+    }
+  ],
+  "warnings_and_anomalies": [
+    {
+      "id": "untimed_intermediate_stops",
+      "severity": "INFO",
+      "count": 28,
+      "detail": "28 intermediate stops across 4 trains (15595, 15596, 64011, 90005) lack upstream clock timings; times are preserved as null rather than fabricated."
+    },
+    {
+      "id": "extended_tourist_halts_gt_480m",
+      "severity": "INFO",
+      "count": 31,
+      "detail": "31 stops exceed 480 minutes — verified multi-hour/overnight sightseeing halts on tourist/charter specials (Deccan Odyssey, Maharajas' Express, Palace on Wheels, Bharat Gaurav)."
+    },
+    {
+      "id": "historical_slip_coach_routes",
+      "severity": "INFO",
+      "count": 69,
+      "detail": "69 archived historical records use legacy Indian Railways slip-coach identifiers (e.g. 11039-Slip); 0 active 2026 trains use non-5-digit identifiers."
+    },
+    {
+      "id": "independent_official_ntes_audit",
+      "severity": "LIMITATION",
+      "count": 0,
+      "detail": "Internal consistency validation does NOT independently compare all 15,270 active schedules against official CRIS/NTES live feeds. Coverage != independently verified operational accuracy."
     }
   ],
   "source_priority_policy": [
@@ -85,32 +155,21 @@
     "4. Community-maintained open baseline (DataMeet Railways 2016–2017 archive)"
   ],
   "stations": {
-    "validated_at": "2026-12-05T05:19:30.590Z",
+    "validated_at": "2026-12-05T05:39:22.820Z",
     "total_records": 9915,
     "unique_station_codes": 9915,
     "valid_primary_key_records": 9915,
     "duplicate_station_codes": 0,
     "missing_station_codes": 0,
     "duplicate_station_names_groups": 103,
-    "geocoded_valid_in_india": 9742,
-    "geocoded_coverage_pct": 98.26,
-    "missing_coordinates": 173,
+    "geocoded_valid_in_india": 9738,
+    "geocoded_coverage_pct": 98.21,
+    "missing_coordinates": 177,
     "invalid_latitude": 0,
     "invalid_longitude": 0,
     "outside_india_bounds": 0,
-    "suspicious_coordinate_clusters_gte4": 1,
-    "suspicious_coordinate_cluster_samples": [
-      {
-        "coord": "26.0708,89.5869",
-        "count": 4,
-        "sample_codes": [
-          "ABW",
-          "DHH",
-          "FLM",
-          "NGTG"
-        ]
-      }
-    ],
+    "suspicious_coordinate_clusters_gte4": 0,
+    "suspicious_coordinate_cluster_samples": [],
     "missing_zone_assignments": 706,
     "unrecognized_zone_codes": 0,
     "missing_division_assignments": 1309,
@@ -124,15 +183,17 @@
     }
   },
   "trains": {
-    "validated_at": "2026-12-05T05:19:30.590Z",
+    "validated_at": "2026-12-05T05:39:22.820Z",
     "total_records": 17503,
     "unique_train_numbers": 17503,
     "duplicate_train_numbers": 0,
     "missing_train_names": 0,
-    "invalid_train_numbers": 69,
+    "invalid_active_train_numbers": 0,
+    "invalid_catalog_train_numbers": 0,
+    "historical_slip_coach_routes": 69,
     "active_2026_trains": 15270,
-    "active_2026_with_operating_days": 15270,
-    "active_2026_operating_days_pct": 100,
+    "active_2026_with_operating_days_populated": 15270,
+    "active_2026_operating_days_coverage_pct": 100,
     "historical_archived_trains": 2233,
     "missing_operating_days_total": 845,
     "invalid_operating_day_values": 0,
@@ -147,7 +208,7 @@
     }
   },
   "timetables": {
-    "validated_at": "2026-12-05T05:19:30.590Z",
+    "validated_at": "2026-12-05T05:39:22.820Z",
     "trains_with_routes": 17503,
     "trains_missing_routes_lt2": 0,
     "total_scheduled_stops": 337927,
@@ -155,24 +216,35 @@
     "consecutive_duplicate_stops": 0,
     "invalid_time_formats": 0,
     "missing_intermediate_times": 28,
-    "invalid_halt_durations": 31,
+    "untimed_intermediate_train_numbers": [
+      "15595",
+      "15596",
+      "64011",
+      "90005"
+    ],
+    "negative_halt_durations": 0,
+    "extended_tourist_halts_gt_480m": 31,
     "distance_inversions": 0,
     "missing_station_references": 0,
     "overnight_midnight_crossing_trains": 1196
   },
   "fares": {
-    "validated_at": "2026-12-05T05:19:30.590Z",
+    "validated_at": "2026-12-05T05:39:22.820Z",
     "total_records": 24007,
     "negative_fares": 0,
     "missing_travel_classes": 0,
     "duplicate_fare_records": 0,
     "invalid_origin_destination_refs": 0,
-    "unclear_methodology_records": 24007,
+    "missing_provenance_records": 0,
     "official_live_irctc_fares": 0,
     "by_fare_type": {
       "APPROXIMATE_FARE": 10,
       "ESTIMATED_FARE": 23996,
       "UNAVAILABLE": 1
+    },
+    "by_source_id": {
+      "SRC_CROSSCHECK_TIMETABLES": 10,
+      "SRC_IRCA_DISTANCE_TARIFF_MODEL": 23997
     },
     "by_verification_status": {
       "VERIFIED_MULTIPLE_SOURCES": 10,
@@ -185,10 +257,32 @@
     "verified_physical_track_centerlines": 0,
     "india_states_ut_polygons": 36,
     "india_district_polygons": 737,
+    "network_links_geojson_features": 18173,
+    "geojson_validation": {
+      "india_states": {
+        "valid": true,
+        "feature_count": 36,
+        "error_count": 0,
+        "sample_errors": []
+      },
+      "india_districts": {
+        "valid": true,
+        "feature_count": 737,
+        "error_count": 0,
+        "sample_errors": []
+      },
+      "railway_network_links": {
+        "valid": true,
+        "feature_count": 18173,
+        "error_count": 0,
+        "sample_errors": []
+      }
+    },
     "note": "Timetable links connect consecutive scheduled stops and are NOT claimed to be physical surveyed track geometry."
   },
   "known_limitations": [
-    "173 of 9915 stations (1.74%) do not yet have verified WGS84 coordinates and are left null rather than fabricated.",
+    "Internal consistency checks validate schemas, keys, bounds, and formats — they do NOT constitute independent verification of every train against official NTES/CRIS records.",
+    "177 of 9915 stations (1.79%) do not yet have verified individual WGS84 coordinates (including 4 stations whose upstream DataMeet fallback centroid collision was nulled) and are left null rather than fabricated.",
     "5473 stations (55.2%) lack a state value in upstream baseline sources; state values are not fabricated.",
     "706 stations lack railway zone assignment and 1309 lack division assignment.",
     "2233 historical 2016–2017 train records are preserved for archival completeness; 845 discontinued/reassigned legacy trains intentionally have empty 2026 operating days.",
