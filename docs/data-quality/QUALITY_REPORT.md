@@ -1,6 +1,6 @@
 # RailGrid India — Automated Data Quality Report
 
-**Validation Timestamp:** `2026-12-05T05:11:05.149Z`  
+**Validation Timestamp:** `2026-12-05T05:19:30.590Z`  
 **Overall Hard-Check Status:** **PASSED** (12/12 automated integrity checks passed)  
 **Machine-Readable Report:** [`datasets/quality-reports/dataset-quality.json`](../../datasets/quality-reports/dataset-quality.json)
 
