@@ -72,11 +72,16 @@ async function run() {
     const { res: qRes, json: qJson } = await fetchJson('/api/v1/quality');
     assert.equal(qRes.status, 200);
     assert.equal(qJson.data.overall_status, 'PASSED');
+
+    const { res: vRes, json: vJson } = await fetchJson('/api/v1/verification');
+    assert.equal(vRes.status, 200);
+    assert.ok(vJson.data.live_hub_roster_verification.hubs_succeeded >= 20);
     results.push({
-      check: '/api/v1/manifest + /quality',
+      check: '/api/v1/manifest + /quality + /verification',
       status: 'PASS',
       artifacts: mJson.data.artifact_count,
-      checks: `${qJson.data.checks_passed}/${qJson.data.checks_total}`
+      checks: `${qJson.data.checks_passed}/${qJson.data.checks_total}`,
+      live_hubs_audited: vJson.data.live_hub_roster_verification.hubs_succeeded
     });
   }
 

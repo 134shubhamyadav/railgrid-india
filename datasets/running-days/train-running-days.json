@@ -1,8 +1,8 @@
 {
   "dataset_version": "2026.12.04",
-  "generated_at": "2026-12-05T05:39:25.170Z",
-  "total_trains": 17503,
-  "trains_with_operating_days": 16658,
+  "generated_at": "2026-12-05T06:21:58.146Z",
+  "total_trains": 17506,
+  "trains_with_operating_days": 16661,
   "records": {
     "10001": {
       "train_name": "Satpura Express",
@@ -50312,8 +50312,10 @@
       "train_name": "KARMALI MUMBAI CST TEJAS EXPRESS",
       "train_status": "ACTIVE",
       "operating_days": [
+        "Tuesday",
         "Wednesday",
         "Friday",
+        "Saturday",
         "Sunday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
@@ -195280,9 +195282,7 @@
         "Tuesday",
         "Wednesday",
         "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "7_DAYS_PER_WEEK",
@@ -225928,7 +225928,7 @@
       "train_name": "LTT KUDL SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Tuesday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -231335,7 +231335,7 @@
       "train_name": "MTJ-AWR UNRESERVED SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Saturday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -233898,7 +233898,7 @@
       "train_name": "AH TPU SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -234527,7 +234527,7 @@
       "train_name": "MFP ANVT SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Sunday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -234547,7 +234547,7 @@
       "train_name": "RXL-SMI DEMU PASS SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Saturday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -235889,7 +235889,7 @@
       "train_name": "TVCN MAJN SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Sunday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -238271,7 +238271,7 @@
       "train_name": "SC CCT SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Wednesday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -242846,6 +242846,7 @@
       "train_status": "ACTIVE",
       "operating_days": [
         "Monday",
+        "Wednesday",
         "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
@@ -242857,6 +242858,7 @@
       "train_status": "ACTIVE",
       "operating_days": [
         "Tuesday",
+        "Thursday",
         "Saturday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
@@ -247269,6 +247271,36 @@
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "3_DAYS_PER_WEEK",
       "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07733": {
+      "train_name": "AII KCG SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "LIVE_2026_SYNCED",
+      "frequency_hint": null,
+      "source": "SRC_ERAIL_LIVE_2026"
+    },
+    "00913": {
+      "train_name": "TOURIST SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "LIVE_2026_SYNCED",
+      "frequency_hint": null,
+      "source": "SRC_ERAIL_LIVE_2026"
+    },
+    "00911": {
+      "train_name": "PRTN TOURIST SPL VALID FROM :&NBSP; 08-NOV-2025",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "LIVE_2026_SYNCED",
+      "frequency_hint": null,
+      "source": "SRC_ERAIL_LIVE_2026"
     }
   }
 }

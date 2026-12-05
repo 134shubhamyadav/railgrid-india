@@ -44,6 +44,8 @@
     "verify:manifest": "node scripts/data-validation/verify_manifest.mjs",
     "build:datasets": "node scripts/build_open_data_distribution.mjs",
     "build:release-artifacts": "node scripts/build_open_data_distribution.mjs --with-sqlite",
+    "enrich:stations": "node scripts/enrich_wikidata_and_pip.mjs",
+    "audit:independent": "node scripts/independent_verification_audit.mjs",
     "smoke:prod": "node scripts/smoke_test_deployment.mjs",
     "test": "node --test tests/*.test.mjs packages/sdk/test/*.test.mjs",
     "sync:latest": "node scripts/refresh_december_2026_live.mjs"

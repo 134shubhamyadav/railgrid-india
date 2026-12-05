@@ -250,10 +250,17 @@ paths:
   /api/v1/quality:
     get:
       tags: [Datasets & Quality]
-      summary: Automated data-validation quality report
+      summary: Automated internal consistency, schema, provenance, and GeoJSON validation report (19 checks)
       responses:
         '200':
           description: Quality audit summary and check results
+  /api/v1/verification:
+    get:
+      tags: [Datasets & Quality]
+      summary: Empirical independent cross-verification audit (Wikidata CC0 coordinates, GeoJSON PIP, live 2026 hub & route parity)
+      responses:
+        '200':
+          description: Independent cross-verification report JSON
   /api/v1/data-sources:
     get:
       tags: [Datasets & Quality]

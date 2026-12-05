@@ -77,6 +77,7 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1/routes?from=CSMT&to=PUNE', desc: 'Direct trains between two stations + average fare tiers' },
   { method: 'GET', path: '/api/v1/manifest', desc: 'Machine-readable dataset manifest with SHA-256 checksums' },
   { method: 'GET', path: '/api/v1/quality', desc: 'Automated internal consistency & GeoJSON validation report (19 checks)' },
+  { method: 'GET', path: '/api/v1/verification', desc: 'Independent live verification report (Wikidata CC0, GeoJSON PIP, 25 hubs, 118 routes)' },
   { method: 'GET', path: '/api/v1/data-sources', desc: 'Source registry with provenance and license notes' },
   { method: 'GET', path: '/api/v1/openapi.yaml', desc: 'OpenAPI 3.1.0 machine-readable specification' },
   { method: 'GET', path: '/api/v1/datasets/:artifactId', desc: 'Direct allowlisted file download with X-Content-SHA256 header' }
@@ -87,6 +88,7 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   const [searchTerm, setSearchTerm] = useState('');
   const [manifest, setManifest] = useState<any>(null);
   const [quality, setQuality] = useState<any>(null);
+  const [verification, setVerification] = useState<any>(null);
   const [sourcesRegistry, setSourcesRegistry] = useState<any>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exampleLang, setExampleLang] = useState<'js' | 'ts' | 'py' | 'curl'>('js');
@@ -98,11 +100,13 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
     Promise.all([
       fetch('/api/v1/manifest').then((r) => (r.ok ? r.json() : null)),
       fetch('/api/v1/quality').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/v1/verification').then((r) => (r.ok ? r.json() : null)),
       fetch('/api/v1/data-sources').then((r) => (r.ok ? r.json() : null))
     ])
-      .then(([m, q, s]) => {
+      .then(([m, q, v, s]) => {
         if (m?.data) setManifest(m.data);
         if (q?.data) setQuality(q.data);
+        if (v?.data) setVerification(v.data);
         if (s?.data) setSourcesRegistry(s.data);
       })
       .catch(() => {});
@@ -163,7 +167,7 @@ for s in payload["data"]:
 curl -sS "https://railgridindia.vercel.app/api/v1/stations/CSMT"
 
 # Download stations CSV directly (no app install required)
-curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/stations-csv"`
+curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/stations_csv"`
   };
 
   const renderCodeBlock = (id: string, code: string) => (
@@ -285,7 +289,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
                   <div className="text-xs text-slate-500">Trains (Active 2026)</div>
                   <div className="text-lg font-bold font-mono text-slate-900 mt-0.5">
-                    {(overview.runtime_architecture?.active_2026_trains_count ?? 15270).toLocaleString()}
+                    {(overview.runtime_architecture?.active_2026_trains_count ?? 15273).toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
@@ -325,7 +329,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <h3 className="text-sm font-semibold text-slate-900 pt-2">Option 2: Download standalone CSV/JSON/GeoJSON files</h3>
                 {renderCodeBlock(
                   'gs-dl',
-                  `curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/stations-csv"\ncurl -L -o trains.csv "https://railgridindia.vercel.app/api/v1/datasets/trains-csv"`
+                  `curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/stations_csv"\ncurl -L -o trains.csv "https://railgridindia.vercel.app/api/v1/datasets/trains_csv"`
                 )}
                 <h3 className="text-sm font-semibold text-slate-900 pt-2">Option 3: Build local SQLite release &amp; verify data locally</h3>
                 {renderCodeBlock(
@@ -397,7 +401,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-slate-900">Station Dataset Schema</h2>
               <p className="text-sm text-slate-600">
                 Available in <code className="font-mono text-xs">datasets/stations/stations.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/stations.json</code> (9,915 unique station codes; 9,738 individual WGS84 points).
+                <code className="font-mono text-xs">data/processed/stations.json</code> (9,915 unique station codes; 9,742 individual WGS84 points).
               </p>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -413,10 +417,12 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                       ['station_id', 'string', 'Stable internal identifier (e.g. STN_CSMT).'],
                       ['station_code', 'string (PK)', 'Official Indian Railways alphanumeric station code (unique, 0 duplicates).'],
                       ['station_name', 'string', 'Normalized station name.'],
-                      ['latitude / longitude', 'number | null', 'WGS84 decimal degrees inside India bounding box; null for 173 unverified stations.'],
+                      ['latitude / longitude', 'number | null', 'WGS84 decimal degrees inside India bounding box; null for 173 unverified stations (0 centroid clusters).'],
                       ['coordinate_status', 'enum', 'VERIFIED_COORDINATES or MISSING_COORDINATES.'],
-                      ['state', 'string | null', 'Indian State or Union Territory where known (null for 5,473 unmapped records — never fabricated).'],
-                      ['railway_zone_code', 'string | null', '19 official zone codes (CR, WR, NR, SR, etc.); null when unverified (706 stations).'],
+                      ['state / state_provenance', 'string | null', 'Indian State or Union Territory (9,801 populated via upstream + GeoJSON PIP; 114 null — never fabricated).'],
+                      ['district / district_provenance', 'string | null', 'Indian District derived via exact ray-casting Point-in-Polygon over 737 district polygons (9,735 populated).'],
+                      ['wikidata_qid', 'string | null', 'Wikidata entity ID (e.g. Q63355398) where cross-verified via P5696/P625 SPARQL.'],
+                      ['railway_zone_code', 'string | null', '19 official zone codes (18 IR zones + KRCL); null when unverified (706 stations).'],
                       ['railway_division_name', 'string | null', 'Operating division where verified (null for 1,309 stations).'],
                       ['station_type', 'enum', 'TERMINAL, JUNCTION, REGULAR_STATION, HALT, or OPERATIONAL_CABIN.'],
                       ['scheduled_train_count', 'integer', 'Number of distinct trains with scheduled passenger halts at this station.'],
@@ -439,7 +445,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-slate-900">Train Dataset Schema</h2>
               <p className="text-sm text-slate-600">
                 Available in <code className="font-mono text-xs">datasets/trains/trains.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/trains.json.gz</code> (17,503 trains: 15,270 ACTIVE 2026 + 2,233 ARCHIVED).
+                <code className="font-mono text-xs">data/processed/trains.json.gz</code> (17,506 trains: 15,273 ACTIVE 2026 + 2,233 ARCHIVED).
               </p>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -458,7 +464,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                       ['service_type', 'enum', 'LONG_DISTANCE_INTERCITY, REGIONAL_PASSENGER, or LOCAL_SUBURBAN.'],
                       ['train_status', 'enum', 'ACTIVE (2026 live-verified roster) or ARCHIVED (historical reference).'],
                       ['origin_code / destination_code', 'string', 'Origin and terminating station codes.'],
-                      ['operating_days', 'string[]', 'Verified weekly run days (100% populated on all 15,270 active 2026 trains).'],
+                      ['operating_days', 'string[]', 'Weekly run days (100% populated across all 15,273 active 2026 trains).'],
                       ['classes', 'string[]', 'Available coach classes (1A, 2A, 3A, 3E, SL, CC, EC, 2S, GN).'],
                       ['total_distance_km / total_travel_mins', 'number | null', 'Total timetable distance (km) and scheduled journey duration (minutes).'],
                       ['schedule_completeness', 'enum', 'FULL_TIMED (all intermediate stops) or ENDPOINT_TIMED_ONLY.']
@@ -480,7 +486,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-slate-900">Timetable &amp; Route Schema</h2>
               <p className="text-sm text-slate-600">
                 Each train in <code className="font-mono text-xs">data/processed/routes.json.gz</code> (or{' '}
-                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops (337,927 stops total, 100% of trains have ≥2 stops).
+                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops (337,971 stops total, 100% of trains have ≥2 stops).
               </p>
               {renderCodeBlock(
                 'schema-stop',
@@ -513,11 +519,11 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="space-y-2.5 text-xs">
                 <div className="p-3 border border-slate-200 rounded-md">
                   <div className="font-semibold text-slate-900">1. Station Point Coordinates (WGS84)</div>
-                  <p className="text-slate-600 mt-0.5">9,738 individual station points verified inside India bounds (6°–38°N, 68°–98°E). 177 stations without verified individual coordinates remain <code className="font-mono">null</code>.</p>
+                  <p className="text-slate-600 mt-0.5">9,742 individual station points verified inside India bounds (6°–38°N, 68°–98°E) with 0 centroid clusters. 173 stations without verified individual coordinates remain <code className="font-mono">null</code>.</p>
                 </div>
                 <div className="p-3 border border-slate-200 rounded-md">
                   <div className="font-semibold text-slate-900">2. Ordered Train Route Sequences</div>
-                  <p className="text-slate-600 mt-0.5">337,927 ordered scheduled halts keyed by train number.</p>
+                  <p className="text-slate-600 mt-0.5">337,971 ordered scheduled halts keyed by train number.</p>
                 </div>
                 <div className="p-3 border border-amber-200 bg-amber-50 rounded-md">
                   <div className="font-semibold text-amber-900">3. Timetable-Reconstructed Network Links (physical_track_verified: false)</div>
@@ -636,7 +642,7 @@ const rail = new RailGridClient({
 const zones = await rail.listZones();
 const csmt = await rail.getStation('CSMT');
 const direct = await rail.findRoutes({ from: 'CSMT', to: 'PUNE', day: 'Mon' });
-const csvUrl = rail.getDatasetDownloadUrl('stations-csv');`
+const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
               )}
             </div>
           )}
@@ -735,6 +741,58 @@ const csvUrl = rail.getDatasetDownloadUrl('stations-csv');`
               ) : (
                 <div className="text-xs text-slate-500">Loading live quality report from /api/v1/quality...</div>
               )}
+
+              {verification && (
+                <div className="space-y-3 pt-2 border-t border-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      Independent Live Verification Audit (<code className="font-mono text-xs">/api/v1/verification</code>)
+                    </h3>
+                    <span className="text-[11px] font-mono text-slate-500">
+                      Audited: {String(verification.completed_at || verification.audited_at).slice(0, 10)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+                      <div className="font-semibold text-slate-900">Wikidata CC0 Coordinate Audit</div>
+                      <div className="text-slate-600">
+                        {verification.station_coordinate_verification_wikidata_cc0?.within_1km_pct}% within 1 km (
+                        {verification.station_coordinate_verification_wikidata_cc0?.within_1km_count}/
+                        {verification.station_coordinate_verification_wikidata_cc0?.matched_in_wikidata} matched) · median{' '}
+                        {verification.station_coordinate_verification_wikidata_cc0?.median_offset_meters} m
+                      </div>
+                    </div>
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+                      <div className="font-semibold text-slate-900">GeoJSON Point-in-Polygon (PIP)</div>
+                      <div className="text-slate-600">
+                        +{verification.station_admin_enrichment_pip?.states_enriched_pip?.toLocaleString()} states ·{' '}
+                        {verification.station_admin_enrichment_pip?.districts_enriched_pip?.toLocaleString()} districts ·{' '}
+                        {verification.station_admin_enrichment_pip?.existing_state_pip_agreement_pct}% agreement
+                      </div>
+                    </div>
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+                      <div className="font-semibold text-slate-900">Live 25-Hub Roster Audit</div>
+                      <div className="text-slate-600">
+                        {verification.live_hub_roster_verification?.distinct_live_trains_observed?.toLocaleString()} live trains ·{' '}
+                        {verification.live_hub_roster_verification?.operating_days_pre_repair_match_pct}% run-days parity ·{' '}
+                        +{verification.live_hub_roster_verification?.new_2026_trains_hydrated_and_added} new 2026 trains
+                      </div>
+                    </div>
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+                      <div className="font-semibold text-slate-900">Live 118-Route Stratified Audit</div>
+                      <div className="text-slate-600">
+                        {verification.live_route_stop_verification?.zones_covered} zones ·{' '}
+                        {verification.live_route_stop_verification?.endpoints_match_pct}% endpoints ·{' '}
+                        {verification.live_route_stop_verification?.exact_stop_sequence_pre_repair_match_pct}% pre-repair stop sequence (
+                        {verification.live_route_stop_verification?.drifted_routes_repaired_from_live} repaired)
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+                    {verification.verification_honesty_statement}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -747,15 +805,15 @@ const csvUrl = rail.getDatasetDownloadUrl('stations-csv');`
               </p>
               <div className="border-l-2 border-blue-600 pl-4 space-y-3 text-xs">
                 <div>
-                  <div className="font-semibold text-slate-900">v2.1.0 / Dataset 2026.12.04 — Open-Data Platform Release</div>
+                  <div className="font-semibold text-slate-900">v2.1.0 / Dataset 2026.12.04 — Open-Data Platform &amp; Independent Verification Release</div>
                   <p className="text-slate-600 mt-0.5">
-                    Added standalone <code className="font-mono">datasets/</code> distribution with SHA-256 manifest, automated 12-check data validation suite, versioned <code className="font-mono">/api/v1/*</code> REST API with rate limiting and OpenAPI 3.1 spec, <code className="font-mono">@railgrid-india/sdk</code>, SQLite release builder, and in-app Developer Docs.
+                    Added standalone <code className="font-mono">datasets/</code> distribution with SHA-256 manifest, automated 19-check data validation suite, independent Wikidata CC0 + GeoJSON PIP + live 25-hub &amp; 118-route verification (<code className="font-mono">/api/v1/verification</code>), versioned <code className="font-mono">/api/v1/*</code> REST API with rate limiting and OpenAPI 3.1 spec, <code className="font-mono">@railgrid-india/sdk</code>, SQLite release builder, and in-app Developer Docs.
                   </p>
                 </div>
                 <div>
                   <div className="font-semibold text-slate-900">v2.0.0 — Vercel Serverless &amp; 2026 Timetable Sync</div>
                   <p className="text-slate-600 mt-0.5">
-                    Refactored backend for read-only serverless compatibility, synced 15,270 active 2026 trains and 9,915 stations, and launched user-first UI redesign.
+                    Refactored backend for read-only serverless compatibility, synced active 2026 trains and 9,915 stations, and launched user-first UI redesign.
                   </p>
                 </div>
               </div>

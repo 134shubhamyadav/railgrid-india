@@ -112,10 +112,14 @@ async function main() {
     'longitude',
     'coordinate_status',
     'state',
+    'state_provenance',
+    'district',
+    'district_provenance',
     'railway_zone',
     'railway_division',
     'station_category',
     'scheduled_train_count',
+    'wikidata_qid',
     'source',
     'verification_status',
     'last_verified_at'
@@ -128,10 +132,14 @@ async function main() {
     longitude: s.longitude ?? '',
     coordinate_status: s.coordinate_status || '',
     state: s.state ?? '',
+    state_provenance: s.state_provenance ?? '',
+    district: s.district ?? '',
+    district_provenance: s.district_provenance ?? '',
     railway_zone: s.railway_zone_code ?? '',
     railway_division: s.railway_division_name ?? '',
     station_category: s.station_type ?? '',
     scheduled_train_count: s.scheduled_train_count ?? 0,
+    wikidata_qid: s.wikidata_qid ?? '',
     source: s.source_id || '',
     verification_status: s.verification_status || '',
     last_verified_at: s.data_verified_at || ''
@@ -476,7 +484,7 @@ async function main() {
       format: 'CSV',
       record_count: trains.length,
       api_endpoint: '/api/v1/trains',
-      description: 'All 17,503 cataloged trains (15,270 active 2026 + 2,233 archived) with operating days, classes, and origin/destination.'
+      description: `All ${trains.length.toLocaleString()} cataloged trains (${trains.filter((t) => t.train_status === 'ACTIVE').length.toLocaleString()} active 2026 + ${trains.filter((t) => t.train_status !== 'ACTIVE').length.toLocaleString()} archived) with operating days, classes, and origin/destination.`
     }),
     statArtifact('data/processed/trains.json.gz', {
       id: 'trains_json_gz',
@@ -492,7 +500,7 @@ async function main() {
       format: 'JSON (gzip)',
       record_count: totalStops,
       api_endpoint: '/api/v1/trains/:number/route',
-      description: 'Complete ordered stop sequences and 24-hour IST timetables for all 17,503 trains (337,927 scheduled passenger stops).'
+      description: `Complete ordered stop sequences and 24-hour IST timetables for all ${trains.length.toLocaleString()} trains (${totalStops.toLocaleString()} scheduled passenger stops).`
     }),
     statArtifact('datasets/running-days/train-running-days.json', {
       id: 'running_days_json',
@@ -559,7 +567,20 @@ async function main() {
         : 19,
       api_endpoint: '/api/v1/quality',
       description: 'Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.'
-    })
+    }),
+    ...(fs.existsSync(path.join(DS_DIR, 'quality-reports', 'independent-verification.json'))
+      ? [
+          statArtifact('datasets/quality-reports/independent-verification.json', {
+            id: 'independent_verification_json',
+            category: 'quality-reports',
+            format: 'JSON',
+            record_count: 1,
+            api_endpoint: '/api/v1/verification',
+            description:
+              'Empirical independent cross-verification audit against live Wikidata CC0 coordinates, GeoJSON PIP boundaries, and live 2026 eRail hub/route feeds.'
+          })
+        ]
+      : [])
   ];
 
   const manifest = {
