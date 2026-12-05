@@ -1,7 +1,7 @@
 {
   "name": "RailGrid India Open Dataset Distribution",
   "dataset_version": "2026.12.04",
-  "generated_at": "2026-12-05T05:02:32.997Z",
+  "generated_at": "2026-12-05T05:39:25.170Z",
   "repository": "https://github.com/134shubhamyadav/railgrid-india",
   "live_api_base": "https://railgridindia.vercel.app/api/v1",
   "gtfs_status": "NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.",
@@ -15,8 +15,8 @@
       "api_endpoint": "/api/v1/stations",
       "description": "Normalized Indian Railways station master with WGS84 coordinates (98.3% geocoded), zones, divisions, and verification provenance.",
       "path": "datasets/stations/stations.csv",
-      "bytes": 1460415,
-      "sha256": "8e914963d1163a0d39333374c36412263be7da4c29bfa2522683450dde557081"
+      "bytes": 1460307,
+      "sha256": "1265eb64ed317f64a41c04d8490fd8264945d26f6977d739bb20095d1eea4b17"
     },
     {
       "id": "stations_json",
@@ -26,8 +26,8 @@
       "api_endpoint": "/api/v1/stations",
       "description": "Full structured JSON station master with coordinate quality flags and scheduled train counts.",
       "path": "data/processed/stations.json",
-      "bytes": 6089339,
-      "sha256": "fdc03e4055bff7064eb5e8d971cd526203ee196f1112ed11fd4af68c6710e6c7"
+      "bytes": 7457851,
+      "sha256": "856528d99853a7456b763269e159b000d9cb2861c4f484ad97e88110aab33a38"
     },
     {
       "id": "trains_csv",
@@ -59,8 +59,8 @@
       "api_endpoint": "/api/v1/trains/:number/route",
       "description": "Complete ordered stop sequences and 24-hour IST timetables for all 17,503 trains (337,927 scheduled passenger stops).",
       "path": "data/processed/routes.json.gz",
-      "bytes": 4279162,
-      "sha256": "c715702eae45ff34c786fc30347656af307d645d9b2d89eecb89671ce8fdfc7e"
+      "bytes": 4094748,
+      "sha256": "53a171cca6b96ed857b5f319601ace4f0b017bba870ae68f91ecec5c13ee4290"
     },
     {
       "id": "running_days_json",
@@ -68,10 +68,10 @@
       "format": "JSON",
       "record_count": 17503,
       "api_endpoint": "/api/v1/trains",
-      "description": "Standalone weekly operating-day lookup table (100% verified for active 2026 services).",
+      "description": "Standalone weekly operating-day lookup table (100% populated for active 2026 services; not independently NTES-audited).",
       "path": "datasets/running-days/train-running-days.json",
       "bytes": 7203582,
-      "sha256": "e9f86ac251927fd3547070608f355f87cc3bcf377cfe403a2935dd0654409b39"
+      "sha256": "9cbb75676b7508067b5405f4cf7a60f8c89d6e7ed4930b6f22e933bcbca3c00d"
     },
     {
       "id": "railway_zones_json",
@@ -82,7 +82,7 @@
       "description": "Official 18 Indian Railway zones plus Konkan Railway Corporation Ltd (KRCL) PSU with headquarters and mapped counts.",
       "path": "datasets/railway-zones/railway-zones.json",
       "bytes": 8642,
-      "sha256": "fc7a57f6149b2476cc5d96e335692a35710b8da9112f136ce68cee97eb265c33"
+      "sha256": "4d08cc7664a34bbe2060d59c4dfccabde1896a9ad2eccae00e9b8096442930f0"
     },
     {
       "id": "railway_divisions_json",
@@ -93,7 +93,7 @@
       "description": "Official 68 Ministry of Railways divisions linked to parent zones.",
       "path": "datasets/railway-divisions/railway-divisions.json",
       "bytes": 19092,
-      "sha256": "c00d22974b7a402a65eeb20d6f0d442cd72f650ccaf528b053645e82cfb624de"
+      "sha256": "f51d3e457b924f02e1fed871d3947546d69688e6b5dbaebf8a2ae40b9d17597b"
     },
     {
       "id": "train_fares_json_gz",
@@ -103,19 +103,19 @@
       "api_endpoint": "/api/trains/:number/fare-forecast",
       "description": "24,007 class fare records (10 cross-verified approximate, 23,996 IRCA model estimates, 1 unavailable; 0 official live IRCTC prices).",
       "path": "data/processed/train_fares.json.gz",
-      "bytes": 906642,
-      "sha256": "906acb5e705bfe56c7c9f962acb071fd8a41233d48c3820bc9d4c60aac4d95a0"
+      "bytes": 856619,
+      "sha256": "827aac27478536e52fa5273238f60bc6233477747b60b3564854025a5e03f41f"
     },
     {
       "id": "network_links_geojson_gz",
       "category": "geospatial",
       "format": "GeoJSON (gzip)",
-      "record_count": 18181,
+      "record_count": 18173,
       "api_endpoint": "/api/graph/sections",
       "description": "Timetable-reconstructed station-to-station connectivity links (NOT verified physical track centerlines).",
       "path": "datasets/railway-tracks/railway-network-links.geojson.gz",
-      "bytes": 481263,
-      "sha256": "78937579258e49d91e0cb8f75d36f0eca8e7d8b2fb236b9d8c78eb0597ab1b94"
+      "bytes": 481092,
+      "sha256": "df8eb24b2edd55fb1f0ace5a873e19ef6f8fdf11f1a8b5ba000611526c2f4799"
     },
     {
       "id": "india_states_geojson",
@@ -143,12 +143,12 @@
       "id": "dataset_quality_json",
       "category": "quality-reports",
       "format": "JSON",
-      "record_count": 12,
+      "record_count": 19,
       "api_endpoint": "/api/v1/quality",
-      "description": "Automated data-quality validation report computed directly from dataset files.",
+      "description": "Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.",
       "path": "datasets/quality-reports/dataset-quality.json",
-      "bytes": 6369,
-      "sha256": "660c9f78decbf96fb2b4e46cce631f5cf49164dbf7cb2ec3298e9f7da747725f"
+      "bytes": 9986,
+      "sha256": "de89888bc883fe316cee4ac48989a3943d72dc8351a1737815fe1cea24a110a5"
     }
   ]
 }

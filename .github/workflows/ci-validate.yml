@@ -29,8 +29,11 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Validate Indian Railways datasets (12 integrity checks)
-        run: npm run validate:data
+      - name: Verify dataset manifest SHA-256 checksums and byte sizes
+        run: npm run verify:manifest
+
+      - name: Validate Indian Railways datasets (19 internal consistency & GeoJSON checks)
+        run: npm run validate:check
 
       - name: Verify TypeScript compilation
         run: npm run lint

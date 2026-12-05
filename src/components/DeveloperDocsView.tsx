@@ -72,11 +72,11 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1/trains/search?q=Rajdhani', desc: 'Search trains by number, name, origin, or destination' },
   { method: 'GET', path: '/api/v1/trains/12951', desc: 'Train metadata, weekly running days, and informational fares' },
   { method: 'GET', path: '/api/v1/trains/12951/route', desc: 'Ordered timetable stops enriched with station coordinates' },
-  { method: 'GET', path: '/api/v1/zones', desc: 'All 19 Indian Railways zones with live counts' },
+  { method: 'GET', path: '/api/v1/zones', desc: 'All 18 Indian Railways zones + Konkan Railway (KRCL) = 19 entities' },
   { method: 'GET', path: '/api/v1/divisions?zone=CR', desc: 'All 68 Indian Railways divisions (filterable by zone)' },
   { method: 'GET', path: '/api/v1/routes?from=CSMT&to=PUNE', desc: 'Direct trains between two stations + average fare tiers' },
   { method: 'GET', path: '/api/v1/manifest', desc: 'Machine-readable dataset manifest with SHA-256 checksums' },
-  { method: 'GET', path: '/api/v1/quality', desc: 'Automated dataset validation report (12 checks)' },
+  { method: 'GET', path: '/api/v1/quality', desc: 'Automated internal consistency & GeoJSON validation report (19 checks)' },
   { method: 'GET', path: '/api/v1/data-sources', desc: 'Source registry with provenance and license notes' },
   { method: 'GET', path: '/api/v1/openapi.yaml', desc: 'OpenAPI 3.1.0 machine-readable specification' },
   { method: 'GET', path: '/api/v1/datasets/:artifactId', desc: 'Direct allowlisted file download with X-Content-SHA256 header' }
@@ -295,9 +295,9 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                   </div>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
-                  <div className="text-xs text-slate-500">Validation Status</div>
+                  <div className="text-xs text-slate-500">Internal Checks</div>
                   <div className="text-lg font-bold font-mono text-emerald-700 mt-0.5">
-                    {quality ? `${quality.checks_passed}/${quality.checks_total} PASS` : '12/12 PASS'}
+                    {quality ? `${quality.checks_passed}/${quality.checks_total} PASS` : '19/19 PASS'}
                   </div>
                 </div>
               </div>
@@ -397,7 +397,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-slate-900">Station Dataset Schema</h2>
               <p className="text-sm text-slate-600">
                 Available in <code className="font-mono text-xs">datasets/stations/stations.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/stations.json.gz</code> (9,915 unique station codes; 9,742 geocoded).
+                <code className="font-mono text-xs">data/processed/stations.json</code> (9,915 unique station codes; 9,738 individual WGS84 points).
               </p>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -513,7 +513,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="space-y-2.5 text-xs">
                 <div className="p-3 border border-slate-200 rounded-md">
                   <div className="font-semibold text-slate-900">1. Station Point Coordinates (WGS84)</div>
-                  <p className="text-slate-600 mt-0.5">9,742 station points verified inside India bounds (6°–38°N, 68°–98°E). 173 stations without verified coordinates remain <code className="font-mono">null</code>.</p>
+                  <p className="text-slate-600 mt-0.5">9,738 individual station points verified inside India bounds (6°–38°N, 68°–98°E). 177 stations without verified individual coordinates remain <code className="font-mono">null</code>.</p>
                 </div>
                 <div className="p-3 border border-slate-200 rounded-md">
                   <div className="font-semibold text-slate-900">2. Ordered Train Route Sequences</div>
@@ -554,8 +554,8 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-slate-900">REST API v1 Reference</h2>
               <p className="text-sm text-slate-600">
                 Read-only public JSON API with permissive CORS (<code className="font-mono text-xs">GET, HEAD, OPTIONS</code>),
-                sliding-window rate limiting (<code className="font-mono text-xs">120 req/min</code> per IP with{' '}
-                <code className="font-mono text-xs">X-RateLimit-*</code> headers), and consistent error envelopes.
+                trusted forwarded-IP extraction, and rate limiting (<code className="font-mono text-xs">120 req/min</code> default).
+                Check <code className="font-mono text-xs">X-RateLimit-Scope</code>: <code className="font-mono text-xs">process-local</code> per serverless instance by default, or <code className="font-mono text-xs">distributed</code> when Upstash Redis env vars are configured.
               </p>
 
               <div className="overflow-x-auto border border-slate-200 rounded-lg">

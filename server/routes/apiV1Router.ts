@@ -43,13 +43,119 @@ interface RateBucket {
   resetAt: number;
 }
 
+function normalizeIp(raw: string): string {
+  const cleaned = raw.trim().replace(/^::ffff:/i, '');
+  return cleaned || 'anonymous';
+}
+
+/**
+ * Extracts a client IP safely without trusting client-spoofed leftmost X-Forwarded-For values:
+ * - On Vercel, reads platform-managed `x-vercel-forwarded-for` or `x-real-ip` (overwritten by Vercel Edge).
+ * - When `TRUST_PROXY_HOPS` >= 1 is configured behind a known reverse proxy, reads the entry N hops
+ *   from the RIGHT of `x-forwarded-for` (the hop appended by the trusted proxy).
+ * - Otherwise, uses `req.socket.remoteAddress` directly and ignores client-supplied forwarding headers.
+ */
+export function extractTrustedClientIp(req: Request): string {
+  if (process.env.VERCEL) {
+    const vercelIp = String(req.headers['x-vercel-forwarded-for'] || '').split(',')[0].trim();
+    if (vercelIp) return normalizeIp(vercelIp);
+    const realIp = String(req.headers['x-real-ip'] || '').trim();
+    if (realIp) return normalizeIp(realIp);
+  }
+
+  const trustedHops = Math.max(0, parseInt(String(process.env.TRUST_PROXY_HOPS || '0'), 10) || 0);
+  if (trustedHops > 0) {
+    const xff = String(req.headers['x-forwarded-for'] || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (xff.length > 0) {
+      const idx = Math.max(0, xff.length - trustedHops);
+      return normalizeIp(xff[idx]);
+    }
+  }
+
+  return normalizeIp(String(req.socket?.remoteAddress || req.ip || 'anonymous'));
+}
+
+async function incrementDistributedCounter(
+  redisUrl: string,
+  redisToken: string,
+  key: string,
+  windowSec: number
+): Promise<{ count: number; ttlSec: number } | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1500);
+    const base = redisUrl.replace(/\/+$/, '');
+    const res = await fetch(`${base}/pipeline`, {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        Authorization: `Bearer ${redisToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([
+        ['INCR', key],
+        ['EXPIRE', key, String(windowSec), 'NX'],
+        ['TTL', key]
+      ])
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const body = (await res.json()) as Array<{ result?: number }>;
+    const count = Number(body?.[0]?.result);
+    const ttl = Number(body?.[2]?.result);
+    if (!Number.isFinite(count)) return null;
+    return { count, ttlSec: Number.isFinite(ttl) && ttl > 0 ? ttl : windowSec };
+  } catch {
+    return null;
+  }
+}
+
 function createRateLimiter(maxRequests: number, windowMs: number) {
   const buckets = new Map<string, RateBucket>();
   let lastPrune = Date.now();
+  const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
 
-  return (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'OPTIONS') return next();
     const now = Date.now();
+    const clientKey = extractTrustedClientIp(req);
+
+    const redisUrl = (process.env.UPSTASH_REDIS_REST_URL || '').trim();
+    const redisToken = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+
+    if (redisUrl && redisToken) {
+      const windowBucket = Math.floor(now / windowMs);
+      const dist = await incrementDistributedCounter(
+        redisUrl,
+        redisToken,
+        `railgrid:v1:rl:${clientKey}:${windowBucket}`,
+        windowSec
+      );
+      if (dist) {
+        const remaining = Math.max(0, maxRequests - dist.count);
+        res.setHeader('X-RateLimit-Scope', 'distributed');
+        res.setHeader('X-RateLimit-Limit', String(maxRequests));
+        res.setHeader('X-RateLimit-Remaining', String(remaining));
+        res.setHeader('X-RateLimit-Reset', String(Math.ceil(now / 1000) + dist.ttlSec));
+        if (dist.count > maxRequests) {
+          res.setHeader('Retry-After', String(dist.ttlSec));
+          return res.status(429).json({
+            api_version: API_VERSION,
+            error: {
+              code: 'RATE_LIMIT_EXCEEDED',
+              message: `Rate limit of ${maxRequests} requests per minute exceeded. Retry after ${dist.ttlSec}s.`,
+              status: 429
+            }
+          });
+        }
+        return next();
+      }
+    }
+
+    // Best-effort process-local fallback (per Node/serverless instance)
     if (now - lastPrune > windowMs * 2) {
       for (const [key, b] of buckets.entries()) {
         if (b.resetAt <= now) buckets.delete(key);
@@ -57,8 +163,6 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
       lastPrune = now;
     }
 
-    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    const clientKey = fwd || req.ip || req.socket.remoteAddress || 'anonymous';
     let bucket = buckets.get(clientKey);
     if (!bucket || bucket.resetAt <= now) {
       bucket = { count: 0, resetAt: now + windowMs };
@@ -67,6 +171,7 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
     bucket.count += 1;
 
     const remaining = Math.max(0, maxRequests - bucket.count);
+    res.setHeader('X-RateLimit-Scope', 'process-local');
     res.setHeader('X-RateLimit-Limit', String(maxRequests));
     res.setHeader('X-RateLimit-Remaining', String(remaining));
     res.setHeader('X-RateLimit-Reset', String(Math.ceil(bucket.resetAt / 1000)));
@@ -78,7 +183,7 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
         api_version: API_VERSION,
         error: {
           code: 'RATE_LIMIT_EXCEEDED',
-          message: `Rate limit of ${maxRequests} requests per minute exceeded. Retry after ${retryAfterSec}s.`,
+          message: `Process-local rate limit of ${maxRequests} requests per minute exceeded. Retry after ${retryAfterSec}s.`,
           status: 429
         }
       });

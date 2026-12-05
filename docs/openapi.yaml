@@ -5,7 +5,8 @@ info:
   summary: Versioned, read-only Indian Railways stations, trains, timetables, zones, divisions, and open-data manifest API.
   description: |
     Public read-only REST API for RailGrid India open-data snapshots (`dataset_version: 2026.12.04`).
-    All endpoints return deterministic JSON envelopes with rate-limit headers (`120 req/min` per IP by default).
+    All endpoints return deterministic JSON envelopes with rate-limit headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-RateLimit-Scope`).
+    Default enforcement is `process-local` per Node/serverless instance (`120 req/min`); configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared `distributed` enforcement.
     Fare figures are informational (`ESTIMATED_FARE` or `APPROXIMATE_FARE`) and are not guaranteed live IRCTC ticket prices.
     Timetable-reconstructed network links are explicitly flagged `physical_track_verified: false`.
   contact:
@@ -194,10 +195,10 @@ paths:
   /api/v1/zones:
     get:
       tags: [Geography & Administration]
-      summary: List all 19 Indian Railways zones with live station, train, and division counts
+      summary: List all 18 Indian Railways zones plus Konkan Railway Corporation Ltd (KRCL) = 19 operating zone entities with live station, train, and division counts
       responses:
         '200':
-          description: Official railway zones
+          description: Official railway zones (18 IR zones + KRCL)
   /api/v1/divisions:
     get:
       tags: [Geography & Administration]

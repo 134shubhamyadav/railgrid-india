@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-05T05:02:32.997Z",
+  "updated_at": "2026-12-05T05:39:25.170Z",
   "classifications": [
     "Official source",
     "Community-maintained source",
@@ -124,7 +124,7 @@
       "verification_status": "INFERRED"
     },
     {
-      "source_id": "SRC_IRCA_DYNAMIC_FARE_MODEL",
+      "source_id": "SRC_IRCA_DISTANCE_TARIFF_MODEL",
       "name": "IRCA Distance Tariff & 60-Day / Tatkal Dynamic Forecast Model",
       "classification": "Estimated data",
       "url": "https://github.com/134shubhamyadav/railgrid-india",
@@ -136,6 +136,20 @@
       "transformations": "Computed base tariff estimates, Flexi-Fare multipliers, Tatkal/Premium Tatkal surcharges, and modeled confirmation probabilities",
       "limitations": "Estimated informational fares and modeled confirmation probabilities — NOT live IRCTC ticket prices or real berth inventory",
       "verification_status": "ESTIMATED"
+    },
+    {
+      "source_id": "SRC_CROSSCHECK_TIMETABLES",
+      "name": "Cross-Checked Published 2026 Base Fare Benchmarks (10 Premium Train Benchmarks)",
+      "classification": "Approximate reference data",
+      "url": "https://www.indianrail.gov.in/",
+      "retrieval_method": "Manual benchmark cross-checking of published non-dynamic base fare ranges",
+      "collection_date": "2026-11-22",
+      "last_update": "2026-11-22",
+      "license": "Public reference benchmarks — no official IRCTC API license",
+      "redistribution_permission": "Informational reference only; not guaranteed live ticket pricing",
+      "transformations": "Recorded midpoint base fare benchmarks excluding dynamic Flexi-Fare surges",
+      "limitations": "Covers only 10 benchmark records; does not reflect live dynamic pricing or catering changes",
+      "verification_status": "VERIFIED_MULTIPLE_SOURCES"
     }
   ]
 }

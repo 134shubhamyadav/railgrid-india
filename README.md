@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Node.js 22.x](https://img.shields.io/badge/Node.js-22.x-339933.svg)](package.json)
 [![Dataset Snapshot](https://img.shields.io/badge/Dataset-2026.12.04-0f172a.svg)](datasets/manifest.json)
-[![Data Validation](https://img.shields.io/badge/Data%20Validation-12%2F12%20Passed-15803d.svg)](docs/data-quality/QUALITY_REPORT.md)
+[![Internal Validation](https://img.shields.io/badge/Internal%20Checks-19%2F19%20Passed-15803d.svg)](docs/data-quality/QUALITY_REPORT.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-0369a1.svg)](docs/openapi.yaml)
 
 **Live Platform:** https://railgridindia.vercel.app/ · **REST API v1:** https://railgridindia.vercel.app/api/v1 · **Dataset Manifest:** [`datasets/manifest.json`](datasets/manifest.json)
@@ -14,7 +14,7 @@
 
 ## 1. Project Overview
 
-**RailGrid India** is an independently audited Indian Railways open-data resource and web platform. It brings together normalized station records, WGS84 station coordinates, 2026 active and historical train rosters, ordered stop timetables, weekly running days, railway zones and divisions, administrative map boundaries, and a versioned read-only REST API (`/api/v1/*`) so developers, researchers, students, and civic-tech builders can use Indian Railways data without scraping fragmented sources or installing a full application stack.
+**RailGrid India** is an open-source Indian Railways dataset platform and web application. It brings together normalized station records, WGS84 station coordinates, 2026 active and historical train rosters, ordered stop timetables, weekly running days, railway zones and divisions, administrative map boundaries, and a versioned read-only REST API (`/api/v1/*`) so developers, researchers, students, and civic-tech builders can use Indian Railways data without scraping fragmented sources or installing a full application stack.
 
 > **Disclaimer:** RailGrid India is an independent open-source project and is **not affiliated with Indian Railways, CRIS, or IRCTC**.
 
@@ -33,27 +33,27 @@ While building railway software in India, updated, structured, and cross-verifie
 - **TypeScript & JavaScript SDK (`packages/sdk/`):** Zero-dependency `@railgrid-india/sdk` client plus runnable JavaScript, TypeScript, Python, and cURL examples (`examples/`).
 - **Portable SQLite Release Builder:** Generate a single 5-table B-tree indexed `railgrid-india.sqlite` database and `checksums.txt` locally with `npm run build:release-artifacts`.
 - **Interactive Web Platform:** Journey planner with direct & transfer routing, interactive Leaflet station atlas (36 States/UTs & 737 Districts), 2026 timetable explorer, IST schedule-based live tracker, informational 60-day & Tatkal fare estimator, and a searchable 16-section **Developer Docs** portal.
-- **Automated Data Quality Auditing:** Independent 12-check validation suite (`npm run validate:data`) producing machine-readable JSON and Markdown quality reports.
+- **Automated Internal Consistency & GeoJSON Auditing:** 19-check validation suite (`npm run validate:data`) + SHA-256 manifest verifier (`npm run verify:manifest`) producing machine-readable JSON and Markdown reports.
 
 ---
 
-## 4. Verified Dataset Statistics
+## 4. Computed Dataset Statistics (Snapshot `2026.12.04`)
 
-All numbers below are empirically computed from disk by [`scripts/data-validation/validate_datasets.mjs`](scripts/data-validation/validate_datasets.mjs) on snapshot **`2026.12.04`** (not hardcoded estimates):
+All counts below are computed directly from disk by [`scripts/data-validation/validate_datasets.mjs`](scripts/data-validation/validate_datasets.mjs). **Note:** *Coverage* (populated fields) and *internal consistency validation* do **not** constitute independent live NTES verification of every schedule.
 
-| Metric | Verified Count | Notes |
+| Metric | Computed Count | Notes |
 | --- | ---: | --- |
 | **Total Stations** | **9,915** | `0` duplicate station codes |
-| **Geocoded Stations (WGS84)** | **9,742** (`98.26%`) | All within India bounds (`6°–38°N, 68°–98°E`); `173` honestly `null` |
+| **Geocoded Stations (WGS84)** | **9,738** (`98.21%`) | Individual station points within India bounds (`6°–38°N, 68°–98°E`); `177` honestly `null` (incl. 4 nulled upstream centroid collisions) |
 | **Total Trains** | **17,503** | `0` duplicate train numbers; `100%` have ≥2 scheduled stops |
-| **Active 2026 Trains** | **15,270** | `100%` have verified weekly operating days |
-| **Historical Archived Trains** | **2,233** | Retained transparently (`train_status: ARCHIVED`) |
-| **Scheduled Passenger Stops** | **337,927** | Ordered IST arrival/departure/day-offset timetables |
-| **Railway Zones / Divisions** | **19 / 68** | Official Indian Railways administrative structure |
-| **Timetable Network Links** | **18,181** (geocoded) | Explicitly flagged `physical_track_verified: false` |
-| **Admin Map Boundaries** | **36** States/UTs · **737** Districts | Indicative cartographic GeoJSON boundaries |
-| **Informational Fare Records** | **24,007** | `23,996` IRCA estimated, `10` approximate, `1` unavailable, **`0` live IRCTC** |
-| **Automated Validation Checks** | **12 / 12 PASSED** | See [`docs/data-quality/QUALITY_REPORT.md`](docs/data-quality/QUALITY_REPORT.md) |
+| **Active 2026 Trains** | **15,270** | `100%` have strict 5-digit numbers and populated operating-day arrays (coverage metric, not live NTES audit) |
+| **Historical Archived Trains** | **2,233** | Retained transparently (includes `69` legacy slip-coach identifiers) |
+| **Scheduled Passenger Stops** | **337,927** | `0` negative halts; `28` untimed intermediate stops across 4 trains left honestly `null` |
+| **Railway Zones / Divisions** | **18 IR Zones + KRCL (19) / 68** | 18 official Indian Railways zones plus Konkan Railway Corporation Ltd (KRCL) PSU |
+| **Timetable Network Links** | **18,173** (geocoded) | Explicitly flagged `physical_track_verified: false` (validated GeoJSON) |
+| **Admin Map Boundaries** | **36** States/UTs · **737** Districts | Indicative cartographic GeoJSON polygons (structurally & bounds validated) |
+| **Informational Fare Records** | **24,007** | `100%` carry explicit `fare_type` + `source_id`; `23,996` IRCA estimated, `10` approximate, `1` unavailable, **`0` live IRCTC** |
+| **Internal Consistency Checks** | **19 / 19 PASSED** | Schema, key, bounds, provenance & GeoJSON gates ([`QUALITY_REPORT.md`](docs/data-quality/QUALITY_REPORT.md)) |
 
 ---
 
@@ -71,7 +71,7 @@ Browse full schema details in [`datasets/README.md`](datasets/README.md) or fetc
 | `train_routes_json_gz` | `data/processed/routes.json.gz` | JSON (gzip) | 337,927 | `/api/v1/datasets/train_routes_json_gz` |
 | `railway_zones_json` | `datasets/railway-zones/railway-zones.json` | JSON | 19 | `/api/v1/datasets/railway_zones_json` |
 | `railway_divisions_json` | `datasets/railway-divisions/railway-divisions.json` | JSON | 68 | `/api/v1/datasets/railway_divisions_json` |
-| `network_links_geojson_gz` | `datasets/railway-tracks/railway-network-links.geojson.gz` | GeoJSON (gzip) | 18,181 | `/api/v1/datasets/network_links_geojson_gz` |
+| `network_links_geojson_gz` | `datasets/railway-tracks/railway-network-links.geojson.gz` | GeoJSON (gzip) | 18,173 | `/api/v1/datasets/network_links_geojson_gz` |
 | `train_fares_json_gz` | `data/processed/train_fares.json.gz` | JSON (gzip) | 24,007 | `/api/v1/datasets/train_fares_json_gz` |
 | `india_states_geojson` | `data/processed/india_states.geojson` | GeoJSON | 36 | `/api/v1/datasets/india_states_geojson` |
 | `india_districts_geojson_gz` | `data/processed/india_districts.geojson.gz` | GeoJSON (gzip) | 737 | `/api/v1/datasets/india_districts_geojson_gz` |
@@ -85,7 +85,7 @@ Browse full schema details in [`datasets/README.md`](datasets/README.md) or fetc
 Explore the live deployed platform at **https://railgridindia.vercel.app/**:
 
 - **Home & Journey Planner:** Station autocomplete (`CSMT`, `NDLS`, `PUNE`, `HWH`), direct + transfer search, and interactive corridor map.
-- **Stations & India Atlas:** 9,742 geocoded stations rendered over 36 State/UT and 737 District boundaries.
+- **Stations & India Atlas:** 9,738 geocoded stations rendered over 36 State/UT and 737 District boundaries.
 - **Trains, Timetables & Fare Forecast:** Stop-by-stop schedule inspection, weekly run days, and transparent IRCA/Tatkal fare breakdowns.
 - **Developer Docs (In-App):** 16 searchable documentation sections, live `/api/v1/*` endpoint explorer, and one-click dataset downloads.
 
@@ -161,9 +161,10 @@ curl -sS "https://railgridindia.vercel.app/api/v1/trains/12951/route"
 curl -sS "https://railgridindia.vercel.app/api/v1/routes?from=CSMT&to=PUNE&status=ACTIVE"
 ```
 
-- **Rate Limit:** `120 requests / minute` per IP with `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers.
+- **Rate Limit:** Default `120 requests / minute` per IP (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-RateLimit-Scope`). By default, enforcement is **process-local** (independent counters per Node/serverless instance, `X-RateLimit-Scope: process-local`). Configure `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (see `.env.example`) for shared **distributed** serverless rate limiting (`X-RateLimit-Scope: distributed`). Client IP extraction uses platform-managed Vercel headers or rightmost trusted proxy hops rather than spoofable leftmost `X-Forwarded-For` values.
 - **Examples:** See [`examples/javascript/quickstart.mjs`](examples/javascript/quickstart.mjs), [`examples/typescript/quickstart.ts`](examples/typescript/quickstart.ts), [`examples/python/quickstart.py`](examples/python/quickstart.py), and [`examples/curl/examples.sh`](examples/curl/examples.sh).
 - **SDK:** See [`packages/sdk/README.md`](packages/sdk/README.md).
+- **Live Smoke Test:** Run `npm run smoke:prod` to verify live deployment endpoints.
 
 ---
 
@@ -208,13 +209,14 @@ Full machine-readable provenance lives in [`datasets/data-sources.json`](dataset
 
 ## 14. Validation Methodology
 
-Run the independent validator anytime:
+Run the internal consistency validator and manifest checksum verifier anytime:
 
 ```bash
 npm run validate:data
+npm run verify:manifest
 ```
 
-It audits 12 deterministic invariants—station code uniqueness, India coordinate bounds (`6°–38°N, 68°–98°E`), train number uniqueness, route completeness (≥2 stops), active train weekly operating-day coverage, monotonic day offsets, fare non-negativity and tier honesty, GeoJSON structure, and referential consistency—writing [`datasets/quality-reports/dataset-quality.json`](datasets/quality-reports/dataset-quality.json) and [`docs/data-quality/QUALITY_REPORT.md`](docs/data-quality/QUALITY_REPORT.md).
+`validate_datasets.mjs` enforces **19 automated internal consistency, schema, provenance, and GeoJSON gates** (unique keys, India WGS84 bounds, zero centroid clusters, active 5-digit train numbers, zero negative halts, 100% fare `fare_type` + `source_id` provenance, and GeoJSON structural/bounds checks), while `verify_manifest.mjs` verifies exact byte size and SHA-256 checksums for every file in `datasets/manifest.json`. **Scope limitation:** these automated checks validate internal consistency and data hygiene—they do **not** independently audit all 15,270 active train schedules against official live NTES feeds.
 
 ---
 
@@ -237,15 +239,18 @@ Contributions—especially verifiable station, coordinate, and timetable correct
 
 ## 17. Roadmap
 
-See [`ROADMAP.md`](ROADMAP.md) for prioritized engineering milestones (station state/division backfill, remaining 173 coordinate verification, surveyed OSM track layer, and npm SDK release).
+See [`ROADMAP.md`](ROADMAP.md) for prioritized engineering milestones (station state/division backfill, remaining 177 coordinate verification, surveyed OSM track layer, independent NTES sample audit, and npm SDK release).
 
 ---
 
 ## 18. Known Limitations
 
-- **Unmapped Station Metadata:** `173` stations lack verified WGS84 coordinates, `706` lack verified railway zones, `1,309` lack verified divisions, and `5,473` lack state mapping (intentionally left `null` rather than fabricated).
+- **Internal Validation ≠ Independent NTES Verification:** Automated CI checks confirm schema, key, bounds, provenance, and checksum integrity—not live operational equivalence with official CRIS/NTES timetables.
+- **Unmapped Station Metadata:** `177` stations lack verified individual WGS84 coordinates (including 4 stations whose upstream DataMeet centroid collision was nulled), `706` lack verified railway zones, `1,309` lack verified divisions, and `5,473` lack state mapping (intentionally left `null` rather than fabricated).
+- **Documented Schedule Edge Cases:** `28` intermediate stops across 4 trains (`15595`, `15596`, `64011`, `90005`) lack upstream clock timings; `31` extended halts (>480m) occur on multi-day luxury/tourist charters; `69` archived records use historical slip-coach identifiers.
 - **Network Links ≠ Surveyed Track Geometry:** `railway-network-links.geojson.gz` represents timetable connectivity (`physical_track_verified: false`), not surveyed rail centerlines.
 - **No Live IRCTC Fares or Live NTES GPS by Default:** Fares are informational (`ESTIMATED_FARE` / `APPROXIMATE_FARE`), and live train tracking defaults to IST timetable projection unless an external live rail API is configured via environment variables.
+- **Process-Local Default Rate Limiting:** Unless `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are configured, `/api/v1/*` rate limiting is process-local per serverless/Node instance (`X-RateLimit-Scope: process-local`).
 - **No GTFS Feed Yet:** Omitted until official exception calendars and surveyed route shapes are available.
 
 ---

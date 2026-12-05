@@ -35,11 +35,17 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Run independent dataset validation
+      - name: Build initial standalone datasets
+        run: npm run build:datasets
+
+      - name: Run 19-gate internal consistency & GeoJSON validation
         run: npm run validate:data
 
-      - name: Build standalone open-data distribution + SQLite release + SHA-256 checksums
+      - name: Refresh manifest checksums + build SQLite release & checksums.txt
         run: npm run build:release-artifacts
+
+      - name: Verify every manifest SHA-256 checksum matches disk
+        run: npm run verify:manifest
 
       - name: Run automated test suite
         run: npm test
