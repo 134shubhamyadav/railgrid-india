@@ -8,12 +8,12 @@ RailGrid India is a **static snapshot dataset** hydrated at runtime—**not** a 
 
 | Layer | Snapshot Date | Freshness Classification | Verification Notes |
 | --- | --- | --- | --- |
-| **Active 2026 Trains & Timetables** (`15,270` active) | **2026-12-04** | Periodic snapshot (manual / scheduled sync) | Includes late-2026 Vande Bharat Sleeper, coastal Vande Bharat, and Amrit Bharat launches |
+| **Active 2026 Trains & Timetables** (`15,318` active) | **2026-12-15** | Periodic snapshot (manual / scheduled sync) | Live 61-hub sync + 118-route audit on 2026-12-15; includes late-2026 Vande Bharat Sleeper, Amrit Bharat & December specials |
 | **Historical Archived Trains** (`2,233` legacy) | **2016–2017** | Static archival baseline | Preserved for historical completeness; clearly flagged non-active |
-| **Stations Master & WGS84 Coordinates** (`9,915`) | **2026-11-25** | Periodic enrichment | 9,742 geocoded (98.26%) including +69 Wikidata CC0 coordinates; 173 remain unmapped |
-| **Zones (18 + KRCL) & Divisions (68)** | **2026-12-04** | Verified official reference | Ministry of Railways organizational baseline |
-| **India Administrative Boundaries** (36 States / 737 Districts) | **2026-11-25** | Static indicative WGS84 GeoJSON | Visual administrative context only |
-| **Train Fares & Booking-Window Forecasts** | **2026-12-04** | Algorithmic estimate (NOT live IRCTC) | 0 official live IRCTC prices; modeled from IRCA telescopic rules, 60-day ARP, Flexi-Fare & Tatkal caps |
+| **Stations Master & WGS84 Coordinates** (`9,915`) | **2026-12-15** | Periodic enrichment | 9,742 geocoded (98.26%), 9,801 state-mapped (98.85%), 9,735 district-mapped via Wikidata CC0 & GeoJSON PIP; 173 remain unmapped |
+| **Zones (18 + KRCL) & Divisions (68)** | **2026-12-15** | Verified official reference | Ministry of Railways organizational baseline |
+| **India Administrative Boundaries** (36 States / 737 Districts) | **2026-12-15** | Static indicative WGS84 GeoJSON | Structurally & bounds validated; visual administrative context + PIP derivation |
+| **Train Fares & Booking-Window Forecasts** | **2026-12-15** | Algorithmic estimate (NOT live IRCTC) | 0 official live IRCTC prices; modeled from IRCA telescopic rules, 60-day ARP, Flexi-Fare & Tatkal caps |
 | **Live Train Tracker** | **Real-time IST clock** | Schedule interpolation + optional browser GPS | Does not reflect live NTES delays unless user configures an optional external API key in `.env` |
 
 ---

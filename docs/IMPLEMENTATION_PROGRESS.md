@@ -1,15 +1,15 @@
 # RailGrid India — Master Engineering Implementation Progress
 
-**Last Updated:** 2026-12-04  
-**Dataset Snapshot:** `2026.12.04`  
-**Software Target:** `v2.1.0`
+**Last Updated:** 2026-12-15  
+**Dataset Snapshot:** `2026.12.15`  
+**Software Target:** `v2.1.1`
 
 | Phase | Scope | Status | Primary Artifacts |
 | --- | --- | --- | --- |
 | Phase 1 | Complete Repository Audit | Completed | `docs/audit/REPOSITORY_AUDIT.md` |
 | Phase 2 | GitHub Discoverability & 19-Section README | Completed | `README.md`, recommended topics & description |
 | Phase 3 | Standalone Open-Data Distribution | Completed | `datasets/*`, `datasets/manifest.json`, `scripts/build_open_data_distribution.mjs`, SQLite release builder |
-| Phase 4 | Independent Automated Data Validation | Completed | `scripts/data-validation/validate_datasets.mjs`, `datasets/quality-reports/*.json`, `docs/data-quality/QUALITY_REPORT.md` (12/12 PASS) |
+| Phase 4 | Independent Automated Data Validation & Live Verification | Completed | `scripts/data-validation/validate_datasets.mjs`, `datasets/quality-reports/*.json`, `docs/data-quality/QUALITY_REPORT.md` (19/19 PASS), `docs/data-quality/INDEPENDENT_VERIFICATION_REPORT.md` |
 | Phase 5 | Data Provenance & Freshness | Completed | `datasets/data-sources.json`, `docs/DATA_PROVENANCE.md`, `docs/DATA_FRESHNESS.md` |
 | Phase 6 | Reproducible Pipeline & CI/CD Workflows | Completed | `.github/workflows/ci-validate.yml`, `.github/workflows/release-datasets.yml`, `package.json` scripts |
 | Phase 7 | REST API v1, OpenAPI, SDK & Examples | Completed | `server/routes/apiV1Router.ts`, `docs/openapi.yaml`, `packages/sdk/`, `examples/{javascript,typescript,python,curl}/` |

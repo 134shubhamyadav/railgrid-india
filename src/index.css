@@ -1,20 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, ui-serif, serif;
+  --font-display: "Fraunces", Georgia, ui-serif, serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  /* Obsidian editorial palette modeled after Hiregram's dark glass & warm paper language */
+  --hg-ground: #08080a;
+  --hg-panel: #0e0f13;
+  --hg-card: #131419;
+  --hg-card-hover: #181a21;
+  --hg-ink: #f5f3ef;
+  --hg-dim: rgba(245, 243, 239, 0.62);
+  --hg-faint: rgba(245, 243, 239, 0.38);
+  --hg-line: rgba(245, 243, 239, 0.11);
+  --hg-line-strong: rgba(245, 243, 239, 0.22);
+  --hg-signal: #e3c28d;
+  --hg-signal-dim: rgba(227, 194, 141, 0.18);
+  --hg-danger: #f08a6b;
+  --hg-paper: #f3f0e8;
+  --hg-paper-ink: #17161a;
+
+  /* Refractive obsidian glass surface tokens */
+  --hg-glass-bg: rgba(14, 15, 19, 0.72);
+  --hg-glass-flat-bg: rgba(20, 21, 27, 0.92);
+  --hg-glass-wash: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015));
+  --hg-glass-border: rgba(255, 255, 255, 0.11);
+  --hg-glass-edge: rgba(255, 255, 255, 0.24);
+  --hg-glass-shadow:
+    0 22px 60px -24px rgba(0, 0, 0, 0.92),
+    0 6px 18px -10px rgba(0, 0, 0, 0.65);
+
+  /* Motion curves calibrated for silky zero-overshoot settle */
+  --hg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --hg-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --hg-cross: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* Pointer-tracking spotlight defaults */
+  --hg-light-x: 50%;
+  --hg-light-y: 0%;
+}
+
 @layer base {
-  body {
-    font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #f8fafc;
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  body {
+    font-family: var(--font-sans);
+    color: var(--hg-ink);
+    background-color: var(--hg-ground);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
   }
 }
 
@@ -22,7 +69,242 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars for dense engineering tables */
+/* Fixed atmospheric film-grain + vignette backdrop */
+.hg-atmosphere-vignette {
+  background:
+    radial-gradient(62% 38% at 50% 0%, rgba(227, 194, 141, 0.09), transparent 72%),
+    radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.hg-grain-layer {
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Floating refractive frosted obsidian top bar */
+.hg-glass-header {
+  background: rgba(8, 8, 10, 0.72);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-bottom: 1px solid rgba(245, 243, 239, 0.09);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Refractive obsidian glass panel with top specular rim + pointer spotlight */
+.hg-glass-flat {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), var(--hg-glass-flat-bg);
+  border: 1px solid var(--hg-glass-border);
+  border-top-color: var(--hg-glass-edge);
+  box-shadow: var(--hg-glass-shadow);
+}
+
+.hg-glass-flat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    55% 120% at var(--hg-light-x) var(--hg-light-y),
+    rgba(245, 243, 239, 0.11),
+    rgba(227, 194, 141, 0.03) 42%,
+    transparent 70%
+  );
+  opacity: 0.85;
+  transition: opacity 220ms ease-out;
+}
+
+/* Signature Warm Ivory Paper Pill CTA (Hiregram primary action) */
+.hg-paper-cta {
+  background: var(--hg-paper);
+  color: var(--hg-paper-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -14px rgba(243, 240, 232, 0.45);
+  transition:
+    transform 160ms var(--hg-ease),
+    background-color 160ms ease-out,
+    box-shadow 200ms var(--hg-ease);
+}
+
+.hg-paper-cta:hover {
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 36px -12px rgba(243, 240, 232, 0.55);
+}
+
+.hg-paper-cta:active {
+  transform: scale(0.975);
+}
+
+/* Signature Obsidian Glass Pill CTA (Hiregram secondary action) */
+.hg-glass-cta {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), rgba(20, 21, 27, 0.88);
+  color: var(--hg-ink);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 16px 36px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 160ms var(--hg-ease),
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.hg-glass-cta:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)), rgba(24, 26, 33, 0.95);
+  border-color: rgba(227, 194, 141, 0.35);
+}
+
+.hg-glass-cta:active {
+  transform: scale(0.975);
+}
+
+/* Tactile arrow glide (450ms Hiregram signature curve) */
+.rg-cta-arrow {
+  transition: transform 420ms var(--hg-ease);
+}
+
+.rg-cta:hover .rg-cta-arrow,
+.hg-paper-cta:hover .rg-cta-arrow,
+.hg-glass-cta:hover .rg-cta-arrow,
+.hg-deck-card:hover .rg-cta-arrow {
+  transform: translateX(3.5px);
+}
+
+.rg-cta {
+  transition:
+    transform 150ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    opacity 160ms ease-out;
+}
+
+.rg-cta:active {
+  transform: scale(0.98);
+}
+
+/* 3D Perspective Capability Deck Card */
+.hg-deck-card {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), linear-gradient(165deg, #15161c 0%, #0e0f13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 24px 50px -26px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition:
+    transform 320ms var(--hg-ease),
+    border-color 220ms ease-out,
+    box-shadow 320ms var(--hg-ease);
+  transform-style: preserve-3d;
+}
+
+.hg-deck-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(227, 194, 141, 0.34);
+  border-top-color: rgba(227, 194, 141, 0.55);
+  box-shadow:
+    0 32px 64px -24px rgba(0, 0, 0, 0.95),
+    0 0 36px -14px rgba(227, 194, 141, 0.24);
+}
+
+.hg-deck-card:active {
+  transform: translateY(-1px) scale(0.99);
+  transition-duration: 120ms;
+}
+
+/* Warm Ivory Perforated Railway Ticket Stub (inspired by Hiregram standing-tip) */
+.hg-ticket-stub {
+  position: relative;
+  color: #17161a;
+  background:
+    radial-gradient(120% 90% at 88% -18%, rgba(212, 168, 99, 0.28), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f8f4eb 62%, #efe8d8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(23, 22, 26, 0.11),
+    0 18px 40px -18px rgba(0, 0, 0, 0.72);
+  transition:
+    transform 240ms var(--hg-ease),
+    box-shadow 240ms var(--hg-ease);
+}
+
+.hg-ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  right: 12px;
+  border-top: 1px dashed rgba(23, 22, 26, 0.22);
+  pointer-events: none;
+}
+
+.hg-ticket-stub:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(154, 108, 42, 0.35),
+    0 24px 48px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Obsidian form controls */
+.hg-input,
+.hg-select {
+  background-color: rgba(10, 11, 15, 0.85);
+  color: var(--hg-ink);
+  border: 1px solid rgba(245, 243, 239, 0.14);
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+
+.hg-input::placeholder {
+  color: rgba(245, 243, 239, 0.34);
+}
+
+.hg-input:focus,
+.hg-select:focus {
+  outline: none;
+  background-color: rgba(14, 15, 20, 0.96);
+  border-color: rgba(227, 194, 141, 0.58);
+  box-shadow: 0 0 0 3px rgba(227, 194, 141, 0.14);
+}
+
+.hg-select option {
+  background-color: #111217;
+  color: #f5f3ef;
+}
+
+/* Dark obsidian shimmer loading sweep */
+@keyframes rg-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.rg-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(227, 194, 141, 0.11) 48%,
+    rgba(255, 255, 255, 0.04) 95%
+  );
+  background-size: 200% 100%;
+  animation: rg-shimmer-sweep 1.6s var(--hg-ease) infinite;
+}
+
+/* Subtle obsidian scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -31,24 +313,63 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: rgba(245, 243, 239, 0.18);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(227, 194, 141, 0.42);
 }
 
+/* Leaflet obsidian labels & popups */
 .railgrid-leaflet-label {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: 4px;
-  padding: 2px 6px;
+  background: #111217;
+  color: #f5f3ef;
+  border: 1px solid rgba(227, 194, 141, 0.38);
+  border-radius: 6px;
+  padding: 2px 7px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
 }
 .railgrid-leaflet-label::before {
-  border-top-color: #0f172a;
+  border-top-color: #111217;
+}
+
+.leaflet-container {
+  background: #0b0c10 !important;
+  font-family: var(--font-sans);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #131419 !important;
+  color: #f5f3ef !important;
+  border: 1px solid rgba(245, 243, 239, 0.15);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hg-deck-card,
+  .hg-ticket-stub,
+  .hg-paper-cta,
+  .hg-glass-cta,
+  .rg-cta,
+  .rg-cta-arrow {
+    transition: none !important;
+  }
+  .hg-deck-card:hover,
+  .hg-ticket-stub:hover,
+  .rg-cta:hover .rg-cta-arrow,
+  .hg-paper-cta:hover .rg-cta-arrow,
+  .hg-glass-cta:hover .rg-cta-arrow {
+    transform: none !important;
+  }
+  .rg-shimmer {
+    animation: none !important;
+    background: rgba(255, 255, 255, 0.06);
+  }
 }

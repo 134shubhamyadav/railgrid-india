@@ -188,6 +188,37 @@ async function runPool(items, concurrency, worker) {
 
 async function main() {
   const startedAt = new Date().toISOString();
+  const stations = JSON.parse(fs.readFileSync(path.join(PROC, 'stations.json'), 'utf8'));
+  const stationMap = new Map(stations.map((s) => [String(s.station_code).toUpperCase(), s]));
+  let stationsAdded = 0;
+  const ensureStopsInStations = (stops, trainNum) => {
+    for (const st of stops) {
+      const c = String(st.code || '').toUpperCase();
+      if (c && !stationMap.has(c)) {
+        const newSt = {
+          station_id: `STN_${c}`,
+          station_code: c,
+          station_name: st.name || c,
+          latitude: null,
+          longitude: null,
+          coordinate_status: 'MISSING_COORDINATES',
+          state: null,
+          railway_zone_code: null,
+          railway_division_name: null,
+          station_type: 'REGULAR_STATION',
+          scheduled_train_count: 1,
+          passing_train_count: 0,
+          source_id: 'SRC_ERAIL_LIVE_2026',
+          verification_status: 'LIVE_ROUTE_DISCOVERED',
+          data_verified_at: TODAY,
+          remarks: `Discovered on live 2026 route ${trainNum} (${TODAY}); coordinates pending verification.`
+        };
+        stations.push(newSt);
+        stationMap.set(c, newSt);
+        stationsAdded++;
+      }
+    }
+  };
   const trains = readGz('trains');
   const routes = readGz('routes');
   const trainMap = new Map(trains.map((t) => [t.train_number, t]));
@@ -302,6 +333,7 @@ async function main() {
         erail_train_id: live.erail_train_id,
         remarks: `Discovered & hydrated during live hub sync on ${TODAY}.`
       };
+      ensureStopsInStations(route.stops, live.train_number);
       trains.push(newTrain);
       trainMap.set(newTrain.train_number, newTrain);
       routes[newTrain.train_number] = route.stops;
@@ -380,6 +412,7 @@ async function main() {
         live_dep: liveDep,
         action: 'UPDATED_FROM_LIVE_FEED'
       });
+      ensureStopsInStations(live.stops, tr.train_number);
       routes[tr.train_number] = live.stops;
       tr.stop_count = live.stops.length;
       tr.origin_code = live.stops[0].code;
@@ -398,6 +431,9 @@ async function main() {
   if (rosterOperatingDaysUpdated > 0 || rosterTimesUpdated > 0 || newTrainsAdded > 0 || routeRepairedFromLive > 0) {
     writeGz('trains', trains);
     writeGz('routes', routes);
+  }
+  if (stationsAdded > 0) {
+    fs.writeFileSync(path.join(PROC, 'stations.json'), JSON.stringify(stations, null, 2));
   }
 
   // -------------------------------------------------------------------------
@@ -495,7 +531,7 @@ async function main() {
 - **Agreement Within 1 km:** **${report.station_coordinate_verification_wikidata_cc0?.within_1km_pct ?? 0}%** (${report.station_coordinate_verification_wikidata_cc0?.within_1km_count ?? 0}/${report.station_coordinate_verification_wikidata_cc0?.matched_in_wikidata ?? 0})
 - **Agreement Within 5 km:** **${report.station_coordinate_verification_wikidata_cc0?.within_5km_pct ?? 0}%** (${report.station_coordinate_verification_wikidata_cc0?.within_5km_count ?? 0}/${report.station_coordinate_verification_wikidata_cc0?.matched_in_wikidata ?? 0})
 - **Median / P95 Coordinate Offset:** **${report.station_coordinate_verification_wikidata_cc0?.median_offset_meters ?? 'N/A'} m** / **${report.station_coordinate_verification_wikidata_cc0?.p95_offset_meters ?? 'N/A'} m**
-- **Missing Coordinates Enriched from Wikidata CC0:** 4 stations (\`ABW\`, \`DHH\`, \`FLM\`, \`NGTG\`) + 1 extreme 23.8 km outlier (\`OSRA\`) repaired via Wikidata CC0.
+- **Run-Level Wikidata CC0 Enrichments / Outlier Repairs:** ${wikidataAudit?.wikidata_missing_coords_enriched ?? 0} newly enriched missing coordinates · ${wikidataAudit?.wikidata_outliers_gt_15km_repaired ?? 0} >15 km outliers repaired in this pass (cumulative Wikidata CC0 verified records preserved in station master).
 
 ---
 

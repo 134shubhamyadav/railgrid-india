@@ -24,8 +24,9 @@ import {
   type SuburbanIngestionReport
 } from './server/services/suburbanIngestionService.ts';
 import { NoticeVerificationService } from './server/services/noticeVerificationService.ts';
-import { sqliteRailStore } from './server/services/sqliteRailStore.ts';
+import { sqliteRailStore, type SqliteEngineSummary } from './server/services/sqliteRailStore.ts';
 import {
+  computeOfficialTatkalCharge,
   computeTrainFareForecast,
   type ForecastQuota
 } from './server/services/fareForecastService.ts';
@@ -172,6 +173,7 @@ interface RailwaySection {
 }
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const EAGER_HEAVY_CORRIDORS = process.env.RAILGRID_EAGER_CORRIDORS === 'true';
 const PROCESSED_DIR = path.join(process.cwd(), 'data', 'processed');
 
 function loadProcessedJson<T>(baseName: string): T {
@@ -189,9 +191,10 @@ const stations: ProcessedStation[] = loadProcessedJson<ProcessedStation[]>('stat
 const trains: ProcessedTrain[] = loadProcessedJson<ProcessedTrain[]>('trains');
 const routesByTrain: Record<string, RouteStop[]> = loadProcessedJson<Record<string, RouteStop[]>>('routes');
 const traversalByTrain: Record<string, TraversalNode[]> = (() => {
-  // On Vercel serverless (1024 MB RAM cap), avoid holding 699k passing nodes eagerly in RAM;
-  // use scheduled stops for traversal and dynamic computeSkippedStationsForTrain() on demand.
-  if (!IS_SERVERLESS) {
+  // Keep startup fast (<3s) and RAM compact (~450 MB instead of ~1.7 GB) by default;
+  // scheduled stops populate traversalByTrain while computeSkippedStationsForTrain() computes
+  // passing stations dynamically on demand. Set RAILGRID_EAGER_CORRIDORS=true to preload 292 MB JSON.
+  if (!IS_SERVERLESS && EAGER_HEAVY_CORRIDORS) {
     const gzPath = path.join(PROCESSED_DIR, 'route_traversal.json.gz');
     const plainPath = path.join(PROCESSED_DIR, 'route_traversal.json');
     if (fs.existsSync(gzPath)) {
@@ -222,9 +225,10 @@ const traversalByTrain: Record<string, TraversalNode[]> = (() => {
 const trainFares: TrainFareRecord[] = loadProcessedJson<TrainFareRecord[]>('train_fares');
 const correctionLog: { summary: any; sample_records: any[] } = loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
 const sections: RailwaySection[] = loadProcessedJson<RailwaySection[]>('sections');
-const precomputedSkipped: Record<string, any[]> = IS_SERVERLESS
-  ? {}
-  : loadProcessedJson<Record<string, any[]>>('skipped_stations');
+const precomputedSkipped: Record<string, any[]> =
+  !IS_SERVERLESS && EAGER_HEAVY_CORRIDORS
+    ? loadProcessedJson<Record<string, any[]>>('skipped_stations')
+    : {};
 const qualityReport: any = loadProcessedJson<any>('quality_report');
 const forensicAuditReport: any = fs.existsSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'))
   ? JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'), 'utf8'))
@@ -240,9 +244,10 @@ const indiaDistrictsGeoJson: any = indiaDistrictsGzBuffer
   ? JSON.parse(zlib.gunzipSync(indiaDistrictsGzBuffer).toString('utf8'))
   : null;
 
-// Load actual multi-vertex GeoJSON LineString rail geometries from raw DataMeet trains.json when available locally
+// Multi-vertex GeoJSON LineString rail geometries (hydrated asynchronously right after server listen)
 const trainLineStringByNumber = new Map<string, Array<[number, number]>>();
-if (!IS_SERVERLESS) {
+function hydrateRawLineStrings() {
+  if (IS_SERVERLESS || trainLineStringByNumber.size > 0) return;
   try {
     const rawTrainsPath = path.join(process.cwd(), 'data', 'raw', 'trains.json');
     if (fs.existsSync(rawTrainsPath)) {
@@ -267,34 +272,29 @@ if (!IS_SERVERLESS) {
   }
 }
 
-// Hydrate in-process SQLite 3 relational database on dedicated Node servers (skipped on Vercel serverless to stay well under 1024 MB RAM)
-const sqliteSummary = IS_SERVERLESS
-  ? {
-      active: false,
-      engine: 'Serverless Compact In-Memory Index (Vercel)',
-      tables: {
-        stations: stations.length,
-        trains: trains.length,
-        route_stops: Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0),
-        train_fares: trainFares.length,
-        sections: sections.length
-      },
-      indexes: 6,
-      total_rows:
-        stations.length +
-        trains.length +
-        Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0) +
-        trainFares.length +
-        sections.length,
-      load_time_ms: 0
-    }
-  : sqliteRailStore.init({
-      stations,
-      trains,
-      routesByTrain,
-      trainFares,
-      sections
-    });
+// In-process SQLite 3 relational summary (hydrated right after port 3000 opens so startup is instant)
+const totalRouteStopsCount = Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0);
+let sqliteSummary: SqliteEngineSummary = {
+  active: false,
+  engine: IS_SERVERLESS
+    ? 'Serverless Compact In-Memory Index (Vercel)'
+    : 'In-Memory Index (SQLite 3 hydrating...)',
+  tables: {
+    stations: stations.length,
+    trains: trains.length,
+    route_stops: totalRouteStopsCount,
+    train_fares: trainFares.length,
+    sections: sections.length
+  },
+  indexes: 6,
+  total_rows:
+    stations.length +
+    trains.length +
+    totalRouteStopsCount +
+    trainFares.length +
+    sections.length,
+  load_time_ms: 0
+};
 
 // Build fast in-memory indexes
 const stationByCode = new Map<string, ProcessedStation>();
@@ -891,6 +891,106 @@ function registerApiRoutes() {
 
     const renameLink = VERIFIED_STATION_RENAMINGS.find((r) => r.old_code === code || r.new_code === code) || null;
 
+    // Empirical 24-hour IST Platform Congestion & Peak-Hour Density Profile from full timetable
+    const hourlyBins = Array.from({ length: 24 }, (_, hour) => ({
+      hour,
+      label: `${String(hour).padStart(2, '0')}:00`,
+      halting_count: 0,
+      passing_count: 0,
+      origin_dest_count: 0,
+      platform_dwell_mins: 0
+    }));
+
+    const parseHour = (t: string | null): number | null => {
+      if (!t) return null;
+      const m = /^(\d{1,2}):(\d{2})/.exec(t.trim());
+      if (!m) return null;
+      const h = Number(m[1]);
+      return Number.isFinite(h) && h >= 0 && h < 24 ? h : null;
+    };
+
+    for (const tr of haltingTrains) {
+      const h = parseHour(tr.arrival) ?? parseHour(tr.departure);
+      if (h === null) continue;
+      const bin = hourlyBins[h];
+      bin.halting_count++;
+      const isTerminal = tr.stop_type === 'ORIGIN' || tr.stop_type === 'DESTINATION';
+      if (isTerminal) bin.origin_dest_count++;
+      const dwell =
+        typeof tr.halt_duration_minutes === 'number' && tr.halt_duration_minutes > 0
+          ? Math.min(45, tr.halt_duration_minutes)
+          : isTerminal
+            ? 15
+            : 2;
+      bin.platform_dwell_mins += dwell;
+    }
+
+    for (const pt of passingTrains) {
+      const h = parseHour(pt.passing_time);
+      if (h === null) continue;
+      hourlyBins[h].passing_count++;
+    }
+
+    let peakBin = hourlyBins[0];
+    let quietBin = hourlyBins[0];
+    for (const bin of hourlyBins) {
+      const load = bin.halting_count + bin.passing_count * 0.25;
+      const peakLoad = peakBin.halting_count + peakBin.passing_count * 0.25;
+      const quietLoad = quietBin.halting_count + quietBin.passing_count * 0.25;
+      if (load > peakLoad) peakBin = bin;
+      if (load < quietLoad) quietBin = bin;
+    }
+
+    const fmtWindow = (h: number) =>
+      `${String(h).padStart(2, '0')}:00–${String((h + 1) % 24).padStart(2, '0')}:00 IST`;
+
+    const morningPeakTrains = hourlyBins
+      .slice(7, 11)
+      .reduce((acc, b) => acc + b.halting_count, 0);
+    const eveningPeakTrains = hourlyBins
+      .slice(17, 21)
+      .reduce((acc, b) => acc + b.halting_count, 0);
+    const nightTrains = [22, 23, 0, 1, 2, 3, 4].reduce(
+      (acc, h) => acc + hourlyBins[h].halting_count,
+      0
+    );
+
+    const totalDailyActivity = haltingTrains.length + (st.passing_train_count ?? passingTrains.length) * 0.25;
+    const peakHourMovement = peakBin.halting_count + peakBin.passing_count;
+    // Calibrated log-composite index (0–100) against India's major hubs (CSMT/HWH/NDLS/MAS)
+    const volumeScore = Math.min(55, (Math.log10(Math.max(1, totalDailyActivity + 1)) / Math.log10(1100)) * 55);
+    const peakScore = Math.min(45, (Math.log10(Math.max(1, peakHourMovement + 1)) / Math.log10(85)) * 45);
+    const congestionIndex = Math.round(Math.min(100, Math.max(0, volumeScore + peakScore)));
+    const congestionTier: 'SEVERE' | 'HIGH' | 'MODERATE' | 'LOW' =
+      congestionIndex >= 75
+        ? 'SEVERE'
+        : congestionIndex >= 50
+          ? 'HIGH'
+          : congestionIndex >= 25
+            ? 'MODERATE'
+            : 'LOW';
+
+    const platformCongestion = {
+      congestion_index: congestionIndex,
+      congestion_tier: congestionTier,
+      peak_hour: peakBin.hour,
+      peak_window_label: fmtWindow(peakBin.hour),
+      peak_hour_trains: peakBin.halting_count,
+      peak_hour_passing: peakBin.passing_count,
+      peak_hour_dwell_mins: peakBin.platform_dwell_mins,
+      quietest_hour: quietBin.hour,
+      quiet_window_label: fmtWindow(quietBin.hour),
+      quiet_hour_trains: quietBin.halting_count,
+      morning_peak_trains: morningPeakTrains,
+      evening_peak_trains: eveningPeakTrains,
+      night_trains: nightTrains,
+      estimated_concurrent_platforms_peak:
+        peakBin.halting_count === 0 ? 0 : Math.max(1, Math.ceil(peakBin.platform_dwell_mins / 60)),
+      hourly_bins: hourlyBins,
+      methodology_note:
+        'Computed directly from all scheduled halting arrivals, departures, terminal turnaround dwells, and passing movements in the 2026 timetable.'
+    };
+
     res.json({
       station: st,
       passenger_boarding_eligible: isPassengerBoardingStation(code),
@@ -899,7 +999,8 @@ function registerApiRoutes() {
       halting_trains: haltingTrains.slice(0, 200),
       passing_train_count: passingTrains.length,
       passing_trains: passingTrains.slice(0, 200),
-      connected_sections: connectedEdges.slice(0, 40)
+      connected_sections: connectedEdges.slice(0, 40),
+      platform_congestion: platformCongestion
     });
   });
 
@@ -1227,6 +1328,254 @@ function registerApiRoutes() {
     });
 
     res.json(forecast);
+  });
+
+  // 7c. Quick Multi-Class Fare Estimation Calculator (IRCA 2026 Tariff Slabs + Real Corridor Distance Lookup)
+  app.get('/api/fares/quick-estimate', (req, res) => {
+    const fromCode = String(req.query.from || '').toUpperCase().trim();
+    const toCode = String(req.query.to || '').toUpperCase().trim();
+    const manualDist = Number(req.query.distanceKm);
+    const category = String(req.query.category || 'SUPERFAST').toUpperCase().trim();
+    const rawQuota = String(req.query.quota || 'GN').toUpperCase().trim();
+    const quota: ForecastQuota =
+      rawQuota === 'TQ' || rawQuota === 'PT' || rawQuota === 'CURR' ? rawQuota : 'GN';
+    const passengers = Math.min(6, Math.max(1, Math.round(Number(req.query.passengers) || 1)));
+    const daysAhead = Math.min(60, Math.max(0, Math.round(Number(req.query.daysAhead) || 60)));
+
+    const fromSt = fromCode ? stationByCode.get(fromCode) || null : null;
+    const toSt = toCode ? stationByCode.get(toCode) || null : null;
+
+    let resolvedDistanceKm = Number.isFinite(manualDist) && manualDist >= 10 ? Math.min(4500, Math.round(manualDist)) : 500;
+    let distanceSource: 'DIRECT_TRAIN_TIMETABLE' | 'GEODESIC_RAIL_ESTIMATE' | 'MANUAL_INPUT' = 'MANUAL_INPUT';
+    let directTrainsFound = 0;
+
+    if (fromSt && toSt && fromSt.station_code !== toSt.station_code && !(Number.isFinite(manualDist) && manualDist >= 10 && req.query.manualOverride === 'true')) {
+      // Check direct trains between station aliases to find actual corridor distance
+      const fromAliases = new Set(expandStationAliases(fromSt.station_code));
+      const toAliases = new Set(expandStationAliases(toSt.station_code));
+      const directDistances: number[] = [];
+
+      for (const al of fromAliases) {
+        for (const entry of trainsAtStation.get(al) || []) {
+          const stops = routesByTrain[entry.train_number];
+          if (!stops) continue;
+          const destIdx = stops.findIndex((s, idx) => idx > entry.stopIndex && toAliases.has(s.code.toUpperCase()));
+          if (destIdx > entry.stopIndex) {
+            directTrainsFound++;
+            const tr = trainByNumber.get(entry.train_number);
+            if (tr?.total_distance_km && stops.length > 1) {
+              const frac = (destIdx - entry.stopIndex) / (stops.length - 1);
+              const estSeg = Math.round(tr.total_distance_km * frac);
+              if (estSeg >= 10 && estSeg <= 4500) directDistances.push(estSeg);
+            }
+          }
+        }
+      }
+
+      if (directDistances.length > 0) {
+        directDistances.sort((a, b) => a - b);
+        resolvedDistanceKm = directDistances[Math.floor(directDistances.length / 2)];
+        distanceSource = 'DIRECT_TRAIN_TIMETABLE';
+      } else if (
+        fromSt.latitude !== null &&
+        fromSt.longitude !== null &&
+        toSt.latitude !== null &&
+        toSt.longitude !== null
+      ) {
+        const straightKm = haversineKm(fromSt.latitude, fromSt.longitude, toSt.latitude, toSt.longitude);
+        resolvedDistanceKm = Math.max(15, Math.min(4500, Math.round(straightKm * 1.24)));
+        distanceSource = 'GEODESIC_RAIL_ESTIMATE';
+      }
+    }
+
+    const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
+
+    interface CategorySpec {
+      label: string;
+      classes: string[];
+      superfast: boolean;
+      flexi: boolean;
+      rateMultiplier: number;
+      noPremiumTatkal: boolean;
+    }
+
+    const CATEGORY_SPECS: Record<string, CategorySpec> = {
+      SUPERFAST: {
+        label: 'Superfast Express',
+        classes: ['1A', '2A', '3A', '3E', 'SL', '2S'],
+        superfast: true,
+        flexi: false,
+        rateMultiplier: 1.0,
+        noPremiumTatkal: false
+      },
+      MAIL_EXPRESS: {
+        label: 'Mail / Express',
+        classes: ['1A', '2A', '3A', '3E', 'SL', '2S'],
+        superfast: false,
+        flexi: false,
+        rateMultiplier: 1.0,
+        noPremiumTatkal: false
+      },
+      RAJDHANI: {
+        label: 'Rajdhani Express',
+        classes: ['1A', '2A', '3A'],
+        superfast: true,
+        flexi: true,
+        rateMultiplier: 1.18,
+        noPremiumTatkal: true
+      },
+      SHATABDI: {
+        label: 'Shatabdi Express',
+        classes: ['EC', 'CC'],
+        superfast: true,
+        flexi: true,
+        rateMultiplier: 1.22,
+        noPremiumTatkal: true
+      },
+      VANDE_BHARAT: {
+        label: 'Vande Bharat Express',
+        classes: ['EC', 'CC'],
+        superfast: true,
+        flexi: false,
+        rateMultiplier: 1.32,
+        noPremiumTatkal: true
+      },
+      VANDE_BHARAT_SLEEPER: {
+        label: 'Vande Bharat Sleeper',
+        classes: ['1A', '2A', '3A'],
+        superfast: true,
+        flexi: false,
+        rateMultiplier: 1.28,
+        noPremiumTatkal: true
+      },
+      DURONTO: {
+        label: 'Duronto Express',
+        classes: ['1A', '2A', '3A', 'SL'],
+        superfast: true,
+        flexi: true,
+        rateMultiplier: 1.15,
+        noPremiumTatkal: true
+      },
+      AMRIT_BHARAT: {
+        label: 'Amrit Bharat Express',
+        classes: ['SL', '2S'],
+        superfast: false,
+        flexi: false,
+        rateMultiplier: 1.06,
+        noPremiumTatkal: true
+      }
+    };
+
+    const spec = CATEGORY_SPECS[category] || CATEGORY_SPECS.SUPERFAST;
+
+    // 2026 IRCA per-km base fare table + official reservation & superfast ancillaries
+    const CLASS_TARIFFS: Record<
+      string,
+      { name: string; ratePerKm: number; minBase: number; resCharge: number; sfCharge: number; isAc: boolean }
+    > = {
+      '1A': { name: 'First AC', ratePerKm: 2.85, minBase: 480, resCharge: 60, sfCharge: 75, isAc: true },
+      '2A': { name: 'AC 2 Tier', ratePerKm: 1.62, minBase: 280, resCharge: 50, sfCharge: 45, isAc: true },
+      '3A': { name: 'AC 3 Tier', ratePerKm: 1.14, minBase: 200, resCharge: 40, sfCharge: 45, isAc: true },
+      '3E': { name: 'AC 3 Economy', ratePerKm: 1.03, minBase: 185, resCharge: 40, sfCharge: 45, isAc: true },
+      EC: { name: 'Executive Chair Car', ratePerKm: 2.35, minBase: 410, resCharge: 60, sfCharge: 75, isAc: true },
+      CC: { name: 'AC Chair Car', ratePerKm: 1.22, minBase: 215, resCharge: 40, sfCharge: 45, isAc: true },
+      SL: { name: 'Sleeper', ratePerKm: 0.44, minBase: 115, resCharge: 20, sfCharge: 30, isAc: false },
+      '2S': { name: 'Second Sitting', ratePerKm: 0.28, minBase: 45, resCharge: 15, sfCharge: 15, isAc: false }
+    };
+
+    // Slight long-distance taper reflecting IRCA telescopic distance slabs
+    const telescopicFactor =
+      resolvedDistanceKm > 1500 ? 0.91 : resolvedDistanceKm > 900 ? 0.95 : resolvedDistanceKm > 400 ? 0.98 : 1.0;
+
+    const flexiMultiplier = spec.flexi
+      ? daysAhead >= 45
+        ? 1.0
+        : daysAhead >= 25
+          ? 1.1
+          : daysAhead >= 12
+            ? 1.2
+            : daysAhead >= 4
+              ? 1.3
+              : 1.4
+      : 1.0;
+
+    const classes = spec.classes.map((code) => {
+      const tariff = CLASS_TARIFFS[code];
+      const rawBase = Math.max(
+        tariff.minBase,
+        resolvedDistanceKm * tariff.ratePerKm * spec.rateMultiplier * telescopicFactor
+      );
+      const standardBase = round5(rawBase);
+      const flexiEligible = spec.flexi && code !== '1A' && code !== 'EC';
+      const baseWithFlexi = flexiEligible ? round5(standardBase * flexiMultiplier) : standardBase;
+
+      const tatkalCharge = computeOfficialTatkalCharge(code, standardBase);
+      const tatkalApplicable = tatkalCharge !== null;
+
+      let quotaAdjustment = 0;
+      let note = flexiEligible && flexiMultiplier > 1 ? `Includes ${Math.round((flexiMultiplier - 1) * 100)}% Flexi-Fare slab` : 'Standard IRCA 2026 slab';
+
+      if (quota === 'TQ') {
+        if (tatkalApplicable) {
+          quotaAdjustment = tatkalCharge!;
+          note = `Includes official Tatkal surcharge (+₹${tatkalCharge})`;
+        } else {
+          note = 'Tatkal not applicable in 1A per IR rules (showing General fare)';
+        }
+      } else if (quota === 'PT') {
+        if (!spec.noPremiumTatkal && tatkalApplicable) {
+          quotaAdjustment = round5(tatkalCharge! * 1.75);
+          note = 'Includes dynamic Premium Tatkal surge estimate';
+        } else {
+          note = spec.noPremiumTatkal
+            ? `Premium Tatkal not applicable on ${spec.label}`
+            : 'Premium Tatkal not applicable in 1A';
+        }
+      } else if (quota === 'CURR') {
+        quotaAdjustment = -round5(baseWithFlexi * 0.1);
+        note = 'Includes 10% Current Booking rebate on basic fare (subject to vacant berths)';
+      }
+
+      const sfCharge = spec.superfast ? tariff.sfCharge : 0;
+      const preGst = Math.max(tariff.minBase, baseWithFlexi + tariff.resCharge + sfCharge + quotaAdjustment);
+      const gstCharge = tariff.isAc ? round5(preGst * 0.05) : 0;
+      const perPassengerTotal = round5(preGst + gstCharge);
+      const generalPreGst = standardBase + tariff.resCharge + sfCharge;
+      const generalTotal = round5(generalPreGst + (tariff.isAc ? round5(generalPreGst * 0.05) : 0));
+
+      return {
+        class_code: code,
+        class_name: tariff.name,
+        is_ac: tariff.isAc,
+        base_fare: baseWithFlexi,
+        reservation_charge: tariff.resCharge,
+        superfast_charge: sfCharge,
+        gst_charge: gstCharge,
+        quota_adjustment: quotaAdjustment,
+        per_passenger_total: perPassengerTotal,
+        group_total: perPassengerTotal * passengers,
+        general_reference_total: generalTotal,
+        tatkal_applicable: tatkalApplicable,
+        flexi_applicable: flexiEligible,
+        note
+      };
+    });
+
+    res.json({
+      from_station: fromSt ? { code: fromSt.station_code, name: fromSt.station_name, zone: fromSt.railway_zone_code } : null,
+      to_station: toSt ? { code: toSt.station_code, name: toSt.station_name, zone: toSt.railway_zone_code } : null,
+      resolved_distance_km: resolvedDistanceKm,
+      distance_source: distanceSource,
+      direct_trains_found: directTrainsFound,
+      category,
+      category_label: spec.label,
+      quota,
+      passengers,
+      days_ahead: daysAhead,
+      classes,
+      tariff_note:
+        'Indicative estimate modeled on Indian Railways IRCA 2026 telescopic slabs (5% GST on AC classes, official Tatkal caps, and Flexi-Fare rules where applicable). Optional onboard catering and IRCTC convenience fees excluded.'
+    });
   });
 
   // 8. Journey Planner & Multi-Train Interchange Finder (Strict Passenger Boarding Validation + Date + Fares + Passing-Through Separation)
@@ -2647,7 +2996,11 @@ function registerApiRoutes() {
       toCsv(['from', 'to', 'combined_trains', 'sample_trains'], sections as any);
 
     const makeSkippedCsv = () => {
-      const flat = Object.values(precomputedSkipped).flat();
+      const source =
+        Object.keys(precomputedSkipped).length > 0
+          ? precomputedSkipped
+          : loadProcessedJson<Record<string, any[]>>('skipped_stations');
+      const flat = Object.values(source).flat();
       return toCsv(
         [
           'train_number', 'station_code', 'station_name', 'railway_section', 'sequence_on_corridor',
@@ -2974,7 +3327,7 @@ async function startLocalServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa'
     });
     app.use(vite.middlewares);
@@ -2989,6 +3342,23 @@ async function startLocalServer() {
   const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[Server] RailGrid India running on http://0.0.0.0:${PORT}`);
+
+    // Hydrate SQLite 3 relational index & multi-vertex rail geometries right after port 3000 is open
+    const hydrateTimer = setTimeout(() => {
+      try {
+        sqliteSummary = sqliteRailStore.init({
+          stations,
+          trains,
+          routesByTrain,
+          trainFares,
+          sections
+        });
+      } catch (err) {
+        console.warn('[Server] Deferred SQLite hydration skipped:', err);
+      }
+      hydrateRawLineStrings();
+    }, 150);
+    hydrateTimer.unref?.();
   });
 }
 

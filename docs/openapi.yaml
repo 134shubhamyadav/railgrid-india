@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   summary: Versioned, read-only Indian Railways stations, trains, timetables, zones, divisions, and open-data manifest API.
   description: |
-    Public read-only REST API for RailGrid India open-data snapshots (`dataset_version: 2026.12.04`).
+    Public read-only REST API for RailGrid India open-data snapshots (`dataset_version: 2026.12.15`).
     All endpoints return deterministic JSON envelopes with rate-limit headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-RateLimit-Scope`).
     Default enforcement is `process-local` per Node/serverless instance (`120 req/min`); configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared `distributed` enforcement.
     Fare figures are informational (`ESTIMATED_FARE` or `APPROXIMATE_FARE`) and are not guaranteed live IRCTC ticket prices.

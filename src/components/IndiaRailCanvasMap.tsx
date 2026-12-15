@@ -136,7 +136,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     const stationRenderer = L.canvas({ pane: 'stationsPane', padding: 0.5, tolerance: 6 });
     stationRendererRef.current = stationRenderer;
 
-    const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO',
       subdomains: 'abcd',
       maxZoom: 19
@@ -266,14 +266,14 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
         const dName = p.district_name || 'District';
         const sName = p.state_name || '';
         layer.bindTooltip(
-          `<div style="font-size:11px;line-height:1.35;"><strong>${escapeHtml(dName)}</strong><div style="color:#64748b;font-size:10px;">${escapeHtml(sName)}</div></div>`,
+          `<div style="font-size:11px;line-height:1.35;"><strong>${escapeHtml(dName)}</strong><div style="color:rgba(245,243,239,0.52);font-size:10px;">${escapeHtml(sName)}</div></div>`,
           { sticky: true, direction: 'top', opacity: 0.94 }
         );
         layer.on({
           mouseover: (e: any) => {
             e.target.setStyle({
               weight: 1.75,
-              color: '#1d4ed8',
+              color: '#e3c28d',
               opacity: 0.9,
               fillColor: '#bfdbfe',
               fillOpacity: 0.22
@@ -350,7 +350,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           );
           layer.on({
             mouseover: (e: any) => {
-              e.target.setStyle({ weight: 2.2, color: '#1d4ed8', fillOpacity: 0.14 });
+              e.target.setStyle({ weight: 2.2, color: '#e3c28d', fillOpacity: 0.14 });
               setHoveredRegion({ state: stName });
             },
             mouseout: (e: any) => {
@@ -454,9 +454,9 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       if (interactive) {
         marker.bindTooltip(
           `<div style="font-size:11px;line-height:1.35;">
-            <div><strong style="font-family:monospace;color:#1d4ed8;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
-            <div style="font-family:monospace;color:#475569;font-size:10px;">${lat.toFixed(5)}°N, ${lng.toFixed(5)}°E</div>
-            <div style="color:#64748b;font-size:10px;">Zone ${escapeHtml(zone || 'Unmapped')} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
+            <div><strong style="font-family:monospace;color:#e3c28d;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
+            <div style="font-family:monospace;color:rgba(245,243,239,0.68);font-size:10px;">${lat.toFixed(5)}°N, ${lng.toFixed(5)}°E</div>
+            <div style="color:rgba(245,243,239,0.52);font-size:10px;">Zone ${escapeHtml(zone || 'Unmapped')} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
           </div>`,
           { direction: 'top', offset: [0, -4], opacity: 0.96 }
         );
@@ -488,7 +488,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     const halo = L.circleMarker([lat, lng], {
       pane: 'routePane',
       radius: 10,
-      color: '#1d4ed8',
+      color: '#e3c28d',
       weight: 2.5,
       fillColor: '#3b82f6',
       fillOpacity: 0.2
@@ -505,8 +505,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
 
     core.bindTooltip(
       `<div style="font-size:11px;line-height:1.35;">
-        <div><strong style="font-family:monospace;color:#1d4ed8;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
-        <div style="color:#64748b;font-size:10px;">Zone ${escapeHtml(zone)} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
+        <div><strong style="font-family:monospace;color:#e3c28d;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
+        <div style="color:rgba(245,243,239,0.52);font-size:10px;">Zone ${escapeHtml(zone)} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
       </div>`,
       { direction: 'top', offset: [0, -8] }
     );
@@ -531,7 +531,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     const circle = L.circle([proximityCenter.lat, proximityCenter.lng], {
       pane: 'routePane',
       radius: proximityCenter.radiusKm * 1000,
-      color: '#1d4ed8',
+      color: '#e3c28d',
       weight: 1.8,
       dashArray: '5, 5',
       fillColor: '#3b82f6',
@@ -586,7 +586,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
 
       L.polyline(latLngs, {
         pane: 'routePane',
-        color: '#1d4ed8',
+        color: '#e3c28d',
         weight: 3,
         opacity: 0.95,
         dashArray: '7, 5',
@@ -609,7 +609,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       marker.bindTooltip(
         `<div style="font-size:11px;line-height:1.35;">
           <div><strong style="font-family:monospace;">${escapeHtml(st.code)}</strong> ${escapeHtml(st.name)}</div>
-          <div style="font-family:monospace;color:#475569;font-size:10px;">Arr ${escapeHtml(st.arr || '--')} · Dep ${escapeHtml(st.dep || '--')}</div>
+          <div style="font-family:monospace;color:rgba(245,243,239,0.68);font-size:10px;">Arr ${escapeHtml(st.arr || '--')} · Dep ${escapeHtml(st.dep || '--')}</div>
         </div>`,
         { direction: 'top', offset: [0, -6] }
       );
@@ -645,7 +645,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   };
 
   return (
-    <div className="relative w-full border border-slate-200 rounded-lg bg-slate-100 overflow-hidden select-none">
+    <div className="relative w-full bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-lg bg-white/[0.06] overflow-hidden select-none">
       {/* Top-Left Layer Toggle Toolbar */}
       <div className="absolute top-3 left-3 z-[500] flex flex-wrap items-center gap-1.5 max-w-[calc(100%-70px)]">
         <button
@@ -653,8 +653,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           onClick={() => setShowStateBorders((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
             showStateBorders
-              ? 'bg-blue-700 border-blue-700 text-white'
-              : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#f3f0e8] border-[#f3f0e8] text-[#17161a]'
+              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
           }`}
         >
           <MapIcon className="w-3.5 h-3.5" />
@@ -666,8 +666,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           onClick={() => setShowDistrictBorders((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
             showDistrictBorders
-              ? 'bg-blue-700 border-blue-700 text-white'
-              : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#f3f0e8] border-[#f3f0e8] text-[#17161a]'
+              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
           }`}
         >
           <Grid2x2 className="w-3.5 h-3.5" />
@@ -679,8 +679,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           onClick={() => setShowRailTracks((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
             showRailTracks
-              ? 'bg-slate-900 border-slate-900 text-white'
-              : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#e3c28d] border-[#e3c28d] text-[#17161a]'
+              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -690,16 +690,16 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
         <button
           type="button"
           onClick={() => setBasemap((b) => (b === 'light' ? 'osm' : 'light'))}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors whitespace-nowrap"
-          title="Switch between Clean Light Map and OpenStreetMap Street Map"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border border-white/[0.10] bg-[#131419]/95 text-[#f5f3ef]/78 hover:bg-white/[0.03] shadow-xs transition-colors whitespace-nowrap"
+          title="Switch between Clean Obsidian Map and OpenStreetMap Street Map"
         >
           <Globe className="w-3.5 h-3.5" />
-          {basemap === 'light' ? 'Light Map' : 'OSM Streets'}
+          {basemap === 'light' ? 'Obsidian Map' : 'OSM Streets'}
         </button>
 
         {proximityCenter && (
-          <div className="inline-flex items-center gap-1.5 bg-white/95 border border-blue-300 rounded-md px-2.5 py-1 text-[11px] text-blue-800 font-mono tabular-nums shadow-xs">
-            <Crosshair className="w-3.5 h-3.5 text-blue-700" />
+          <div className="inline-flex items-center gap-1.5 bg-[#111217]/92 backdrop-blur-md border border-[#e3c28d]/45 rounded-md px-2.5 py-1 text-[11px] text-[#e3c28d] font-mono tabular-nums shadow-xs">
+            <Crosshair className="w-3.5 h-3.5 text-[#e3c28d]" />
             <span>
               {proximityCenter.lat.toFixed(4)}°N, {proximityCenter.lng.toFixed(4)}°E ({proximityCenter.radiusKm} km)
             </span>
@@ -708,13 +708,13 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       </div>
 
       {/* Top-Right Movable Zoom In / Zoom Out / Reset Controls */}
-      <div className="absolute top-3 right-3 z-[500] flex flex-col gap-1 bg-white/95 border border-slate-200 rounded-md p-1 shadow-xs">
+      <div className="absolute top-3 right-3 z-[500] flex flex-col gap-1 bg-[#111217]/92 backdrop-blur-md border border-white/14 rounded-md p-1 shadow-xs">
         <button
           type="button"
           onClick={handleZoomIn}
           aria-label="Zoom in"
           title="Zoom in (+)"
-          className="p-1.5 text-slate-700 hover:bg-slate-100 rounded transition-colors"
+          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
         >
           <ZoomIn className="w-4 h-4" />
         </button>
@@ -723,17 +723,17 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           onClick={handleZoomOut}
           aria-label="Zoom out"
           title="Zoom out (-)"
-          className="p-1.5 text-slate-700 hover:bg-slate-100 rounded transition-colors"
+          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
-        <div className="border-t border-slate-200 my-0.5" />
+        <div className="border-t border-white/[0.10] my-0.5" />
         <button
           type="button"
           onClick={handleResetView}
           aria-label="Reset view to full India"
           title="Reset view to full India"
-          className="p-1.5 text-slate-700 hover:bg-slate-100 rounded transition-colors"
+          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
@@ -743,7 +743,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       <div ref={mapContainerRef} style={{ height }} className="w-full z-0" />
 
       {/* Bottom Live Readout Strip */}
-      <div className="absolute bottom-2.5 left-3 right-3 z-[500] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-white/95 border border-slate-200 rounded px-2.5 py-1.5 pointer-events-none shadow-xs">
+      <div className="absolute bottom-2.5 left-3 right-3 z-[500] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/78 bg-[#111217]/92 backdrop-blur-md border border-white/14 rounded px-2.5 py-1.5 pointer-events-none shadow-xs">
         <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px]">
           <span>India 36 States · {indiaDistricts?.features?.length ?? 737} Districts</span>
           <span aria-hidden="true">·</span>
@@ -753,14 +753,14 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           {hoveredRegion && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="text-blue-700 font-semibold">
+              <span className="text-[#e3c28d] font-semibold">
                 {hoveredRegion.district ? `${hoveredRegion.district}, ` : ''}
                 {hoveredRegion.state}
               </span>
             </>
           )}
         </div>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-[#f5f3ef]/50">
           {routeStops && routeStops.length > 0
             ? `${geocodedRouteStops.length}/${routeStops.length} stops plotted · Drag to pan · Scroll to zoom`
             : 'Drag to pan · Scroll/pinch to zoom · Click any station or map point'}

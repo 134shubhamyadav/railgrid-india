@@ -20,7 +20,7 @@ export interface ApiV1Deps {
 }
 
 const API_VERSION = '1.0.0';
-const DATASET_VERSION = '2026.12.04';
+const DATASET_VERSION = '2026.12.15';
 const DAY_SHORT_TO_FULL: Record<string, string> = {
   mon: 'Monday',
   monday: 'Monday',

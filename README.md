@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Node.js 22.x](https://img.shields.io/badge/Node.js-22.x-339933.svg)](package.json)
-[![Dataset Snapshot](https://img.shields.io/badge/Dataset-2026.12.04-0f172a.svg)](datasets/manifest.json)
+[![Dataset Snapshot](https://img.shields.io/badge/Dataset-2026.12.15-0f172a.svg)](datasets/manifest.json)
 [![Internal Validation](https://img.shields.io/badge/Internal%20Checks-19%2F19%20Passed-15803d.svg)](docs/data-quality/QUALITY_REPORT.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-0369a1.svg)](docs/openapi.yaml)
 
@@ -37,7 +37,7 @@ While building railway software in India, updated, structured, and cross-verifie
 
 ---
 
-## 4. Computed Dataset Statistics (Snapshot `2026.12.04`)
+## 4. Computed Dataset Statistics (Snapshot `2026.12.15`)
 
 All counts below are computed directly from disk by [`scripts/data-validation/validate_datasets.mjs`](scripts/data-validation/validate_datasets.mjs). **Note:** *Coverage* (populated fields) and *internal consistency validation* do **not** constitute independent live NTES verification of every schedule.
 
@@ -45,16 +45,16 @@ All counts below are computed directly from disk by [`scripts/data-validation/va
 | --- | ---: | --- |
 | **Total Stations** | **9,915** | `0` duplicate station codes; **9,735** district-mapped & **9,801** state-mapped (`98.85%`) via GeoJSON PIP + upstream |
 | **Geocoded Stations (WGS84)** | **9,742** (`98.26%`) | Individual station points within India bounds (`6°–38°N, 68°–98°E`); `0` centroid clusters; `173` honestly `null` |
-| **Total Trains** | **17,506** | `0` duplicate train numbers; `100%` have ≥2 scheduled stops |
-| **Active 2026 Trains** | **15,273** | `100%` have strict 5-digit numbers and populated operating-day arrays (synced with live 2026 hub & route audits) |
+| **Total Trains** | **17,551** | `0` duplicate train numbers; `100%` have ≥2 scheduled stops |
+| **Active 2026 Trains** | **15,318** | `100%` have strict 5-digit numbers and populated operating-day arrays (synced across 61 live hubs on 2026-12-15) |
 | **Historical Archived Trains** | **2,233** | Retained transparently (includes `69` legacy slip-coach identifiers) |
-| **Scheduled Passenger Stops** | **337,971** | `0` negative halts; `28` untimed intermediate stops across 4 trains left honestly `null` |
+| **Scheduled Passenger Stops** | **338,070** | `0` negative halts; `28` untimed intermediate stops across 4 trains left honestly `null` |
 | **Railway Zones / Divisions** | **18 IR Zones + KRCL (19) / 68** | 18 official Indian Railways zones plus Konkan Railway Corporation Ltd (KRCL) PSU |
-| **Timetable Network Links** | **18,181** (geocoded) | Explicitly flagged `physical_track_verified: false` (validated GeoJSON) |
+| **Timetable Network Links** | **18,288** (geocoded) | `18,423` total reconstructed edges; explicitly flagged `physical_track_verified: false` (validated GeoJSON) |
 | **Admin Map Boundaries** | **36** States/UTs · **737** Districts | Indicative cartographic GeoJSON polygons (structurally & bounds validated) |
 | **Informational Fare Records** | **24,007** | `100%` carry explicit `fare_type` + `source_id`; `23,996` IRCA estimated, `10` approximate, `1` unavailable, **`0` live IRCTC** |
 | **Internal Consistency Checks** | **19 / 19 PASSED** | Schema, key, bounds, provenance & GeoJSON gates ([`QUALITY_REPORT.md`](docs/data-quality/QUALITY_REPORT.md)) |
-| **Independent Live Verification** | **288 Wikidata · 25 Hubs · 118 Routes** | `97.57%` ≤1 km (`0 m` median) Wikidata CC0 coord match; `99.77%` hub days parity; `100%` route endpoints ([`INDEPENDENT_VERIFICATION_REPORT.md`](docs/data-quality/INDEPENDENT_VERIFICATION_REPORT.md)) |
+| **Independent Live Verification** | **230 Wikidata · 25 Hubs · 118 Routes** | `97.39%` ≤1 km (`0 m` median) Wikidata CC0 coord match; `100%` hub run-days parity; `97.46%` pre-repair route stops ([`INDEPENDENT_VERIFICATION_REPORT.md`](docs/data-quality/INDEPENDENT_VERIFICATION_REPORT.md)) |
 
 ---
 
@@ -66,17 +66,17 @@ Browse full schema details in [`datasets/README.md`](datasets/README.md) or fetc
 | --- | --- | --- | ---: | --- |
 | `stations_csv` | `datasets/stations/stations.csv` | CSV | 9,915 | `/api/v1/datasets/stations_csv` |
 | `stations_json` | `data/processed/stations.json` | JSON | 9,915 | `/api/v1/datasets/stations_json` |
-| `trains_csv` | `datasets/trains/trains.csv` | CSV | 17,506 | `/api/v1/datasets/trains_csv` |
-| `trains_json_gz` | `data/processed/trains.json.gz` | JSON (gzip) | 17,506 | `/api/v1/datasets/trains_json_gz` |
-| `running_days_json` | `datasets/running-days/train-running-days.json` | JSON | 17,506 | `/api/v1/datasets/running_days_json` |
-| `train_routes_json_gz` | `data/processed/routes.json.gz` | JSON (gzip) | 337,971 | `/api/v1/datasets/train_routes_json_gz` |
+| `trains_csv` | `datasets/trains/trains.csv` | CSV | 17,551 | `/api/v1/datasets/trains_csv` |
+| `trains_json_gz` | `data/processed/trains.json.gz` | JSON (gzip) | 17,551 | `/api/v1/datasets/trains_json_gz` |
+| `running_days_json` | `datasets/running-days/train-running-days.json` | JSON | 17,551 | `/api/v1/datasets/running_days_json` |
+| `train_routes_json_gz` | `data/processed/routes.json.gz` | JSON (gzip) | 338,070 | `/api/v1/datasets/train_routes_json_gz` |
 | `railway_zones_json` | `datasets/railway-zones/railway-zones.json` | JSON | 19 | `/api/v1/datasets/railway_zones_json` |
 | `railway_divisions_json` | `datasets/railway-divisions/railway-divisions.json` | JSON | 68 | `/api/v1/datasets/railway_divisions_json` |
-| `network_links_geojson_gz` | `datasets/railway-tracks/railway-network-links.geojson.gz` | GeoJSON (gzip) | 18,181 | `/api/v1/datasets/network_links_geojson_gz` |
+| `network_links_geojson_gz` | `datasets/railway-tracks/railway-network-links.geojson.gz` | GeoJSON (gzip) | 18,288 | `/api/v1/datasets/network_links_geojson_gz` |
 | `train_fares_json_gz` | `data/processed/train_fares.json.gz` | JSON (gzip) | 24,007 | `/api/v1/datasets/train_fares_json_gz` |
 | `india_states_geojson` | `data/processed/india_states.geojson` | GeoJSON | 36 | `/api/v1/datasets/india_states_geojson` |
 | `india_districts_geojson_gz` | `data/processed/india_districts.geojson.gz` | GeoJSON (gzip) | 737 | `/api/v1/datasets/india_districts_geojson_gz` |
-| `quality_report_json` | `datasets/quality-reports/dataset-quality.json` | JSON | 19 checks | `/api/v1/datasets/quality_report_json` |
+| `dataset_quality_json` | `datasets/quality-reports/dataset-quality.json` | JSON | 19 checks | `/api/v1/datasets/dataset_quality_json` |
 | `independent_verification_json` | `datasets/quality-reports/independent-verification.json` | JSON | 4 audits | `/api/v1/datasets/independent_verification_json` |
 
 > **GTFS Note:** RailGrid India does **not** publish a fake GTFS feed because upstream public schedules lack verified `calendar_dates` exceptions, official agency `feed_info`, and surveyed track shapes.
@@ -205,7 +205,7 @@ Full machine-readable provenance lives in [`datasets/data-sources.json`](dataset
 
 ## 13. Data Freshness
 
-- **Current Snapshot Version:** `2026.12.04` (verified December 4, 2026).
+- **Current Snapshot Version:** `2026.12.15` (verified December 15, 2026; live feed `2026-12-15-21-24-22` IST).
 - **Freshness Policy & Refresh Workflow:** Documented in [`docs/DATA_FRESHNESS.md`](docs/DATA_FRESHNESS.md). Always check `manifest.json` (`generated_at`) and cross-verify safety-critical or ticketing decisions with official Indian Railways / NTES / IRCTC systems.
 
 ---
@@ -215,17 +215,18 @@ Full machine-readable provenance lives in [`datasets/data-sources.json`](dataset
 Run internal consistency checks, manifest SHA-256 verification, and independent live audits anytime:
 
 ```bash
-npm run validate:data
-npm run verify:manifest
+npm run sync:latest          # Live 61-hub sync, new 2026 trains & section graph rebuild
+npm run validate:data        # 19 hard-gate internal consistency & GeoJSON checks
+npm run verify:manifest      # Exact SHA-256 checksum & size verification for all 14 artifacts
 npm run enrich:stations      # Wikidata CC0 SPARQL + GeoJSON Point-in-Polygon audit
 npm run audit:independent    # Live 25-hub roster + 118-route stratified cross-check
 ```
 
 - **Internal Consistency (`validate_datasets.mjs`):** Enforces **19 automated schema, key, bounds, provenance, and GeoJSON gates** (`0` centroid clusters, `0` negative halts, `100%` fare `fare_type` + `source_id` provenance, and GeoJSON bounds checks), while `verify_manifest.mjs` verifies exact byte sizes and SHA-256 checksums for all `14` manifest artifacts.
 - **Independent Live Cross-Verification (`INDEPENDENT_VERIFICATION_REPORT.md` & `/api/v1/verification`):**
-  - **Wikidata CC0 Coordinate Audit:** `288` stratified stations matched via `P5696` + `P625` — **`97.57%`** within 1 km (`281/288`), **`99.65%`** within 5 km (`287/288`), **median offset `0 m`**, P95 `313 m`; enriched `4` previously missing stations (`ABW`, `DHH`, `FLM`, `NGTG`) and repaired `1` outlier (`OSRA`).
-  - **GeoJSON Point-in-Polygon (PIP):** Enriched `5,359` missing station states and `9,735` districts (`93.79%` exact agreement across `4,377` pre-existing upstream state tags).
-  - **Live 2026 Hub Roster & Route Audit:** Polled `25/25` major national hubs (`4,772` live trains observed — `99.77%` pre-repair operating-day parity, `11` drifted schedules + `51` times repaired, `3` new 2026 trains added) and `118/118` stratified train routes across `18` zones (`100%` endpoint & origin departure parity, `97.46%` pre-repair stop-sequence parity, `3` drifted routes repaired live).
+  - **Wikidata CC0 Coordinate Audit:** `230` stratified stations matched via `P5696` + `P625` on `2026-12-15` — **`97.39%`** within 1 km (`224/230`), **`99.57%`** within 5 km (`229/230`), **median offset `0 m`**, P95 `322 m`.
+  - **GeoJSON Point-in-Polygon (PIP):** `9,801` stations state-mapped (`98.85%`) and `9,735` district-mapped (`97.21%` exact boundary agreement across `9,736` geocoded state-tagged stations).
+  - **Live 2026 Hub Sync & Route Audit (`2026-12-15`):** Scanned `61` national hubs (`6,765` live trains observed — `6,705` existing services synced, `34` run-days + `114` times + `3,333` class lists refreshed, `45` newly launched December 2026 trains hydrated) and independently audited `25/25` hubs (`4,795` live trains, `100%` operating-day parity) plus `118/118` stratified train routes across `18` zones (`97.46%` pre-repair stop-sequence parity, `3` drifted routes repaired live: `12178`, `09639`, `12989`).
 - **Honest Scope Boundary:** Official CRIS/NTES bulk master dumps and live IRCTC dynamic fare APIs are not publicly accessible without commercial credentials and are **not** claimed as 100% independently verified.
 
 ---

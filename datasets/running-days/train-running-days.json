@@ -1,8 +1,8 @@
 {
-  "dataset_version": "2026.12.04",
-  "generated_at": "2026-12-05T06:21:58.146Z",
-  "total_trains": 17506,
-  "trains_with_operating_days": 16661,
+  "dataset_version": "2026.12.15",
+  "generated_at": "2026-12-15T15:56:31.014Z",
+  "total_trains": 17551,
+  "trains_with_operating_days": 16712,
   "records": {
     "10001": {
       "train_name": "Satpura Express",
@@ -9808,7 +9808,7 @@
       "train_name": "GUWAHATI - TRIVANDRUM SF Exp",
       "train_status": "HISTORICAL",
       "operating_days": [
-        "Thursday"
+        "Friday"
       ],
       "operating_days_status": "OPEN_ARCHIVE_CROSS_VERIFIED",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -32140,7 +32140,13 @@
       "train_name": "Ahmedabad Bangalore Express",
       "train_status": "HISTORICAL",
       "operating_days": [
-        "Tuesday"
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
       ],
       "operating_days_status": "OPEN_ARCHIVE_VERIFIED",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -39016,7 +39022,7 @@
       "train_name": "PURI SHM EXPRESS",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -42357,6 +42363,38 @@
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
       "source": "Live 2026-11-25 Indian Railways / eRail Schedule Feed"
+    },
+    "19029": {
+      "train_name": "INTERCITY EXP",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "7_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "19030": {
+      "train_name": "INTERCITY EXP",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "7_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
     },
     "19031": {
       "train_name": "Ahmedabad Jn Haridwar Jn HARIDWAR MAIL",
@@ -130708,6 +130746,22 @@
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"CHV-MAQ PASSENGER\" (CHV→MAQ); schedule not copied across unrelated routes"
     },
+    "56215": {
+      "train_name": "MAQ-MAO PASSENGER",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "7_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
     "56216": {
       "train_name": "Mysore Jn Yasvantpur Jn PASSENGER",
       "train_status": "ACTIVE",
@@ -130855,7 +130909,15 @@
     "56227": {
       "train_name": "Bangalore Shimoga Town Passenger",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"MAQ-SBHR PASSENGER\" (MAQ→SBHR); schedule not copied across unrelated routes"
@@ -130863,7 +130925,15 @@
     "56228": {
       "train_name": "Shimoga Bangalore Passenger",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"SBHR- MAQ PASSENGER\" (SBHR→MAQ); schedule not copied across unrelated routes"
@@ -130935,7 +131005,15 @@
     "56233": {
       "train_name": "Bangalore Mysore Passenger",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"MAQ-SBHR PASSENGER\" (MAQ→SBHR); schedule not copied across unrelated routes"
@@ -130943,7 +131021,15 @@
     "56234": {
       "train_name": "Mysore Bangalore Passenger",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"SBHR-MAQ PASSENGER\" (SBHR→MAQ); schedule not copied across unrelated routes"
@@ -225974,7 +226060,7 @@
       "train_name": "LTT MAO SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -225984,7 +226070,7 @@
       "train_name": "MAO LTT SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Wednesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -226606,8 +226692,7 @@
       "train_name": "KHADKI NZM SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Tuesday",
-        "Friday"
+        "Wednesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "2_DAYS_PER_WEEK",
@@ -226796,7 +226881,8 @@
       "train_name": "JBP NZM EXP SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Saturday"
+        "Monday",
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -226806,7 +226892,8 @@
       "train_name": "JBP SUMMER SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Sunday"
+        "Tuesday",
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -228779,7 +228866,7 @@
       "train_name": "RGD-FUT MEMU PASS SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Tuesday"
+        "Monday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -230101,7 +230188,7 @@
       "train_name": "JYG FESTVAL SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Wednesday"
+        "Monday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -230563,12 +230650,7 @@
       "train_status": "ACTIVE",
       "operating_days": [
         "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "7_DAYS_PER_WEEK",
@@ -230610,13 +230692,8 @@
       "train_name": "NDLS FESTVAL SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
-        "Tuesday",
         "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "7_DAYS_PER_WEEK",
@@ -230626,8 +230703,7 @@
       "train_name": "NDLS-HSR EXP SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Thursday",
-        "Saturday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "2_DAYS_PER_WEEK",
@@ -231595,9 +231671,8 @@
       "train_name": "BSB DLI SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
         "Wednesday",
-        "Friday"
+        "Sunday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "3_DAYS_PER_WEEK",
@@ -231607,9 +231682,8 @@
       "train_name": "DLI BSB SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Tuesday",
-        "Thursday",
-        "Saturday"
+        "Monday",
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "3_DAYS_PER_WEEK",
@@ -232788,7 +232862,7 @@
       "train_name": "NIRANKARI SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Sunday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -234182,7 +234256,7 @@
       "train_name": "GKP LTT PUJA SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Wednesday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -234320,7 +234394,7 @@
       "train_name": "BSBS-PBH MEX SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Saturday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -235685,7 +235759,7 @@
       "train_name": "TN NARASAPUR SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -237235,8 +237309,7 @@
       "train_name": "SMVB BGM SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
-        "Saturday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "2_DAYS_PER_WEEK",
@@ -237891,7 +237964,7 @@
       "train_name": "TEN-KMU BGT SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Thursday"
+        "Wednesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -238281,7 +238354,7 @@
       "train_name": "CCT KCG SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Thursday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -238451,7 +238524,7 @@
       "train_name": "CHZ SMVB SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -238461,7 +238534,7 @@
       "train_name": "SMVB CHZ SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Tuesday"
+        "Friday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -242467,7 +242540,7 @@
       "train_name": "BDTS ADI SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Saturday"
+        "Wednesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -244747,7 +244820,7 @@
       "train_name": "Delhi Jn. -Varanasi Special",
       "train_status": "HISTORICAL",
       "operating_days": [
-        "Monday"
+        "Tuesday"
       ],
       "operating_days_status": "OPEN_ARCHIVE_VERIFIED",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -244893,7 +244966,7 @@
       "train_name": "Chennai Central-Kollam SF Special",
       "train_status": "HISTORICAL",
       "operating_days": [
-        "Wednesday"
+        "Tuesday"
       ],
       "operating_days_status": "LIVE_ERAIL_2026_VERIFIED",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -244903,7 +244976,7 @@
       "train_name": "Kollam-Chennai Central SF Special",
       "train_status": "HISTORICAL",
       "operating_days": [
-        "Sunday"
+        "Wednesday"
       ],
       "operating_days_status": "LIVE_ERAIL_2026_VERIFIED",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -245435,7 +245508,9 @@
     "09021": {
       "train_name": "BANDRA TERMINUS - JAMMU TAWI AC Suvidha Special (Starts 4 April)",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Monday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"RN UDN SPL\" (RN→UDN); schedule not copied across unrelated routes"
@@ -245443,7 +245518,9 @@
     "09022": {
       "train_name": "JAMMU TAWI - BANDRA TERMINUS AC Suvidha Special (Starts 5 April)",
       "train_status": "HISTORICAL",
-      "operating_days": [],
+      "operating_days": [
+        "Wednesday"
+      ],
       "operating_days_status": "NUMBER_REASSIGNED_IN_2026",
       "frequency_hint": null,
       "source": "2016 baseline train number reassigned in 2026 Indian Railways to \"UDN RN SPECIAL\" (UDN→RN); schedule not copied across unrelated routes"
@@ -247301,6 +247378,430 @@
       "operating_days_status": "LIVE_2026_SYNCED",
       "frequency_hint": null,
       "source": "SRC_ERAIL_LIVE_2026"
+    },
+    "04462": {
+      "train_name": "NDLS SBC SF SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04034": {
+      "train_name": "NDLS SBIB SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04454": {
+      "train_name": "NDLS DDR SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04074": {
+      "train_name": "ANVT KUR SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "05106": {
+      "train_name": "MDJN AMH SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "05105": {
+      "train_name": "AMH MDJN SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "09003": {
+      "train_name": "MMCT HSR  SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01246": {
+      "train_name": "CSMT-KLBG SPL TOD",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01249": {
+      "train_name": "CSMT-NGP SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01401": {
+      "train_name": "CSMT-KOP SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01067": {
+      "train_name": "LTT SC SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01245": {
+      "train_name": "KLBG-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01402": {
+      "train_name": "KOP-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07128": {
+      "train_name": "VLNK CHZ SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "2_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07127": {
+      "train_name": "CHZ VLNK SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "2_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06252": {
+      "train_name": "SCT MYS SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06251": {
+      "train_name": "MYS SCT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07730": {
+      "train_name": "MDJN HYB SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07129": {
+      "train_name": "VKB  BZA SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "3_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07217": {
+      "train_name": "CCT VKB SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07218": {
+      "train_name": "VKB CCT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04453": {
+      "train_name": "DDR NDLS SF SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "09004": {
+      "train_name": "HSR MMCT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01808": {
+      "train_name": "GWL RING RAIL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01807": {
+      "train_name": "VGLJ RING RAIL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08242": {
+      "train_name": "MAO BSP SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08241": {
+      "train_name": "BSP MAO TOD SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01264": {
+      "train_name": "NGP-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01266": {
+      "train_name": "NGP-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01260": {
+      "train_name": "NGP-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01262": {
+      "train_name": "NGP-CSMT SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "01218": {
+      "train_name": "AMI-CSMT SF SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07068": {
+      "train_name": "VSKP CHZ SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07261": {
+      "train_name": "NS CHZ  SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07034": {
+      "train_name": "CCT CHZ SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07033": {
+      "train_name": "CHZ CCT  SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07262": {
+      "train_name": "CHZ NS SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07067": {
+      "train_name": "CHZ VSKP SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07064": {
+      "train_name": "NS CHZ SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06233": {
+      "train_name": "MAQ VSG SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06234": {
+      "train_name": "VSG MAQ SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "05937": {
+      "train_name": "DBB DBRG SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
     }
   }
 }
