@@ -127,14 +127,22 @@ export class RailGridClient {
         headers: { Accept: 'application/json' },
         signal: controller.signal
       });
-      const json = (await response.json()) as any;
+      const json = (await response.json()) as {
+        error?: { code?: string; message?: string; status?: number };
+      };
       if (!response.ok) {
         throw new RailGridApiError(
-          json?.error || {
-            code: 'HTTP_ERROR',
-            message: `Request failed with HTTP ${response.status}`,
-            status: response.status
-          }
+          json?.error
+            ? {
+                code: json.error.code || 'HTTP_ERROR',
+                message: json.error.message || `Request failed with HTTP ${response.status}`,
+                status: json.error.status ?? response.status
+              }
+            : {
+                code: 'HTTP_ERROR',
+                message: `Request failed with HTTP ${response.status}`,
+                status: response.status
+              }
         );
       }
       return json as T;

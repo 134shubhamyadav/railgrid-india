@@ -15,12 +15,20 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { RG_EASE_SETTLE, RG_SPRING_LENS, SpotlightSurface } from './MotionPrimitives';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { RG_EASE_SETTLE, RG_SPRING_LENS } from './MotionPrimitives';
+import { SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
+import { REPO_URL } from '../lib/utils';
 
 export type LegalSubTab = 'contact' | 'terms' | 'privacy' | 'accuracy' | 'disclaimers';
 
 interface ContactLegalViewProps {
   initialSubTab?: LegalSubTab;
+  onSubTabChange?: (subTab: LegalSubTab) => void;
 }
 
 const SUBTABS: Array<{
@@ -43,15 +51,20 @@ const INQUIRY_TOPICS = [
   'Open Dataset Licensing'
 ] as const;
 
-export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTab = 'contact' }) => {
-  const [activeSubTab, setActiveSubTab] = useState<LegalSubTab>(initialSubTab);
+const contactSchema = z.object({
+  name: z.string().trim().min(1, 'Please enter your name.'),
+  email: z.string().trim().email('Please enter a valid email address.'),
+  topic: z.string().min(1),
+  message: z.string().trim().min(10, 'Please enter a message of at least 10 characters.')
+});
 
-  // Blank-by-default contact inquiry state
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState<string>(INQUIRY_TOPICS[0]);
-  const [message, setMessage] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+type ContactFormValues = z.infer<typeof contactSchema>;
+
+export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
+  initialSubTab = 'contact',
+  onSubTabChange
+}) => {
+  const [activeSubTab, setActiveSubTab] = useState<LegalSubTab>(initialSubTab);
   const [submittedDraft, setSubmittedDraft] = useState<{
     name: string;
     email: string;
@@ -60,48 +73,42 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
     mailtoHref: string;
   } | null>(null);
 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      topic: INQUIRY_TOPICS[0],
+      message: ''
+    }
+  });
+
   useEffect(() => {
     setActiveSubTab(initialSubTab);
   }, [initialSubTab]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanName = name.trim();
-    const cleanEmail = email.trim();
-    const cleanMsg = message.trim();
-
-    if (!cleanName) {
-      setFormError('Please enter your name.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setFormError('Please enter a valid email address.');
-      return;
-    }
-    if (cleanMsg.length < 10) {
-      setFormError('Please enter a message of at least 10 characters.');
-      return;
-    }
-
-    setFormError(null);
-    const subject = encodeURIComponent(`[RailGrid India · ${topic}] Message from ${cleanName}`);
+  const onValidSubmit = (values: ContactFormValues) => {
+    const subject = encodeURIComponent(`[RailGrid India · ${values.topic}] Message from ${values.name}`);
     const body = encodeURIComponent(
-      `Name: ${cleanName}\nReply Email: ${cleanEmail}\nTopic: ${topic}\n\n${cleanMsg}`
+      `Name: ${values.name}\nReply Email: ${values.email}\nTopic: ${values.topic}\n\n${values.message}`
     );
     setSubmittedDraft({
-      name: cleanName,
-      email: cleanEmail,
-      topic,
-      message: cleanMsg,
+      ...values,
       mailtoHref: `mailto:shubhamyadavcodes@gmail.com?subject=${subject}&body=${body}`
     });
+    toast.success('Direct email inquiry draft prepared');
   };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="pb-4 border-b border-white/[0.10] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
+      <div className="pb-4 border-b border-white/[0.10] flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
             Contact, Governance &amp; Disclosures
           </h1>
@@ -115,7 +122,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
         <div
           role="tablist"
           aria-label="Contact and legal sections"
-          className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full hg-glass-flat self-start lg:self-auto"
+          className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.10] self-start xl:self-auto max-w-full overflow-x-auto shrink-0"
         >
           {SUBTABS.map((tab) => {
             const Icon = tab.icon;
@@ -126,8 +133,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                 role="tab"
                 aria-selected={active}
                 type="button"
-                onClick={() => setActiveSubTab(tab.id)}
-                className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                onClick={() => {
+                  setActiveSubTab(tab.id);
+                  onSubTabChange?.(tab.id);
+                }}
+                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
                 }`}
               >
@@ -158,7 +168,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
           {activeSubTab === 'contact' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left: Maintainer Profile & Channels */}
-              <SpotlightSurface className="lg:col-span-5 rounded-2xl p-6 space-y-5">
+              <SurfaceSecondary className="lg:col-span-5 rounded-2xl p-6 space-y-5">
                 <div className="space-y-1.5 pb-4 border-b border-white/[0.08]">
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e3c28d]">
                     Project Maintainer
@@ -188,14 +198,14 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </a>
 
                   <a
-                    href="https://github.com/134shubhamyadav"
+                    href={REPO_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-[#e3c28d]/50 transition-colors"
                   >
                     <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
                       <Github className="w-4 h-4 text-[#e3c28d]" />
-                      <span>GitHub · @134shubhamyadav</span>
+                      <span>GitHub · 134shubhamyadav/railgrid-india-2</span>
                     </span>
                     <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
                   </a>
@@ -240,10 +250,10 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                     </button>
                   ))}
                 </div>
-              </SpotlightSurface>
+              </SurfaceSecondary>
 
               {/* Right: Blank-by-default Inquiry & Correction Form */}
-              <SpotlightSurface className="lg:col-span-7 rounded-2xl p-6 space-y-5">
+              <SurfaceSecondary className="lg:col-span-7 rounded-2xl p-6 space-y-5">
                 <div className="pb-4 border-b border-white/[0.08]">
                   <h2 className="font-serif text-2xl font-normal text-[#f5f3ef]">
                     Send an inquiry or data correction
@@ -253,7 +263,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit(onValidSubmit)} noValidate className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="contact-name" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
@@ -262,11 +272,17 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                       <input
                         id="contact-name"
                         type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="hg-input w-full h-10 px-3 text-sm rounded-xl"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                        className="rg-input w-full h-10 px-3 text-sm rounded-xl"
+                        {...register('name')}
                       />
+                      {errors.name && (
+                        <p id="contact-name-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                          {errors.name.message}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="contact-email" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
@@ -275,11 +291,17 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                       <input
                         id="contact-email"
                         type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter your email address"
-                        className="hg-input w-full h-10 px-3 text-sm rounded-xl"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                        className="rg-input w-full h-10 px-3 text-sm rounded-xl"
+                        {...register('email')}
                       />
+                      {errors.email && (
+                        <p id="contact-email-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                          {errors.email.message}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -289,9 +311,8 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                     </label>
                     <select
                       id="contact-topic"
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value)}
-                      className="hg-select w-full h-10 px-3 text-sm rounded-xl"
+                      className="rg-select w-full h-10 px-3 text-sm rounded-xl"
+                      {...register('topic')}
                     >
                       {INQUIRY_TOPICS.map((t) => (
                         <option key={t} value={t}>
@@ -308,18 +329,18 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                     <textarea
                       id="contact-message"
                       rows={5}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
                       placeholder="Describe your question, station code or train timetable correction, or API inquiry"
-                      className="hg-input w-full p-3 text-sm rounded-xl resize-y min-h-[120px]"
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                      className="rg-input w-full p-3 text-sm rounded-xl resize-y min-h-[120px]"
+                      {...register('message')}
                     />
+                    {errors.message && (
+                      <p id="contact-message-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                        {errors.message.message}
+                      </p>
+                    )}
                   </div>
-
-                  {formError && (
-                    <div className="text-xs text-[#f08a6b] bg-[#f08a6b]/12 border border-[#f08a6b]/35 rounded-xl px-4 py-2.5">
-                      {formError}
-                    </div>
-                  )}
 
                   {submittedDraft && (
                     <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/35 p-4 space-y-2.5 text-xs">
@@ -336,7 +357,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <a
                           href={submittedDraft.mailtoHref}
-                          className="hg-paper-cta inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full"
+                          className="rg-paper-cta inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           Open Email Draft
@@ -344,9 +365,12 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                         <button
                           type="button"
                           onClick={() => {
-                            setName('');
-                            setEmail('');
-                            setMessage('');
+                            reset({
+                              name: '',
+                              email: '',
+                              topic: INQUIRY_TOPICS[0],
+                              message: ''
+                            });
                             setSubmittedDraft(null);
                           }}
                           className="px-3.5 py-2 text-xs text-[#f5f3ef]/70 hover:text-[#f5f3ef] rounded-full border border-white/[0.12]"
@@ -360,19 +384,19 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   <div className="flex items-center justify-end">
                     <button
                       type="submit"
-                      className="hg-paper-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full"
+                      className="rg-paper-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Prepare Email Inquiry</span>
                     </button>
                   </div>
                 </form>
-              </SpotlightSurface>
+              </SurfaceSecondary>
             </div>
           )}
 
           {activeSubTab === 'terms' && (
-            <SpotlightSurface className="rounded-2xl p-6 sm:p-8 space-y-6">
+            <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
@@ -385,7 +409,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                 </div>
               </div>
 
-              <div className="space-y-5 text-sm text-[#f5f3ef]/75 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">1. Acceptance of Terms</h3>
                   <p>
@@ -397,7 +421,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
 
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">2. Software &amp; Open-Dataset Licensing</h3>
-                  <ul className="list-disc pl-5 space-y-1.5 text-[#f5f3ef]/68">
+                  <ul className="list-disc pl-5 space-y-1.5 text-[#f5f3ef]/70">
                     <li>
                       <strong>Application Code, API &amp; SDK:</strong> Licensed under the <strong>MIT License</strong>.
                       You may copy, modify, merge, and redistribute the software with original copyright attribution.
@@ -437,11 +461,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </p>
                 </section>
               </div>
-            </SpotlightSurface>
+            </SurfaceSecondary>
           )}
 
           {activeSubTab === 'privacy' && (
-            <SpotlightSurface className="rounded-2xl p-6 sm:p-8 space-y-6">
+            <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/[0.08]">
                 <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
                   <Lock className="w-5 h-5 text-[#e3c28d]" />
@@ -452,7 +476,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm text-[#f5f3ef]/75 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">1. No User Accounts or Behavioral Tracking</h3>
                   <p>
@@ -491,11 +515,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </p>
                 </section>
               </div>
-            </SpotlightSurface>
+            </SurfaceSecondary>
           )}
 
           {activeSubTab === 'accuracy' && (
-            <SpotlightSurface className="rounded-2xl p-6 sm:p-8 space-y-6">
+            <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/[0.08]">
                 <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
                   <ShieldCheck className="w-5 h-5 text-[#e3c28d]" />
@@ -506,7 +530,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm text-[#f5f3ef]/75 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">1. Coverage Is Not Independent NTES Certification</h3>
                   <p>
@@ -551,11 +575,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </p>
                 </section>
               </div>
-            </SpotlightSurface>
+            </SurfaceSecondary>
           )}
 
           {activeSubTab === 'disclaimers' && (
-            <SpotlightSurface className="rounded-2xl p-6 sm:p-8 space-y-6">
+            <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/[0.08]">
                 <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
                   <AlertTriangle className="w-5 h-5 text-[#e3c28d]" />
@@ -566,14 +590,13 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm text-[#f5f3ef]/75 leading-relaxed">
-                <div className="rounded-xl bg-[#e3c28d]/10 border border-[#e3c28d]/30 p-4 text-[#f5f3ef]">
-                  <strong>Non-Affiliation Notice:</strong> RailGrid India is an independent, community open-source
-                  atlas and data engineering platform. It is <strong>not</strong> affiliated with, endorsed by, sponsored
-                  by, or officially connected to <strong>Indian Railways</strong>,{' '}
-                  <strong>Ministry of Railways (Government of India)</strong>, <strong>IRCTC</strong>,{' '}
-                  <strong>CRIS</strong>, or <strong>NTES</strong>.
-                </div>
+              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
+                <StatusBanner tone="warning" title="Non-Affiliation Notice">
+                  RailGrid India is an independent, community open-source atlas and data engineering platform. It is{' '}
+                  <strong>not</strong> affiliated with, endorsed by, sponsored by, or officially connected to{' '}
+                  <strong>Indian Railways</strong>, <strong>Ministry of Railways (Government of India)</strong>,{' '}
+                  <strong>IRCTC</strong>, <strong>CRIS</strong>, or <strong>NTES</strong>.
+                </StatusBanner>
 
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">1. Travel &amp; Boarding Confirmation Advisory</h3>
@@ -605,7 +628,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({ initialSubTa
                   </p>
                 </section>
               </div>
-            </SpotlightSurface>
+            </SurfaceSecondary>
           )}
         </motion.div>
       </AnimatePresence>

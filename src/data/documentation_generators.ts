@@ -5,7 +5,52 @@ import {
   VERIFIED_STATION_RENAMINGS
 } from './verified_reference.ts';
 
-export function buildReadmeMd(quality: any): string {
+import type { QualityReport } from '../types/railway';
+
+interface ForensicAuditInput {
+  audit_id?: string;
+  findings_and_remediations?: {
+    '11_official_notice_verification_audit'?: {
+      pib_rss_feeds_reachable?: number;
+      zonal_ir_feeds_reachable?: number;
+      feed_coverage_status?: string;
+    };
+    '9_suburban_classification_audit'?: {
+      total_local_suburban_trains?: number;
+      networks_count?: number;
+    };
+  };
+}
+
+type ExtendedQualityReport = QualityReport & {
+  trains: QualityReport['trains'] & {
+    active_2026_count?: number;
+    active_partial_timed_count?: number;
+    historical_archived_count?: number;
+  };
+};
+
+interface CorrectionSummaryInput {
+  forensic_audit_date?: string;
+  stations_question_mark_zones_cleaned?: number;
+  trains_question_mark_zones_cleaned?: number;
+  forensic_2026_operating_days_verified?: number;
+  duplicate_consecutive_stops_removed?: number;
+  non_monotonic_day_regressions_fixed?: number;
+  suburban_fare_mismatches_excluded?: number;
+}
+
+interface CorrectionRecordInput {
+  correction_id?: string;
+  dataset_name?: string;
+  train_number?: string;
+  station_code?: string;
+  original_value?: string;
+  corrected_value?: string;
+  correction_reason?: string;
+}
+
+export function buildReadmeMd(quality: ExtendedQualityReport): string {
   const sectionBreakdown = quality.graph?.section_classification_breakdown || {};
   return `# RailGrid India — Forensic-Audited Indian Railways Data Engine
 
@@ -51,7 +96,7 @@ WHERE latitude IS NOT NULL AND longitude IS NOT NULL;
 `;
 }
 
-export function buildSourceReportMd(forensic?: any): string {
+export function buildSourceReportMd(forensic?: ForensicAuditInput): string {
   const rows = PHASE1_SOURCE_INVENTORY.map(
     (s) =>
       `| ${s.source_id} | Tier ${s.source_tier} | ${s.source_name} | ${s.accessibility_status} | ${s.source_reliability} | ${s.date_accessed} | ${s.coverage_estimate} |`
@@ -87,10 +132,10 @@ ${VERIFIED_STATION_RENAMINGS.map((r) => `- \`${r.old_code}\` (${r.old_name}) -> 
 `;
 }
 
-export function buildQualityReportMd(quality: any, forensic?: any): string {
+export function buildQualityReportMd(quality: ExtendedQualityReport, forensic?: ForensicAuditInput): string {
   const anomalyLines = (quality.stations.sample_anomalies || [])
     .slice(0, 20)
-    .map((a: any) => `- **${a.code}** — \`${a.issue}\`: ${a.detail}`)
+    .map((a) => `- **${a.code}** — \`${a.issue}\`: ${a.detail}`)
     .join('\n');
   const secBreak = quality.graph?.section_classification_breakdown || {};
 
@@ -153,7 +198,7 @@ ${anomalyLines || '- None detected.'}
 `;
 }
 
-export function buildCorrectionReportMd(correctionLog: { summary?: any; sample_records?: any[] }): string {
+export function buildCorrectionReportMd(correctionLog: { summary?: CorrectionSummaryInput; sample_records?: CorrectionRecordInput[] }): string {
   const s = correctionLog.summary || {};
   const records = correctionLog.sample_records || [];
   const forensicRows = records
@@ -190,7 +235,7 @@ ${forensicRows || '| — | — | — | — | No forensic entries recorded. |'}
 `;
 }
 
-export function buildImplementationReportMd(quality: any, forensic?: any): string {
+export function buildImplementationReportMd(quality: ExtendedQualityReport, forensic?: ForensicAuditInput): string {
   return `# Indian Railways Data Engine — Prioritized Remediation Plan & Implementation Report
 
 **Audit & Implementation Date:** ${quality.generated_at}

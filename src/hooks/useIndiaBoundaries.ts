@@ -12,7 +12,7 @@ export interface IndiaStateFeature {
   };
   geometry: {
     type: 'Polygon' | 'MultiPolygon';
-    coordinates: any;
+    coordinates: number[][][] | number[][][][];
   };
 }
 
@@ -36,7 +36,7 @@ export interface IndiaDistrictFeature {
   };
   geometry: {
     type: 'Polygon' | 'MultiPolygon';
-    coordinates: any;
+    coordinates: number[][][] | number[][][][];
   };
 }
 

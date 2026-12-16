@@ -1,6 +1,6 @@
 # RailGrid India — Automated Internal Consistency & Quality Report
 
-**Validation Timestamp:** `2026-12-15T15:56:27.605Z`  
+**Validation Timestamp:** `2026-12-16T15:46:23.656Z`  
 **Validation Scope:** Internal consistency, schema, provenance, and GeoJSON structural/bounds checks (*not* independent live NTES verification)  
 **Overall Hard-Gate Status:** **PASSED** (19/19 automated checks passed)  
 **Machine-Readable Report:** [`datasets/quality-reports/dataset-quality.json`](../../datasets/quality-reports/dataset-quality.json)

@@ -284,7 +284,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
       api_version: API_VERSION,
       dataset_version: DATASET_VERSION,
       name: 'RailGrid India Open-Data REST API v1',
-      repository: 'https://github.com/134shubhamyadav/railgrid-india',
+      repository: 'https://github.com/134shubhamyadav/railgrid-india-2',
       openapi_spec: '/api/v1/openapi.yaml',
       endpoints: {
         health: '/api/v1/health',

@@ -6,6 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const { StationCongestionCard } = await import('../src/components/StationCongestionCard.tsx');
 const { OperatingDaysStrip } = await import('../src/components/OperatingDaysStrip.tsx');
 const { ContactLegalView } = await import('../src/components/ContactLegalView.tsx');
+const { parseUrlState, buildUrlSearch } = await import('../src/hooks/useUrlNavigation.ts');
+const { ObsidianMapZoomHud, ObsidianMapLayerButton } = await import('../src/components/ObsidianMapHud.tsx');
+const { StationAutocompleteInput } = await import('../src/components/StationAutocompleteInput.tsx');
 
 test('StationCongestionCard renders congestion index, tier badge, IST peak/quiet windows, and 24h bars', () => {
   const hourlyBins = Array.from({ length: 24 }, (_, hour) => ({
@@ -43,7 +46,8 @@ test('StationCongestionCard renders congestion index, tier badge, IST peak/quiet
 
   assert.match(html, /CSMT/);
   assert.match(html, /84/);
-  assert.match(html, /Severe Congestion/);
+  assert.match(html, /Scheduled Platform Activity Index/);
+  assert.match(html, /Severe Scheduled Activity/);
   assert.match(html, /09:00–10:00 IST/);
   assert.match(html, /03:00–04:00 IST/);
 });
@@ -104,4 +108,66 @@ test('ContactLegalView renders dedicated Contact, Terms & Conditions, Privacy Po
     React.createElement(ContactLegalView, { initialSubTab: 'disclaimers' })
   );
   assert.match(disclaimersHtml, /Indian Railways/);
+});
+
+test('parseUrlState and buildUrlSearch preserve planner, train, station, live, and legal deep-links', () => {
+  const plannerState = parseUrlState('?view=planner&from=mmct&to=ndls&days=15&quota=tq');
+  assert.equal(plannerState.tab, 'planner');
+  assert.equal(plannerState.journeyFrom, 'MMCT');
+  assert.equal(plannerState.journeyTo, 'NDLS');
+  assert.equal(plannerState.journeyDays, 15);
+  assert.equal(plannerState.journeyQuota, 'TQ');
+  assert.equal(buildUrlSearch(plannerState), '?view=planner&from=MMCT&to=NDLS&days=15&quota=TQ');
+
+  const stationState = parseUrlState('?view=stations&station=csmt');
+  assert.equal(stationState.tab, 'stations');
+  assert.equal(stationState.stationCode, 'CSMT');
+  assert.equal(buildUrlSearch(stationState), '?view=stations&station=CSMT');
+
+  const liveState = parseUrlState('?view=live&train=12951');
+  assert.equal(liveState.tab, 'live');
+  assert.equal(liveState.trackTrainNumber, '12951');
+  assert.equal(buildUrlSearch(liveState), '?view=live&train=12951');
+
+  const legalState = parseUrlState('?view=contact&section=privacy');
+  assert.equal(legalState.tab, 'contact');
+  assert.equal(legalState.legalTab, 'privacy');
+  assert.equal(buildUrlSearch(legalState), '?view=contact&section=privacy');
+
+  const fallbackState = parseUrlState('?view=invalid_tab');
+  assert.equal(fallbackState.tab, 'home');
+  assert.equal(buildUrlSearch(fallbackState), '');
+});
+
+test('ObsidianMapHud and StationAutocompleteInput render accessible HUD and combobox markup', () => {
+  const hudHtml = renderToStaticMarkup(
+    React.createElement(ObsidianMapZoomHud, {
+      onZoomIn: () => {},
+      onZoomOut: () => {},
+      onReset: () => {},
+      onCenterTarget: () => {}
+    })
+  );
+  assert.match(hudHtml, /aria-label="Zoom in"/);
+  assert.match(hudHtml, /aria-label="Zoom out"/);
+  assert.match(hudHtml, /aria-label="Reset view"/);
+  assert.match(hudHtml, /aria-label="Center on active train"/);
+
+  const btnHtml = renderToStaticMarkup(
+    React.createElement(ObsidianMapLayerButton, { active: true, onClick: () => {} }, 'Districts')
+  );
+  assert.match(btnHtml, /aria-pressed="true"/);
+  assert.match(btnHtml, /Districts/);
+
+  const comboHtml = renderToStaticMarkup(
+    React.createElement(StationAutocompleteInput, {
+      id: 'from-station',
+      label: 'From Station',
+      value: 'MMCT',
+      onChange: () => {}
+    })
+  );
+  assert.match(comboHtml, /role="combobox"/);
+  assert.match(comboHtml, /aria-autocomplete="list"/);
+  assert.match(comboHtml, /aria-controls="from-station-listbox"/);
 });

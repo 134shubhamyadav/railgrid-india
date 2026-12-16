@@ -1,14 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Database,
   Download,
+  ExternalLink,
   Menu,
-  ShieldCheck,
-  X
+  Search,
+  ShieldCheck
 } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
 import { HomeHubView, type JourneyLaunchParams } from './components/HomeHubView';
 import { OverviewInventoryView } from './components/OverviewInventoryView';
 import { StationsExplorerView } from './components/StationsExplorerView';
@@ -19,44 +22,30 @@ import { QualityAuditView } from './components/QualityAuditView';
 import { SchemaExportsView } from './components/SchemaExportsView';
 import { DeveloperDocsView } from './components/DeveloperDocsView';
 import { ContactLegalView, type LegalSubTab } from './components/ContactLegalView';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import {
   PageTransitionView,
-  RG_EASE_SHEET,
   RG_SPRING_LENS,
   RouteProgressBar,
   ShimmerSkeleton
 } from './components/MotionPrimitives';
+import {
+  Dialog,
+  DialogDescription,
+  DialogTitle,
+  SheetContent,
+  SheetHeader
+} from './components/ui/dialog';
+import { TooltipProvider } from './components/ui/tooltip';
+import { TAB_ORDER, useUrlNavigation, type NavTab } from './hooks/useUrlNavigation';
+import { apiFetch, queryClient } from './lib/queryClient';
+import { REPO_URL } from './lib/utils';
 import type { GeoPointTuple, OverviewResponse } from './types/railway';
-
-type NavTab =
-  | 'home'
-  | 'planner'
-  | 'trains'
-  | 'live'
-  | 'stations'
-  | 'overview'
-  | 'quality'
-  | 'exports'
-  | 'docs'
-  | 'contact';
-
-const TAB_ORDER: NavTab[] = [
-  'home',
-  'planner',
-  'trains',
-  'live',
-  'stations',
-  'overview',
-  'quality',
-  'exports',
-  'docs',
-  'contact'
-];
 
 const TOP_NAV_LINKS: Array<{ id: NavTab; label: string; matches: NavTab[] }> = [
   { id: 'planner', label: 'Planner', matches: ['planner'] },
   { id: 'trains', label: 'Trains', matches: ['trains'] },
-  { id: 'live', label: 'Live', matches: ['live'] },
+  { id: 'live', label: 'Tracker', matches: ['live'] },
   { id: 'stations', label: 'Stations', matches: ['stations'] },
   { id: 'overview', label: 'Open Data', matches: ['overview', 'quality', 'exports', 'docs'] },
   { id: 'contact', label: 'Contact', matches: ['contact'] }
@@ -73,21 +62,46 @@ const DATA_SUBTABS: Array<{
   { id: 'docs', label: 'Developer Docs', icon: BookOpen }
 ];
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+function RailGridShell() {
+  const { urlState, commitState } = useUrlNavigation();
+  const activeTab = urlState.tab;
   const [navDirection, setNavDirection] = useState<number>(1);
   const [hoveredTopNav, setHoveredTopNav] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [overview, setOverview] = useState<OverviewResponse | null>(null);
-  const [geoPoints, setGeoPoints] = useState<GeoPointTuple[]>([]);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [journeyNonce, setJourneyNonce] = useState<number>(() =>
+    urlState.journeyFrom && urlState.journeyTo ? 1 : 0
+  );
 
-  // Cross-view drilldown targets
-  const [targetStationCode, setTargetStationCode] = useState<string | null>(null);
-  const [targetTrainNumber, setTargetTrainNumber] = useState<string | null>(null);
-  const [targetTrackTrainNumber, setTargetTrackTrainNumber] = useState<string | null>(null);
-  const [targetJourney, setTargetJourney] = useState<(JourneyLaunchParams & { nonce: number }) | null>(null);
-  const [targetLegalTab, setTargetLegalTab] = useState<LegalSubTab>('contact');
+  // Global Cmd/Ctrl+K shortcut for instant Quick Jump
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const {
+    data: overview,
+    error: overviewError,
+    isLoading: overviewLoading
+  } = useQuery({
+    queryKey: ['overview'],
+    queryFn: ({ signal }) => apiFetch<OverviewResponse>('/api/overview', { signal })
+  });
+
+  const { data: geoResponse } = useQuery({
+    queryKey: ['stations-geo'],
+    queryFn: ({ signal }) =>
+      apiFetch<{ count: number; points: GeoPointTuple[] }>('/api/stations/geo', { signal })
+  });
+
+  const geoPoints = geoResponse?.points ?? [];
+  const loadError = overviewError instanceof Error ? overviewError.message : null;
 
   const navigateTo = useCallback(
     (nextTab: NavTab) => {
@@ -95,73 +109,113 @@ export default function App() {
       const currentIdx = TAB_ORDER.indexOf(activeTab);
       const nextIdx = TAB_ORDER.indexOf(nextTab);
       setNavDirection(nextIdx >= currentIdx ? 1 : -1);
-      setActiveTab(nextTab);
+      commitState((prev) => ({
+        ...prev,
+        tab: nextTab
+      }));
       if (typeof window !== 'undefined' && window.scrollY > 12) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [activeTab]
+    [activeTab, commitState]
   );
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+  const handleInspectStation = useCallback(
+    (code: string) => {
+      const clean = code.trim().toUpperCase();
+      setNavDirection(TAB_ORDER.indexOf('stations') >= TAB_ORDER.indexOf(activeTab) ? 1 : -1);
+      commitState((prev) => ({
+        ...prev,
+        tab: 'stations',
+        stationCode: clean
+      }));
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [activeTab, commitState]
+  );
 
-  useEffect(() => {
-    Promise.all([
-      fetch('/api/overview').then(async (r) => {
-        if (!r.ok) {
-          const text = await r.text().catch(() => '');
-          throw new Error(`Failed to load overview (HTTP ${r.status}${text ? `: ${text.slice(0, 120)}` : ''})`);
+  const handleInspectTrain = useCallback(
+    (trainNumber: string) => {
+      const clean = trainNumber.trim();
+      setNavDirection(TAB_ORDER.indexOf('trains') >= TAB_ORDER.indexOf(activeTab) ? 1 : -1);
+      commitState((prev) => ({
+        ...prev,
+        tab: 'trains',
+        trainNumber: clean
+      }));
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [activeTab, commitState]
+  );
+
+  const handleTrackTrain = useCallback(
+    (trainNumber: string) => {
+      const clean = trainNumber.trim();
+      setNavDirection(TAB_ORDER.indexOf('live') >= TAB_ORDER.indexOf(activeTab) ? 1 : -1);
+      commitState((prev) => ({
+        ...prev,
+        tab: 'live',
+        trackTrainNumber: clean
+      }));
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [activeTab, commitState]
+  );
+
+  const handleLaunchJourney = useCallback(
+    (params: JourneyLaunchParams) => {
+      setNavDirection(TAB_ORDER.indexOf('planner') >= TAB_ORDER.indexOf(activeTab) ? 1 : -1);
+      setJourneyNonce(Date.now());
+      commitState((prev) => ({
+        ...prev,
+        tab: 'planner',
+        journeyFrom: params.from.trim().toUpperCase(),
+        journeyTo: params.to.trim().toUpperCase(),
+        journeyDays: params.daysAhead,
+        journeyQuota: params.quota
+      }));
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [activeTab, commitState]
+  );
+
+  const navigateToLegal = useCallback(
+    (subTab: LegalSubTab) => {
+      setNavDirection(TAB_ORDER.indexOf('contact') >= TAB_ORDER.indexOf(activeTab) ? 1 : -1);
+      commitState((prev) => ({
+        ...prev,
+        tab: 'contact',
+        legalTab: subTab
+      }));
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [activeTab, commitState]
+  );
+
+  const targetStationCode = urlState.stationCode;
+  const targetTrainNumber = urlState.trainNumber;
+  const targetTrackTrainNumber = urlState.trackTrainNumber;
+  const targetLegalTab = urlState.legalTab;
+  const targetJourney =
+    urlState.journeyFrom && urlState.journeyTo
+      ? {
+          from: urlState.journeyFrom,
+          to: urlState.journeyTo,
+          daysAhead: urlState.journeyDays,
+          quota: urlState.journeyQuota,
+          nonce: journeyNonce
         }
-        return r.json();
-      }),
-      fetch('/api/stations/geo').then(async (r) => {
-        if (!r.ok) {
-          const text = await r.text().catch(() => '');
-          throw new Error(`Failed to load geo coordinates (HTTP ${r.status}${text ? `: ${text.slice(0, 120)}` : ''})`);
-        }
-        return r.json();
-      })
-    ])
-      .then(([ov, geo]) => {
-        setOverview(ov);
-        setGeoPoints(geo.points || []);
-      })
-      .catch((err) => {
-        setLoadError(err instanceof Error ? err.message : 'Unable to initialize railway dataset engine.');
-      });
-  }, []);
-
-  const handleInspectStation = (code: string) => {
-    setTargetStationCode(code);
-    navigateTo('stations');
-  };
-
-  const handleInspectTrain = (trainNumber: string) => {
-    setTargetTrainNumber(trainNumber);
-    navigateTo('trains');
-  };
-
-  const handleTrackTrain = (trainNumber: string) => {
-    setTargetTrackTrainNumber(trainNumber);
-    navigateTo('live');
-  };
-
-  const handleLaunchJourney = (params: JourneyLaunchParams) => {
-    setTargetJourney({ ...params, nonce: Date.now() });
-    navigateTo('planner');
-  };
-
-  const navigateToLegal = (subTab: LegalSubTab) => {
-    setTargetLegalTab(subTab);
-    navigateTo('contact');
-  };
+      : null;
 
   const isDataSection =
     activeTab === 'overview' ||
@@ -172,21 +226,28 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen flex flex-col bg-[#08080a] text-[#f5f3ef] overflow-x-clip">
-        {/* Hiregram-style Fixed Atmospheric Vignette & Subtle Film-Grain Texture */}
+        <a
+          href="#main-viewport"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#f3f0e8] focus:text-[#17161a] focus:text-sm focus:font-medium"
+        >
+          Skip to main content
+        </a>
+
+        {/* Fixed Atmospheric Vignette & Subtle Film-Grain Texture */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
           <div className="absolute inset-0 hg-atmosphere-vignette" />
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="absolute inset-0 hg-grain-layer" />
         </div>
 
-        {/* Floating Minimal 3-Zone Editorial Top Bar (Hiregram Contract) */}
+        {/* Sticky 3-Zone Editorial Header */}
         <header className="sticky top-0 z-40 hg-glass-header">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-8">
-            {/* Zone 1: Clean single-line brand wordmark */}
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-6">
+            {/* Zone 1: Brand Wordmark */}
             <button
               type="button"
               onClick={() => navigateTo('home')}
-              className="flex items-center gap-2.5 text-left group whitespace-nowrap shrink-0 rg-cta"
+              className="flex items-center gap-2.5 text-left group whitespace-nowrap shrink-0 rg-cta cursor-pointer"
             >
               <svg
                 viewBox="0 0 36 36"
@@ -208,7 +269,7 @@ export default function App() {
               </span>
             </button>
 
-            {/* Zone 2: 5 concise single-line editorial nav links with sliding frosted lens */}
+            {/* Zone 2: Desktop Primary Nav */}
             <nav
               className="hidden md:flex items-center gap-1"
               aria-label="Primary navigation"
@@ -225,10 +286,8 @@ export default function App() {
                     onMouseEnter={() => setHoveredTopNav(link.id)}
                     onFocus={() => setHoveredTopNav(link.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                      isActive
-                        ? 'text-[#f5f3ef]'
-                        : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                    className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive ? 'text-[#f5f3ef]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
                     }`}
                   >
                     {isHovered && (
@@ -244,7 +303,7 @@ export default function App() {
                         layoutId="top-nav-active-lens"
                         transition={RG_SPRING_LENS}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.10] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.10] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
@@ -253,23 +312,37 @@ export default function App() {
               })}
             </nav>
 
-            {/* Zone 3: Single primary Warm Ivory Paper Pill CTA (+ mobile menu trigger) */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            {/* Zone 3: Quick Jump + Contextual Primary Action + Mobile Drawer Trigger */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                aria-label="Open quick command search"
+                title="Quick jump (⌘K / Ctrl+K)"
+                className="inline-flex items-center gap-2 h-9 px-3 text-xs font-medium rounded-full bg-white/[0.05] border border-white/[0.12] text-[#f5f3ef]/75 hover:text-[#f5f3ef] hover:border-[#e3c28d]/45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5 text-[#e3c28d]" />
+                <span className="hidden lg:inline">Search</span>
+                <kbd className="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#f5f3ef]/55">
+                  ⌘K
+                </kbd>
+              </button>
+
               {isDataSection ? (
                 <a
-                  href="https://github.com/134shubhamyadav/railgrid-india"
+                  href={REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hg-paper-cta inline-flex items-center gap-2 h-9 px-4 text-xs sm:text-sm font-medium rounded-full whitespace-nowrap shrink-0"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export Repo</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>GitHub Repo</span>
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={() => navigateTo(activeTab === 'planner' ? 'stations' : 'planner')}
-                  className="hg-paper-cta inline-flex items-center gap-1.5 h-9 px-4 text-xs sm:text-sm font-medium rounded-full whitespace-nowrap shrink-0"
+                  className="hg-paper-cta inline-flex items-center gap-1.5 h-9 px-4 text-xs sm:text-sm font-medium rounded-full whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>{activeTab === 'planner' ? 'Stations atlas' : 'Plan journey'}</span>
                   <ArrowRight className="w-3.5 h-3.5 rg-cta-arrow" />
@@ -279,8 +352,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open navigation"
-                className="md:hidden p-2 text-[#f5f3ef]/80 hover:text-white rounded-full bg-white/[0.06] border border-white/[0.12] rg-cta"
+                aria-label="Open navigation menu"
+                aria-expanded={mobileMenuOpen}
+                className="md:hidden p-2 text-[#f5f3ef]/80 hover:text-white rounded-full bg-white/[0.06] border border-white/[0.12] rg-cta cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -290,119 +364,89 @@ export default function App() {
           <RouteProgressBar routeKey={activeTab} />
         </header>
 
-        {/* Mobile Full-Height Obsidian Glass Sheet */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <div className="fixed inset-0 z-50 md:hidden flex justify-end">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: RG_EASE_SHEET }}
-                className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-                onClick={() => setMobileMenuOpen(false)}
-              />
-              <motion.div
-                initial={{ x: 290 }}
-                animate={{ x: 0 }}
-                exit={{ x: 290 }}
-                transition={{ duration: 0.28, ease: RG_EASE_SHEET }}
-                className="relative w-72 max-w-full h-full bg-[#0e0f13]/95 border-l border-white/12 shadow-2xl flex flex-col z-10 backdrop-blur-xl"
-              >
-                <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
-                  <span className="text-base font-semibold tracking-tight text-[#f5f3ef]">railgrid</span>
+        {/* Accessible Radix Mobile Navigation Drawer */}
+        <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <SheetContent side="right">
+            <SheetHeader>
+              <DialogTitle className="font-sans text-base font-semibold">railgrid navigation</DialogTitle>
+              <DialogDescription>Jump to any workspace view or dataset section.</DialogDescription>
+            </SheetHeader>
+            <nav className="p-4 space-y-1 overflow-y-auto flex-1" aria-label="Mobile navigation">
+              {(
+                [
+                  { id: 'home', label: 'Home' },
+                  { id: 'planner', label: 'Journey Planner' },
+                  { id: 'trains', label: 'Trains & Fares' },
+                  { id: 'live', label: 'Schedule & GPS Tracker' },
+                  { id: 'stations', label: 'Stations & Atlas' },
+                  { id: 'overview', label: 'Zones & Sources' },
+                  { id: 'quality', label: 'Data Quality' },
+                  { id: 'exports', label: 'Exports & SQL' },
+                  { id: 'docs', label: 'Developer Docs' },
+                  { id: 'contact', label: 'Contact & Legal' }
+                ] as Array<{ id: NavTab; label: string }>
+              ).map((item) => {
+                const active = activeTab === item.id;
+                return (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => setMobileMenuOpen(false)}
-                    aria-label="Close navigation"
-                    className="p-1.5 text-[#f5f3ef]/70 hover:text-white rounded-full bg-white/[0.06] rg-cta"
+                    onClick={() => {
+                      navigateTo(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-white/[0.11] text-[#f5f3ef] border border-white/[0.16]'
+                        : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef] hover:bg-white/[0.05]'
+                    }`}
                   >
-                    <X className="w-4 h-4" />
+                    {item.label}
                   </button>
-                </div>
-                <nav className="p-4 space-y-1 overflow-y-auto">
-                  {(
-                    [
-                      { id: 'home', label: 'Home' },
-                      { id: 'planner', label: 'Journey Planner' },
-                      { id: 'trains', label: 'Trains & Fares' },
-                      { id: 'live', label: 'Live IST Tracker' },
-                      { id: 'stations', label: 'Stations & Map' },
-                      { id: 'overview', label: 'Zones & Sources' },
-                      { id: 'quality', label: 'Data Quality' },
-                      { id: 'exports', label: 'Exports & SQL' },
-                      { id: 'docs', label: 'Developer Docs' },
-                      { id: 'contact', label: 'Contact & Legal' }
-                    ] as Array<{ id: NavTab; label: string }>
-                  ).map((item) => {
-                    if (item.id === 'exports') {
-                      return (
-                        <a
-                          key={item.id}
-                          href="https://github.com/134shubhamyadav/railgrid-india"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-[#f5f3ef]/65 hover:text-[#f5f3ef] hover:bg-white/[0.05]"
-                        >
-                          {item.label}
-                        </a>
-                      );
-                    }
-                    const active = activeTab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          navigateTo(item.id);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                          active
-                            ? 'bg-white/[0.11] text-[#f5f3ef] border border-white/[0.16]'
-                            : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef] hover:bg-white/[0.05]'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </nav>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+                );
+              })}
+              <div className="pt-3 mt-3 border-t border-white/[0.08]">
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#e3c28d] hover:bg-white/[0.05]"
+                >
+                  <span>GitHub Repository</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            </nav>
+          </SheetContent>
+        </Dialog>
+
+        {/* Global Cmd+K / Ctrl+K Quick Command Palette */}
+        <CommandPaletteModal
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          onNavigateTab={navigateTo}
+          onInspectStation={handleInspectStation}
+          onInspectTrain={handleInspectTrain}
+          onLaunchJourney={handleLaunchJourney}
+        />
 
         {/* Main Viewport */}
-        <main className="relative z-10 flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
-          {/* Floating Sub-Navigation Strip for Open Data Views */}
+        <main id="main-viewport" className="relative z-10 flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
+          {/* Open Data Sub-Navigation Strip */}
           {isDataSection && (
             <div className="mb-7 flex justify-center">
-              <div className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full hg-glass-flat">
+              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full rg-surface-secondary max-w-full overflow-x-auto">
                 {DATA_SUBTABS.map((sub) => {
                   const Icon = sub.icon;
-                  if (sub.id === 'exports') {
-                    return (
-                      <a
-                        key={sub.id}
-                        href="https://github.com/134shubhamyadav/railgrid-india"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="relative inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 text-[#f5f3ef]/65 hover:text-[#f5f3ef]"
-                      >
-                        <Icon className="relative z-10 w-3.5 h-3.5" />
-                        <span className="relative z-10">{sub.label}</span>
-                      </a>
-                    );
-                  }
                   const active = activeTab === sub.id;
                   return (
                     <button
                       key={sub.id}
                       type="button"
                       onClick={() => navigateTo(sub.id)}
-                      className={`relative inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                      className={`relative inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
                       }`}
                     >
@@ -424,10 +468,10 @@ export default function App() {
           )}
 
           {loadError ? (
-            <div className="hg-glass-flat rounded-2xl p-6 text-sm text-[#f08a6b] border border-[#f08a6b]/30">
+            <div role="alert" className="rg-surface-secondary rounded-2xl p-6 text-sm text-[#f08a6b] border border-[#f08a6b]/30">
               Failed to load RailGrid India: {loadError}
             </div>
-          ) : !overview ? (
+          ) : overviewLoading || !overview ? (
             <div className="space-y-8 pt-6">
               <div className="max-w-2xl mx-auto text-center space-y-4">
                 <ShimmerSkeleton className="h-14 w-3/4 mx-auto rounded-xl" />
@@ -461,6 +505,18 @@ export default function App() {
                   <JourneyPlannerView
                     overview={overview}
                     initialSearch={targetJourney}
+                    onSearchExecuted={(from, to, daysAhead, quota) =>
+                      commitState(
+                        (prev) => ({
+                          ...prev,
+                          journeyFrom: from,
+                          journeyTo: to,
+                          journeyDays: daysAhead,
+                          journeyQuota: quota
+                        }),
+                        'replace'
+                      )
+                    }
                     onInspectTrain={handleInspectTrain}
                     onInspectStation={handleInspectStation}
                     onTrackTrain={handleTrackTrain}
@@ -471,6 +527,9 @@ export default function App() {
                     overview={overview}
                     geoPoints={geoPoints}
                     initialTrainNumber={targetTrainNumber}
+                    onTrainChange={(trainNumber) =>
+                      commitState((prev) => ({ ...prev, trainNumber }), 'replace')
+                    }
                     onInspectStation={handleInspectStation}
                     onTrackTrain={handleTrackTrain}
                   />
@@ -487,6 +546,9 @@ export default function App() {
                     overview={overview}
                     geoPoints={geoPoints}
                     initialStationCode={targetStationCode}
+                    onStationChange={(stationCode) =>
+                      commitState((prev) => ({ ...prev, stationCode: stationCode || 'CSMT' }), 'replace')
+                    }
                     onInspectTrain={handleInspectTrain}
                   />
                 )}
@@ -506,7 +568,14 @@ export default function App() {
                 )}
                 {activeTab === 'exports' && <SchemaExportsView overview={overview} />}
                 {activeTab === 'docs' && <DeveloperDocsView overview={overview} />}
-                {activeTab === 'contact' && <ContactLegalView initialSubTab={targetLegalTab} />}
+                {activeTab === 'contact' && (
+                  <ContactLegalView
+                    initialSubTab={targetLegalTab}
+                    onSubTabChange={(legalTab) =>
+                      commitState((prev) => ({ ...prev, legalTab }), 'replace')
+                    }
+                  />
+                )}
               </PageTransitionView>
             </AnimatePresence>
           )}
@@ -514,12 +583,12 @@ export default function App() {
 
         {/* Quiet Obsidian Editorial Footer */}
         <footer className="relative z-10 border-t border-white/[0.08] bg-[#060608]/90 mt-14">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-xs text-[#f5f3ef]/50">
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-xs text-[#f5f3ef]/55">
             <div className="space-y-1">
               <div className="text-[#f5f3ef] font-medium">
                 RailGrid India · Developed by Shubham Yadav · Made in Mumbai, India
               </div>
-              <div className="text-[11px] text-[#f5f3ef]/42">
+              <div className="text-xs text-[#f5f3ef]/45">
                 Open-source Indian Railways atlas (MIT License) · Not affiliated with IRCTC or Indian Railways
               </div>
             </div>
@@ -533,12 +602,12 @@ export default function App() {
               </a>
               <span aria-hidden="true" className="text-white/20">·</span>
               <a
-                href="https://github.com/134shubhamyadav"
+                href={REPO_URL}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
               >
-                GitHub
+                GitHub (railgrid-india-2)
               </a>
               <span aria-hidden="true" className="text-white/20">·</span>
               <a
@@ -562,22 +631,21 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigateTo('overview')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Zones &amp; Sources
               </button>
-              <a
-                href="https://github.com/134shubhamyadav/railgrid-india"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => navigateTo('exports')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
-                Exports
-              </a>
+                Exports &amp; SQL
+              </button>
               <button
                 type="button"
                 onClick={() => navigateTo('docs')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 API &amp; Docs
               </button>
@@ -585,35 +653,35 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigateToLegal('contact')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Contact
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('terms')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Terms &amp; Conditions
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('privacy')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('accuracy')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Data Accuracy
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('disclaimers')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Disclaimers
               </button>
@@ -622,5 +690,26 @@ export default function App() {
         </footer>
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider delayDuration={200}>
+        <RailGridShell />
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: '#131419',
+              border: '1px solid rgba(245, 243, 239, 0.16)',
+              color: '#F5F3EF'
+            }
+          }}
+        />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }

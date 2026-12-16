@@ -133,8 +133,8 @@ On dedicated Node.js hosts, `server.ts` hydrates an in-process SQLite 3 relation
 Requires **Node.js 22.x**.
 
 ```bash
-git clone https://github.com/134shubhamyadav/railgrid-india.git
-cd railgrid-india
+git clone https://github.com/134shubhamyadav/railgrid-india-2.git
+cd railgrid-india-2
 npm install
 npm run dev
 ```

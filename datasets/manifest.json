@@ -1,8 +1,8 @@
 {
   "name": "RailGrid India Open Dataset Distribution",
   "dataset_version": "2026.12.15",
-  "generated_at": "2026-12-15T15:56:31.014Z",
-  "repository": "https://github.com/134shubhamyadav/railgrid-india",
+  "generated_at": "2026-12-16T15:47:21.435Z",
+  "repository": "https://github.com/134shubhamyadav/railgrid-india-2",
   "live_api_base": "https://railgridindia.vercel.app/api/v1",
   "gtfs_status": "NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.",
   "artifact_count": 14,
@@ -71,7 +71,7 @@
       "description": "Standalone weekly operating-day lookup table (100% populated for active 2026 services; not independently NTES-audited).",
       "path": "datasets/running-days/train-running-days.json",
       "bytes": 7217946,
-      "sha256": "cb5faaea2a72aa2998139b18035889804e4a9652c986162640ac2f2d4225cc61"
+      "sha256": "7ccef9a9abd61e9217c638224f58d6312daa6de9e20188c632d9fd307db30e18"
     },
     {
       "id": "railway_zones_json",
@@ -82,7 +82,7 @@
       "description": "Official 18 Indian Railway zones plus Konkan Railway Corporation Ltd (KRCL) PSU with headquarters and mapped counts.",
       "path": "datasets/railway-zones/railway-zones.json",
       "bytes": 8642,
-      "sha256": "8dc34ac5151375a2c314641181361164d4b88e15389b4043d3b018521eea8323"
+      "sha256": "4011772d9c5bb8991195d97aeca020e75ae97320f3533b3e0a8f7608b66ec18b"
     },
     {
       "id": "railway_divisions_json",
@@ -93,7 +93,7 @@
       "description": "Official 68 Ministry of Railways divisions linked to parent zones.",
       "path": "datasets/railway-divisions/railway-divisions.json",
       "bytes": 19092,
-      "sha256": "53b8e66a45709e926f053f522bcb832d0588e55bf73f66d88d2bc0ba5bc35dc6"
+      "sha256": "47467e5b65ecc7f4382bc02838ad99dc62e5d6c856b6f913eed735a1a072aa3c"
     },
     {
       "id": "train_fares_json_gz",
@@ -148,7 +148,7 @@
       "description": "Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.",
       "path": "datasets/quality-reports/dataset-quality.json",
       "bytes": 10025,
-      "sha256": "9bf6900cc9fd4f779f9ed7237beb06825d253db40a5bc6de34eede03e3b85bb8"
+      "sha256": "32697a67518211242f82c303db9dc71cd9b7050d2df060556e7a9aa943b2e5bb"
     },
     {
       "id": "independent_verification_json",

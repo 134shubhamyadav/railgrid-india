@@ -113,7 +113,7 @@
   },
   "schedules": {
     "raw_row_count": 417080,
-    "normalized_stop_count": 338076,
+    "normalized_stop_count": 338070,
     "distinct_trains_in_schedules": 17446,
     "orphan_station_codes": 0,
     "missing_day_rows": 22561,

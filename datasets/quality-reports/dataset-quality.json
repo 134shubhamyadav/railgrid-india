@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "validation_scope": "INTERNAL_CONSISTENCY_SCHEMA_AND_GEOSPATIAL_VALIDATION",
   "independent_ntes_verification": false,
-  "validated_at": "2026-12-15T15:56:27.605Z",
+  "validated_at": "2026-12-16T15:46:23.656Z",
   "overall_status": "PASSED",
   "checks_passed": 19,
   "checks_total": 19,
@@ -155,7 +155,7 @@
     "4. Community-maintained open baseline (DataMeet Railways 2016–2017 archive)"
   ],
   "stations": {
-    "validated_at": "2026-12-15T15:56:27.605Z",
+    "validated_at": "2026-12-16T15:46:23.656Z",
     "total_records": 9915,
     "unique_station_codes": 9915,
     "valid_primary_key_records": 9915,
@@ -184,7 +184,7 @@
     }
   },
   "trains": {
-    "validated_at": "2026-12-15T15:56:27.605Z",
+    "validated_at": "2026-12-16T15:46:23.656Z",
     "total_records": 17551,
     "unique_train_numbers": 17551,
     "duplicate_train_numbers": 0,
@@ -209,7 +209,7 @@
     }
   },
   "timetables": {
-    "validated_at": "2026-12-15T15:56:27.605Z",
+    "validated_at": "2026-12-16T15:46:23.656Z",
     "trains_with_routes": 17551,
     "trains_missing_routes_lt2": 0,
     "total_scheduled_stops": 338070,
@@ -230,7 +230,7 @@
     "overnight_midnight_crossing_trains": 1203
   },
   "fares": {
-    "validated_at": "2026-12-15T15:56:27.605Z",
+    "validated_at": "2026-12-16T15:46:23.656Z",
     "total_records": 24007,
     "negative_fares": 0,
     "missing_travel_classes": 0,

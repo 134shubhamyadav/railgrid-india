@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calculator, Info, Users } from 'lucide-react';
+import { ArrowRight, Calculator, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { StationAutocompleteInput } from './StationAutocompleteInput';
-import {
-  RG_EASE_SETTLE,
-  RG_SPRING_LENS,
-  ShimmerSkeleton,
-  SpotlightSurface
-} from './MotionPrimitives';
+import { RG_EASE_SETTLE, RG_SPRING_LENS, ShimmerSkeleton } from './MotionPrimitives';
+import { SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
+import { MethodologyHint } from './ui/tooltip';
 
 interface QuickFareClassRow {
   class_code: string;
@@ -90,6 +88,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
 
   const [estimate, setEstimate] = useState<QuickFareResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (syncedFromCode && syncedFromCode.trim()) {
@@ -109,10 +108,13 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
     if (inputMode === 'route' && !hasRouteInputs) {
       setEstimate(null);
       setLoading(false);
+      setErrorMsg(null);
       return;
     }
     let cancelled = false;
+    const ctrl = new AbortController();
     setLoading(true);
+    setErrorMsg(null);
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({
@@ -128,14 +130,18 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
           params.set('distanceKm', String(manualDistance));
           params.set('manualOverride', 'true');
         }
-        const res = await fetch(`/api/fares/quick-estimate?${params.toString()}`);
-        if (!res.ok) return;
+        const res = await fetch(`/api/fares/quick-estimate?${params.toString()}`, { signal: ctrl.signal });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
         const json: QuickFareResponse = await res.json();
         if (!cancelled) {
           setEstimate(json);
         }
-      } catch {
-        // Ignore transient network interruption
+      } catch (err) {
+        if (!cancelled && (err as Error)?.name !== 'AbortError') {
+          setErrorMsg('Unable to compute fare estimate right now. Verify station codes or try again.');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -143,6 +149,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
 
     return () => {
       cancelled = true;
+      ctrl.abort();
       clearTimeout(timer);
     };
   }, [inputMode, fromCode, toCode, hasRouteInputs, manualDistance, category, quota, passengers, daysAhead]);
@@ -152,23 +159,28 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
       ? `Timetable corridor · ${estimate.direct_trains_found} direct train${estimate.direct_trains_found === 1 ? '' : 's'}`
       : estimate?.distance_source === 'GEODESIC_RAIL_ESTIMATE'
         ? 'WGS84 rail distance estimate'
-        : 'Custom distance';
+        : 'Custom manual distance';
 
   const isFlexiCategory = category === 'RAJDHANI' || category === 'SHATABDI' || category === 'DURONTO';
 
   return (
-    <SpotlightSurface className="rounded-2xl p-5 sm:p-6 space-y-5">
+    <SurfaceSecondary className="p-5 sm:p-6 space-y-5">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Calculator className="w-4 h-4 text-[#e3c28d] shrink-0" />
             <h2 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#f5f3ef]">
-              Quick multi-class <em className="italic text-[#e3c28d]">fare</em> calculator
+              Quick multi-class <em className="italic text-[#e3c28d]">fare</em> estimator
             </h2>
+            <span className="font-mono text-xs text-[#e3c28d]">· IRCA Modeled Estimate</span>
+            <MethodologyHint
+              label="About fare estimation methodology"
+              detail="Fares are deterministically modeled from IRCA telescopic distance slabs, fixed reservation/superfast fees, dynamic Flexi/Tatkal rules, and 5% AC GST. They are NOT guaranteed live IRCTC booking prices."
+            />
           </div>
-          <p className="text-xs text-[#f5f3ef]/58 mt-1">
-            Compare IRCA 2026 General, Tatkal, Premium Tatkal, and Current Booking fares across classes for 1–6 passengers.
+          <p className="text-sm text-[#f5f3ef]/62 mt-1">
+            Estimate indicative General, Tatkal, Premium Tatkal, and Current Booking fares across classes for 1–6 passengers.
           </p>
         </div>
 
@@ -186,8 +198,8 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
                 key={m.id}
                 type="button"
                 onClick={() => setInputMode(m.id)}
-                className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
-                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
                 }`}
               >
                 {active && (
@@ -231,7 +243,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         ) : (
           <div className="md:col-span-6">
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor={`${instanceId}-fare-dist`} className="text-xs font-medium text-[#f5f3ef]/62">
+              <label htmlFor={`${instanceId}-fare-dist`} className="text-xs font-medium text-[#f5f3ef]/68">
                 Journey Distance
               </label>
               <span className="font-mono tabular-nums text-xs font-semibold text-[#e3c28d]">
@@ -263,7 +275,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         )}
 
         <div className="md:col-span-4">
-          <label htmlFor={`${instanceId}-fare-cat`} className="block text-xs font-medium text-[#f5f3ef]/62 mb-1.5">
+          <label htmlFor={`${instanceId}-fare-cat`} className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
             Train Category
           </label>
           <select
@@ -281,7 +293,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor={`${instanceId}-fare-pax`} className="block text-xs font-medium text-[#f5f3ef]/62 mb-1.5">
+          <label htmlFor={`${instanceId}-fare-pax`} className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
             Passengers
           </label>
           <div className="relative">
@@ -302,9 +314,9 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         </div>
       </div>
 
-      {/* Quota Segmented Switch + Corridor Distance Readout */}
+      {/* Quota Switch + Corridor Distance Readout */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white/[0.05] border border-white/[0.09] rounded-full">
+        <div className="inline-flex flex-nowrap items-center gap-1 p-1 bg-white/[0.05] border border-white/[0.09] rounded-full max-w-full overflow-x-auto">
           {QUOTA_OPTIONS.map((q) => {
             const active = quota === q.id;
             return (
@@ -312,8 +324,8 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
                 key={q.id}
                 type="button"
                 onClick={() => setQuota(q.id)}
-                className={`relative px-3 py-1.5 text-xs font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
-                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                className={`relative px-3 py-1.5 text-xs font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
                 }`}
               >
                 {active && (
@@ -330,11 +342,12 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#f5f3ef]/55 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[#f5f3ef]/62 font-mono tabular-nums">
           {isFlexiCategory && quota === 'GN' && (
-            <label className="inline-flex items-center gap-1.5 text-[#f5f3ef]/80 font-sans">
+            <label htmlFor={`${instanceId}-fare-advance`} className="inline-flex items-center gap-1.5 text-[#f5f3ef]/85 font-sans">
               <span>Advance:</span>
               <select
+                id={`${instanceId}-fare-advance`}
                 value={daysAhead}
                 onChange={(e) => setDaysAhead(Number(e.target.value))}
                 className="hg-select px-2.5 py-1 text-xs font-mono rounded-lg"
@@ -356,10 +369,20 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         </div>
       </div>
 
-      {/* Hiregram-Signature Warm Ivory Perforated Railway Ticket Stubs */}
-      {inputMode === 'route' && !hasRouteInputs ? (
-        <div className="rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] px-5 py-6 text-center text-xs text-[#f5f3ef]/58">
-          Enter an origin and destination station above (or switch to <button type="button" onClick={() => setInputMode('distance')} className="text-[#e3c28d] underline underline-offset-4 hover:text-[#f5f3ef]">By Distance (km)</button>) to calculate multi-class Indian Railways fares.
+      {/* Results State */}
+      {errorMsg ? (
+        <StatusBanner tone="danger">{errorMsg}</StatusBanner>
+      ) : inputMode === 'route' && !hasRouteInputs ? (
+        <div className="rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] px-5 py-6 text-center text-sm text-[#f5f3ef]/62">
+          Enter an origin and destination station above (or switch to{' '}
+          <button
+            type="button"
+            onClick={() => setInputMode('distance')}
+            className="text-[#e3c28d] underline underline-offset-4 hover:text-[#f5f3ef] cursor-pointer"
+          >
+            By Distance (km)
+          </button>
+          ) to calculate indicative IRCA class fares.
         </div>
       ) : loading && !estimate ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -383,34 +406,30 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
                 className="hg-ticket-stub rounded-xl pt-5 pb-3.5 px-3.5 flex flex-col justify-between gap-2.5"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-1 font-mono text-[10px] tracking-[0.08em] text-[#5c574e]">
+                  <div className="flex items-center justify-between gap-1 font-mono text-[11px] tracking-[0.06em] text-[#5c574e]">
                     <span className="font-bold text-[#7c5319]">{cls.class_code}</span>
                     <span>{cls.is_ac ? 'AC · 5% GST' : 'NON-AC'}</span>
                   </div>
-                  <div className="text-xs font-medium text-[#17161a]/80 truncate mt-0.5">
+                  <div className="text-xs font-medium text-[#17161a]/85 truncate mt-0.5">
                     {cls.class_name}
                   </div>
                 </div>
 
                 <div>
                   <div className="font-serif text-2xl font-medium tabular-nums leading-none tracking-tight text-[#17161a]">
-                    ₹{cls.group_total.toLocaleString('en-IN')}
+                    ~₹{cls.group_total.toLocaleString('en-IN')}
                   </div>
-                  {passengers > 1 ? (
-                    <div className="mt-1.5 text-[10px] font-mono tabular-nums text-[#5c574e]">
-                      ₹{cls.per_passenger_total.toLocaleString('en-IN')} × {passengers} pax
-                    </div>
-                  ) : (
-                    <div className="mt-1.5 text-[10px] font-mono tabular-nums text-[#5c574e]">
-                      Base ₹{cls.base_fare}
-                      {cls.quota_adjustment > 0
-                        ? ` + ₹${cls.quota_adjustment}`
-                        : cls.quota_adjustment < 0
-                          ? ` - ₹${Math.abs(cls.quota_adjustment)}`
-                          : ''}
-                      {cls.gst_charge > 0 ? ` + ₹${cls.gst_charge} GST` : ''}
-                    </div>
-                  )}
+                  <div className="mt-1 text-[11px] font-mono tabular-nums text-[#5c574e]">
+                    {passengers > 1
+                      ? `Est. ₹${cls.per_passenger_total.toLocaleString('en-IN')} × ${passengers} pax`
+                      : `Est. Base ₹${cls.base_fare}${
+                          cls.quota_adjustment > 0
+                            ? ` + ₹${cls.quota_adjustment}`
+                            : cls.quota_adjustment < 0
+                              ? ` - ₹${Math.abs(cls.quota_adjustment)}`
+                              : ''
+                        }${cls.gst_charge > 0 ? ` + ₹${cls.gst_charge} GST` : ''}`}
+                  </div>
                 </div>
               </div>
             ))}
@@ -418,33 +437,35 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
         </AnimatePresence>
       ) : null}
 
-      {/* Footer Transparency Note + Direct Route Launch */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.08] text-[11px] text-[#f5f3ef]/50">
-        <div className="flex items-start gap-1.5 leading-relaxed">
-          <Info className="w-3.5 h-3.5 text-[#e3c28d]/75 shrink-0 mt-0.5" />
-          <span>{estimate?.tariff_note || 'Indicative IRCA 2026 slab estimate excluding optional catering and IRCTC convenience fees.'}</span>
-        </div>
-
-        {onLaunchRouteSearch && inputMode === 'route' && fromCode.trim() && toCode.trim() && (
-          <button
-            type="button"
-            onClick={() =>
-              onLaunchRouteSearch({
-                from: fromCode.trim().toUpperCase(),
-                to: toCode.trim().toUpperCase(),
-                daysAhead: quota === 'TQ' ? 1 : daysAhead,
-                quota: quota === 'TQ' ? 'TQ' : 'GN'
-              })
-            }
-            className="rg-cta inline-flex items-center gap-1.5 text-xs font-medium text-[#e3c28d] hover:text-[#f5f3ef] whitespace-nowrap shrink-0"
-          >
-            <span>
-              Check live trains ({fromCode.toUpperCase()} → {toCode.toUpperCase()})
-            </span>
-            <ArrowRight className="w-3.5 h-3.5 rg-cta-arrow" />
-          </button>
-        )}
-      </div>
-    </SpotlightSurface>
+      {/* Mandatory Disclosure Banner */}
+      <StatusBanner
+        tone="warning"
+        actions={
+          onLaunchRouteSearch && inputMode === 'route' && fromCode.trim() && toCode.trim() ? (
+            <button
+              type="button"
+              onClick={() =>
+                onLaunchRouteSearch({
+                  from: fromCode.trim().toUpperCase(),
+                  to: toCode.trim().toUpperCase(),
+                  daysAhead: quota === 'TQ' ? 1 : daysAhead,
+                  quota: quota === 'TQ' ? 'TQ' : 'GN'
+                })
+              }
+              className="rg-cta inline-flex items-center gap-1.5 text-xs font-medium text-[#e3c28d] hover:text-[#f5f3ef] whitespace-nowrap cursor-pointer"
+            >
+              <span>
+                Find trains ({fromCode.toUpperCase()} → {toCode.toUpperCase()})
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 rg-cta-arrow" />
+            </button>
+          ) : undefined
+        }
+      >
+        <strong>Estimated IRCA Model Only (0 Live IRCTC Fares):</strong>{' '}
+        {estimate?.tariff_note ||
+          'Figures use IRCA telescopic distance slabs, fixed reservation/superfast fees, and GST approximations. Exclude catering & IRCTC gateway charges; verify final fare at booking.'}
+      </StatusBanner>
+    </SurfaceSecondary>
   );
 };

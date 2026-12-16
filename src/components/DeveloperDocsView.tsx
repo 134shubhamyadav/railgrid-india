@@ -14,8 +14,18 @@ import {
   Scale
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { toast } from 'sonner';
 import { RG_EASE_SETTLE, RG_EASE_SHEET, RG_SPRING_LENS } from './MotionPrimitives';
-import type { OverviewResponse } from '../types/railway';
+import { SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
+import { REPO_CONTRIBUTING_URL, REPO_GIT_CLONE_URL, REPO_ISSUES_URL } from '../lib/utils';
+import type {
+  DataSourceItem,
+  DatasetManifestResponse,
+  DatasetQualityReportResponse,
+  IndependentVerificationResponse,
+  OverviewResponse
+} from '../types/railway';
 
 interface DeveloperDocsViewProps {
   overview: OverviewResponse;
@@ -88,10 +98,10 @@ const API_ENDPOINTS = [
 export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }) => {
   const [activeSection, setActiveSection] = useState<DocSectionId>('introduction');
   const [searchTerm, setSearchTerm] = useState('');
-  const [manifest, setManifest] = useState<any>(null);
-  const [quality, setQuality] = useState<any>(null);
-  const [verification, setVerification] = useState<any>(null);
-  const [sourcesRegistry, setSourcesRegistry] = useState<any>(null);
+  const [manifest, setManifest] = useState<DatasetManifestResponse | null>(null);
+  const [quality, setQuality] = useState<DatasetQualityReportResponse | null>(null);
+  const [verification, setVerification] = useState<IndependentVerificationResponse | null>(null);
+  const [sourcesRegistry, setSourcesRegistry] = useState<{ sources?: DataSourceItem[] } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exampleLang, setExampleLang] = useState<'js' | 'ts' | 'py' | 'curl'>('js');
   const [tryPath, setTryPath] = useState('');
@@ -106,10 +116,10 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
       fetch('/api/v1/data-sources').then((r) => (r.ok ? r.json() : null))
     ])
       .then(([m, q, v, s]) => {
-        if (m?.data) setManifest(m.data);
-        if (q?.data) setQuality(q.data);
-        if (v?.data) setVerification(v.data);
-        if (s?.data) setSourcesRegistry(s.data);
+        if (m?.data) setManifest(m.data as DatasetManifestResponse);
+        if (q?.data) setQuality(q.data as DatasetQualityReportResponse);
+        if (v?.data) setVerification(v.data as IndependentVerificationResponse);
+        if (s?.data) setSourcesRegistry(s.data as { sources?: DataSourceItem[] });
       })
       .catch(() => {});
   }, []);
@@ -125,6 +135,7 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   const copyText = (id: string, value: string) => {
     navigator.clipboard?.writeText(value).catch(() => {});
     setCopiedId(id);
+    toast.success('Copied snippet to clipboard');
     setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
   };
 
@@ -231,11 +242,12 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
       {/* Main 2-column Documentation Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Searchable Docs TOC */}
-        <aside className="lg:col-span-3 hg-glass-flat rounded-2xl p-3 space-y-3 lg:sticky lg:top-20">
+        <SurfaceSecondary as="aside" className="lg:col-span-3 rounded-2xl p-3 space-y-3 lg:sticky lg:top-20">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#f5f3ef]/38 absolute left-2.5 top-2.5" />
             <input
               type="text"
+              aria-label="Search documentation sections"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search documentation sections"
@@ -282,10 +294,10 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="text-xs text-[#f5f3ef]/50 px-2 py-4 text-center">No matching sections.</div>
             )}
           </div>
-        </aside>
+        </SurfaceSecondary>
 
         {/* Right Documentation Content Pane */}
-        <section className="lg:col-span-9 hg-glass-flat rounded-2xl p-5 sm:p-6 min-w-0">
+        <SurfaceSecondary as="section" className="lg:col-span-9 rounded-2xl p-5 sm:p-6 min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeSection}
@@ -328,12 +340,11 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                   </div>
                 </div>
               </div>
-              <div className="p-3.5 bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded-md text-xs text-[#f5f3ef]">
-                <strong>Transparency Principle:</strong> RailGrid India is an independent open-source project not affiliated
-                with Indian Railways, CRIS, or IRCTC. Missing fields remain <code className="font-mono">null</code> rather
-                than fabricated, timetable links are explicitly separated from surveyed track geometry, and fares are clearly
-                disclosed as estimated/approximate.
-              </div>
+              <StatusBanner tone="warning" title="Transparency Principle">
+                RailGrid India is an independent open-source project not affiliated with Indian Railways, CRIS, or IRCTC.
+                Missing fields remain <code className="font-mono">null</code> rather than fabricated, timetable links are
+                explicitly separated from surveyed track geometry, and fares are disclosed as modeled/approximate estimates.
+              </StatusBanner>
             </div>
           )}
 
@@ -357,7 +368,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <h3 className="text-sm font-semibold text-[#f5f3ef] pt-2">Option 3: Build local SQLite release &amp; verify data locally</h3>
                 {renderCodeBlock(
                   'gs-local',
-                  `git clone https://github.com/134shubhamyadav/railgrid-india.git\ncd railgrid-india && npm install\nnpm run validate:data\nnpm run build:release-artifacts   # Creates dist-releases/railgrid-india.sqlite + checksums.txt`
+                  `git clone ${REPO_GIT_CLONE_URL}\ncd railgrid-india-2 && npm install\nnpm run validate:data\nnpm run build:release-artifacts   # Creates dist-releases/railgrid-india.sqlite + checksums.txt`
                 )}
               </div>
             </div>
@@ -388,7 +399,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.06]">
-                    {(manifest?.artifacts || []).map((a: any) => (
+                    {(manifest?.artifacts || []).map((a) => (
                       <tr key={a.id} className="hover:bg-white/[0.03]">
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-medium text-[#f5f3ef]">{a.id}</div>
@@ -402,7 +413,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                           <a
                             href={`/api/v1/datasets/${encodeURIComponent(a.id)}`}
                             download
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium hg-paper-cta rounded-full"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rg-paper-cta rounded-full"
                           >
                             <Download className="w-3 h-3" />
                             Get
@@ -617,6 +628,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
+                    aria-label="API v1 endpoint path"
                     value={tryPath}
                     onChange={(e) => setTryPath(e.target.value)}
                     placeholder="Enter /api/v1/... endpoint path"
@@ -626,7 +638,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     type="button"
                     onClick={runLiveTry}
                     disabled={tryLoading}
-                    className="px-4 py-1.5 text-xs font-medium hg-paper-cta rounded-full disabled:opacity-50"
+                    className="px-4 py-1.5 text-xs font-medium rg-paper-cta rounded-full disabled:opacity-50"
                   >
                     {tryLoading ? 'Fetching...' : 'Send GET'}
                   </button>
@@ -722,7 +734,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                 <code className="font-mono text-xs">docs/DATA_PROVENANCE.md</code>.
               </p>
               <div className="space-y-2.5">
-                {(sourcesRegistry?.sources || overview.sources || []).map((src: any) => (
+                {(sourcesRegistry?.sources || overview.sources || []).map((src) => (
                   <div key={src.source_id} className="p-3.5 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md text-xs space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-[#f5f3ef]">{src.name || src.source_name}</span>
@@ -759,7 +771,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06]">
-                      {(quality.checks || []).map((c: any) => (
+                      {(quality.checks || []).map((c) => (
                         <tr key={c.id}>
                           <td className="py-2 px-3 font-mono font-medium text-[#f5f3ef]">{c.id}</td>
                           <td className={`py-2 px-3 font-mono font-semibold ${c.passed ? 'text-emerald-400' : 'text-[#f08a6b]'}`}>
@@ -891,16 +903,16 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
               </p>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href="https://github.com/134shubhamyadav/railgrid-india/issues/new/choose"
+                  href={REPO_ISSUES_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium hg-paper-cta rounded-full"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rg-paper-cta rounded-full"
                 >
                   Open a Data Correction or Issue
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <a
-                  href="https://github.com/134shubhamyadav/railgrid-india/blob/main/CONTRIBUTING.md"
+                  href={REPO_CONTRIBUTING_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#131419] border border-white/[0.11] text-[#f5f3ef]/78 rounded-md hover:bg-white/[0.03]"
@@ -917,7 +929,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
           )}
             </motion.div>
           </AnimatePresence>
-        </section>
+        </SurfaceSecondary>
       </div>
     </div>
   );

@@ -2,9 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
   Crosshair,
   Map as MapIcon,
   Grid2x2,
@@ -17,6 +14,8 @@ import {
   useIndiaDistricts,
   useIndiaRailNetwork
 } from '../hooks/useIndiaBoundaries';
+import { ObsidianMapLayerButton, ObsidianMapZoomHud } from './ObsidianMapHud';
+import { fitBoundsSmooth } from '../lib/leafletEffects';
 
 interface IndiaRailCanvasMapProps {
   points: GeoPointTuple[];
@@ -24,11 +23,27 @@ interface IndiaRailCanvasMapProps {
   selectedState?: string;
   highlightAnomalies?: boolean;
   selectedStationCode?: string | null;
+  hoveredStationCode?: string | null;
   routeStops?: RouteStopEnriched[];
   proximityCenter?: { lat: number; lng: number; radiusKm: number } | null;
   onSelectStation?: (code: string) => void;
   onMapClickCoordinate?: (lat: number, lng: number) => void;
   height?: number;
+}
+
+interface StateFeatureProps {
+  state_name?: string;
+  state_code?: string;
+  primary_zones?: string[];
+}
+
+interface DistrictFeatureProps {
+  district_name?: string;
+  state_name?: string;
+}
+
+interface RailNetworkFeatureProps {
+  combined_trains?: number;
 }
 
 const ZONE_COLORS: Record<string, string> = {
@@ -68,6 +83,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   selectedState = '',
   highlightAnomalies = false,
   selectedStationCode = null,
+  hoveredStationCode = null,
   routeStops,
   proximityCenter = null,
   onSelectStation,
@@ -88,7 +104,6 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const proximityLayerRef = useRef<L.LayerGroup | null>(null);
 
-  // Stable callback refs so Leaflet listeners never re-init the map
   const onSelectStationRef = useRef(onSelectStation);
   const onMapClickCoordinateRef = useRef(onMapClickCoordinate);
   useEffect(() => {
@@ -107,7 +122,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
   const indiaRailNetwork = useIndiaRailNetwork(showRailTracks);
 
-  // 1. Initialize interactive Leaflet map once (smooth pan/drag, scroll-wheel zoom, pinch zoom)
+  // 1. Initialize interactive Leaflet map once
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container || mapRef.current) return;
@@ -128,7 +143,6 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       wheelPxPerZoomLevel: 90
     });
 
-    // Dedicated z-index panes strictly scoped to India cartography
     map.createPane('districtsPane');
     map.getPane('districtsPane')!.style.zIndex = '350';
     map.createPane('statesPane');
@@ -209,7 +223,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     }
   }, [basemap]);
 
-  // 2b. India-only verified railway corridor links canvas layer (18,288 Indian segments)
+  // 2b. India-only timetable-reconstructed railway corridor links (physical_track_verified: false)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -222,11 +236,12 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     if (!showRailTracks || !indiaRailNetwork?.features?.length) return;
 
     const renderer = L.canvas({ pane: 'railNetPane', padding: 0.4 });
-    const railLayer = L.geoJSON(indiaRailNetwork as any, {
+    const railLayer = L.geoJSON(indiaRailNetwork as unknown as GeoJSON.GeoJsonObject, {
       pane: 'railNetPane',
       interactive: false,
-      style: (feature: any) => {
-        const trains = Number(feature?.properties?.combined_trains || 0);
+      style: (feature) => {
+        const props = feature?.properties as RailNetworkFeatureProps | undefined;
+        const trains = Number(props?.combined_trains || 0);
         const isTrunk = trains >= 45;
         return {
           renderer,
@@ -246,7 +261,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     };
   }, [indiaRailNetwork, showRailTracks]);
 
-  // 3. Render 737 Indian Districts GeoJSON borders (interactive hover + crisp vector canvas)
+  // 3. Render 737 Indian Districts GeoJSON borders
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -260,10 +275,11 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
 
     const normState = selectedState.trim().toLowerCase();
 
-    const distLayer = L.geoJSON(indiaDistricts as any, {
+    const distLayer = L.geoJSON(indiaDistricts as unknown as GeoJSON.GeoJsonObject, {
       pane: 'districtsPane',
-      style: (feature: any) => {
-        const stName = String(feature?.properties?.state_name || '').toLowerCase();
+      style: (feature) => {
+        const props = feature?.properties as DistrictFeatureProps | undefined;
+        const stName = String(props?.state_name || '').toLowerCase();
         const matchesState =
           normState &&
           (stName === normState || stName.includes(normState) || normState.includes(stName));
@@ -276,8 +292,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           fillOpacity: matchesState ? 0.14 : 0.03
         };
       },
-      onEachFeature: (feature: any, layer: L.Layer) => {
-        const p = feature?.properties;
+      onEachFeature: (feature, layer) => {
+        const p = feature?.properties as DistrictFeatureProps | undefined;
         if (!p) return;
         const dName = p.district_name || 'District';
         const sName = p.state_name || '';
@@ -286,8 +302,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           { sticky: true, direction: 'top', opacity: 0.94 }
         );
         layer.on({
-          mouseover: (e: any) => {
-            e.target.setStyle({
+          mouseover: (e: L.LeafletMouseEvent) => {
+            (e.target as L.Path).setStyle({
               weight: 1.75,
               color: '#e3c28d',
               opacity: 0.9,
@@ -296,8 +312,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
             });
             setHoveredRegion({ district: dName, state: sName });
           },
-          mouseout: (e: any) => {
-            distLayer.resetStyle(e.target);
+          mouseout: (e: L.LeafletMouseEvent) => {
+            distLayer.resetStyle(e.target as L.Path);
             setHoveredRegion((prev) => (prev?.district === dName ? null : prev));
           }
         });
@@ -314,7 +330,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     };
   }, [indiaDistricts, showDistrictBorders, selectedState]);
 
-  // 4. Render 36 Indian States & Union Territories borders (bold crisp outlines above districts)
+  // 4. Render 36 Indian States & Union Territories borders
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -329,12 +345,12 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     const normState = selectedState.trim().toLowerCase();
     let matchedStateBounds: L.LatLngBounds | null = null;
 
-    const stateLayer = L.geoJSON(indiaStates as any, {
+    const stateLayer = L.geoJSON(indiaStates as unknown as GeoJSON.GeoJsonObject, {
       pane: 'statesPane',
-      // When districts are ON, keep state polygons non-interactive so district hover tooltips shine through!
       interactive: !showDistrictBorders,
-      style: (feature: any) => {
-        const stName = String(feature?.properties?.state_name || '').toLowerCase();
+      style: (feature) => {
+        const props = feature?.properties as StateFeatureProps | undefined;
+        const stName = String(props?.state_name || '').toLowerCase();
         const isMatched =
           normState &&
           (stName === normState || stName.includes(normState) || normState.includes(stName));
@@ -346,8 +362,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           fillOpacity: isMatched ? 0.96 : showDistrictBorders ? 0.85 : 0.94
         };
       },
-      onEachFeature: (feature: any, layer: L.Layer) => {
-        const p = feature?.properties;
+      onEachFeature: (feature, layer) => {
+        const p = feature?.properties as StateFeatureProps | undefined;
         if (!p) return;
         const stName = String(p.state_name || '');
         const isMatched =
@@ -355,22 +371,22 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           (stName.toLowerCase() === normState ||
             stName.toLowerCase().includes(normState) ||
             normState.includes(stName.toLowerCase()));
-        if (isMatched && typeof (layer as any).getBounds === 'function') {
-          matchedStateBounds = (layer as any).getBounds();
+        if (isMatched && 'getBounds' in layer && typeof (layer as L.Polygon).getBounds === 'function') {
+          matchedStateBounds = (layer as L.Polygon).getBounds();
         }
         if (!showDistrictBorders) {
           const zones = p.primary_zones?.length ? ` · ${p.primary_zones.join('/')}` : '';
           layer.bindTooltip(
-            `<div style="font-size:11px;"><strong>${escapeHtml(stName)}</strong> (${escapeHtml(p.state_code)})${escapeHtml(zones)}</div>`,
+            `<div style="font-size:11px;"><strong>${escapeHtml(stName)}</strong> (${escapeHtml(p.state_code || '')})${escapeHtml(zones)}</div>`,
             { sticky: true, direction: 'top', opacity: 0.94 }
           );
           layer.on({
-            mouseover: (e: any) => {
-              e.target.setStyle({ weight: 2.2, color: '#e3c28d', fillOpacity: 0.14 });
+            mouseover: (e: L.LeafletMouseEvent) => {
+              (e.target as L.Path).setStyle({ weight: 2.2, color: '#e3c28d', fillOpacity: 0.14 });
               setHoveredRegion({ state: stName });
             },
-            mouseout: (e: any) => {
-              stateLayer.resetStyle(e.target);
+            mouseout: (e: L.LeafletMouseEvent) => {
+              stateLayer.resetStyle(e.target as L.Path);
               setHoveredRegion((prev) => (!prev?.district && prev?.state === stName ? null : prev));
             }
           });
@@ -381,7 +397,6 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     stateLayer.addTo(map);
     statesLayerRef.current = stateLayer;
 
-    // Smoothly zoom to filtered state when user picks a state dropdown
     if (matchedStateBounds && (!routeStops || routeStops.length === 0)) {
       map.fitBounds(matchedStateBounds, { padding: [32, 32], maxZoom: 9, animate: true });
     }
@@ -393,7 +408,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     };
   }, [indiaStates, showStateBorders, showDistrictBorders, selectedState, routeStops]);
 
-  // 5. Render all 8,718 WGS84 Railway Stations on high-speed Canvas renderer
+  // 5. Render WGS84 Railway Stations on high-speed Canvas renderer
   useEffect(() => {
     const map = mapRef.current;
     const layerGroup = stationsLayerRef.current;
@@ -414,8 +429,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       const isAnomaly =
         coordStatus === 'DUPLICATE_COORDINATE_FLAGGED' || coordStatus === 'OUT_OF_INDIA_BOUNDS';
       const matchesZone = !selectedZone || zone === selectedZone;
-      const matchesState =
-        !normState || (stName || '').toLowerCase() === normState;
+      const matchesState = !normState || (stName || '').toLowerCase() === normState;
 
       let fillColor = ZONE_COLORS[zone] || ZONE_COLORS.UNMAPPED;
       let fillOpacity = zone === 'UNMAPPED' ? 0.55 : 0.86;
@@ -488,52 +502,61 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     }
   }, [points, selectedZone, selectedState, highlightAnomalies, routeStops]);
 
-  // 6. Highlight & gently pan to selected station marker
+  // 6. Highlight selected & hovered station markers
   useEffect(() => {
     const map = mapRef.current;
     const ringGroup = selectedRingLayerRef.current;
     if (!map || !ringGroup) return;
 
     ringGroup.clearLayers();
-    if (!selectedStationCode || !points.length) return;
+    const targetCodes = [
+      selectedStationCode ? { code: selectedStationCode, kind: 'selected' as const } : null,
+      hoveredStationCode && hoveredStationCode !== selectedStationCode
+        ? { code: hoveredStationCode, kind: 'hovered' as const }
+        : null
+    ].filter((x): x is { code: string; kind: 'selected' | 'hovered' } => Boolean(x));
 
-    const match = points.find((p) => p[0] === selectedStationCode);
-    if (!match) return;
-    const [code, name, zone, stName, lat, lng, , trainCount] = match;
+    if (targetCodes.length === 0 || !points.length) return;
 
-    const halo = L.circleMarker([lat, lng], {
-      pane: 'routePane',
-      radius: 10,
-      color: '#e3c28d',
-      weight: 2.5,
-      fillColor: '#3b82f6',
-      fillOpacity: 0.2
-    }).addTo(ringGroup);
+    targetCodes.forEach(({ code: targetCode, kind }) => {
+      const match = points.find((p) => p[0] === targetCode);
+      if (!match) return;
+      const [code, name, zone, stName, lat, lng, , trainCount] = match;
 
-    const core = L.circleMarker([lat, lng], {
-      pane: 'routePane',
-      radius: 6,
-      color: '#ffffff',
-      weight: 2,
-      fillColor: '#0f172a',
-      fillOpacity: 1
-    }).addTo(ringGroup);
+      const halo = L.circleMarker([lat, lng], {
+        pane: 'routePane',
+        radius: kind === 'selected' ? 11 : 13,
+        color: '#e3c28d',
+        weight: kind === 'selected' ? 2.5 : 2,
+        dashArray: kind === 'hovered' ? '4, 3' : undefined,
+        fillColor: kind === 'selected' ? '#3b82f6' : '#e3c28d',
+        fillOpacity: kind === 'selected' ? 0.22 : 0.16
+      }).addTo(ringGroup);
 
-    core.bindTooltip(
-      `<div style="font-size:11px;line-height:1.35;">
-        <div><strong style="font-family:monospace;color:#e3c28d;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
-        <div style="color:rgba(245,243,239,0.52);font-size:10px;">Zone ${escapeHtml(zone)} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
-      </div>`,
-      { direction: 'top', offset: [0, -8] }
-    );
-    halo.bringToFront();
-    core.bringToFront();
+      const core = L.circleMarker([lat, lng], {
+        pane: 'routePane',
+        radius: kind === 'selected' ? 6 : 5.5,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: kind === 'selected' ? '#0f172a' : '#e3c28d',
+        fillOpacity: 1
+      }).addTo(ringGroup);
 
-    // Gently pan to selected station if outside current viewport (keep user's zoom if already zoomed in)
-    if (!map.getBounds().pad(-0.08).contains([lat, lng])) {
-      map.panTo([lat, lng], { animate: true, duration: 0.45 });
-    }
-  }, [selectedStationCode, points]);
+      core.bindTooltip(
+        `<div style="font-size:11px;line-height:1.35;">
+          <div><strong style="font-family:monospace;color:#e3c28d;">${escapeHtml(code)}</strong> <strong>${escapeHtml(name)}</strong></div>
+          <div style="color:rgba(245,243,239,0.52);font-size:10px;">Zone ${escapeHtml(zone)} · ${escapeHtml(stName || 'State unmapped')} · ${trainCount} trains</div>
+        </div>`,
+        { direction: 'top', offset: [0, -8] }
+      );
+      halo.bringToFront();
+      core.bringToFront();
+
+      if (kind === 'selected' && !map.getBounds().pad(-0.08).contains([lat, lng])) {
+        map.panTo([lat, lng], { animate: true, duration: 0.45 });
+      }
+    });
+  }, [selectedStationCode, hoveredStationCode, points]);
 
   // 7. Proximity radius circle overlay
   useEffect(() => {
@@ -566,7 +589,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     map.fitBounds(circle.getBounds(), { padding: [36, 36], maxZoom: 11, animate: true });
   }, [proximityCenter]);
 
-  // 8. Train corridor route overlay (used in Trains & Routes -> Corridor Map tab)
+  // 8. Train corridor route overlay
   const routeBoundsRef = useRef<L.LatLngBounds | null>(null);
   const geocodedRouteStops = React.useMemo(
     () =>
@@ -653,68 +676,49 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   const handleZoomIn = () => mapRef.current?.zoomIn();
   const handleZoomOut = () => mapRef.current?.zoomOut();
   const handleResetView = () => {
+    if (!mapRef.current) return;
     if (routeBoundsRef.current?.isValid()) {
-      mapRef.current?.fitBounds(routeBoundsRef.current, { padding: [44, 44], maxZoom: 11, animate: true });
+      fitBoundsSmooth(mapRef.current, routeBoundsRef.current, { padding: [44, 44], maxZoom: 11 });
     } else {
-      mapRef.current?.fitBounds(INDIA_BOUNDS, { padding: [14, 14], animate: true });
+      fitBoundsSmooth(mapRef.current, INDIA_BOUNDS, { padding: [14, 14], maxZoom: 6 });
     }
   };
 
   return (
-    <div className="relative w-full bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-lg bg-white/[0.06] overflow-hidden select-none">
+    <div className="relative w-full bg-[#0e0f13] text-[#f5f3ef] border border-white/[0.12] rounded-2xl overflow-hidden select-none">
       {/* Top-Left Layer Toggle Toolbar */}
       <div className="absolute top-3 left-3 z-[500] flex flex-wrap items-center gap-1.5 max-w-[calc(100%-70px)]">
-        <button
-          type="button"
-          onClick={() => setShowStateBorders((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
-            showStateBorders
-              ? 'bg-[#f3f0e8] border-[#f3f0e8] text-[#17161a]'
-              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
-          }`}
-        >
+        <ObsidianMapLayerButton active={showStateBorders} onClick={() => setShowStateBorders((v) => !v)}>
           <MapIcon className="w-3.5 h-3.5" />
           States (36)
-        </button>
+        </ObsidianMapLayerButton>
 
-        <button
-          type="button"
-          onClick={() => setShowDistrictBorders((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
-            showDistrictBorders
-              ? 'bg-[#f3f0e8] border-[#f3f0e8] text-[#17161a]'
-              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
-          }`}
-        >
+        <ObsidianMapLayerButton active={showDistrictBorders} onClick={() => setShowDistrictBorders((v) => !v)}>
           <Grid2x2 className="w-3.5 h-3.5" />
           Districts ({indiaDistricts?.features?.length ?? 737})
-        </button>
+        </ObsidianMapLayerButton>
 
-        <button
-          type="button"
+        <ObsidianMapLayerButton
+          active={showRailTracks}
+          accent
           onClick={() => setShowRailTracks((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border shadow-xs transition-colors whitespace-nowrap ${
-            showRailTracks
-              ? 'bg-[#e3c28d] border-[#e3c28d] text-[#17161a]'
-              : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:bg-white/[0.03]'
-          }`}
+          title="Toggle timetable-reconstructed station-to-station corridor network (not physical track surveys)"
         >
           <Layers className="w-3.5 h-3.5" />
-          India Rail Network
-        </button>
+          Timetable Links
+        </ObsidianMapLayerButton>
 
-        <button
-          type="button"
+        <ObsidianMapLayerButton
+          active={basemap === 'osm'}
           onClick={() => setBasemap((b) => (b === 'india_vector' ? 'osm' : 'india_vector'))}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border border-white/[0.10] bg-[#131419]/95 text-[#f5f3ef]/78 hover:bg-white/[0.03] shadow-xs transition-colors whitespace-nowrap"
           title="Switch between India Vector Atlas and OpenStreetMap Street Map"
         >
           <Globe className="w-3.5 h-3.5" />
-          {basemap === 'india_vector' ? 'India Vector' : 'OSM Streets'}
-        </button>
+          {basemap === 'india_vector' ? 'OSM Streets' : 'India Vector'}
+        </ObsidianMapLayerButton>
 
         {proximityCenter && (
-          <div className="inline-flex items-center gap-1.5 bg-[#111217]/92 backdrop-blur-md border border-[#e3c28d]/45 rounded-md px-2.5 py-1 text-[11px] text-[#e3c28d] font-mono tabular-nums shadow-xs">
+          <div className="inline-flex items-center gap-1.5 bg-[#111217]/92 backdrop-blur-md border border-[#e3c28d]/45 rounded-lg px-2.5 py-1.5 text-[11px] text-[#e3c28d] font-mono tabular-nums shadow-xs">
             <Crosshair className="w-3.5 h-3.5 text-[#e3c28d]" />
             <span>
               {proximityCenter.lat.toFixed(4)}°N, {proximityCenter.lng.toFixed(4)}°E ({proximityCenter.radiusKm} km)
@@ -723,43 +727,19 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
         )}
       </div>
 
-      {/* Top-Right Movable Zoom In / Zoom Out / Reset Controls */}
-      <div className="absolute top-3 right-3 z-[500] flex flex-col gap-1 bg-[#111217]/92 backdrop-blur-md border border-white/14 rounded-md p-1 shadow-xs">
-        <button
-          type="button"
-          onClick={handleZoomIn}
-          aria-label="Zoom in"
-          title="Zoom in (+)"
-          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
-        >
-          <ZoomIn className="w-4 h-4" />
-        </button>
-        <button
-          type="button"
-          onClick={handleZoomOut}
-          aria-label="Zoom out"
-          title="Zoom out (-)"
-          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
-        >
-          <ZoomOut className="w-4 h-4" />
-        </button>
-        <div className="border-t border-white/[0.10] my-0.5" />
-        <button
-          type="button"
-          onClick={handleResetView}
-          aria-label="Reset view to full India"
-          title="Reset view to full India"
-          className="p-1.5 text-[#f5f3ef]/78 hover:bg-white/[0.06] rounded transition-colors"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </button>
-      </div>
+      {/* Unified Top-Right Zoom & Reset HUD */}
+      <ObsidianMapZoomHud
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        onReset={handleResetView}
+        resetLabel="Reset view to full India"
+      />
 
-      {/* Interactive Movable Leaflet Map Viewport */}
+      {/* Interactive Leaflet Map Viewport */}
       <div ref={mapContainerRef} style={{ height }} className="w-full z-0" />
 
       {/* Bottom Live Readout Strip */}
-      <div className="absolute bottom-2.5 left-3 right-3 z-[500] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/78 bg-[#111217]/92 backdrop-blur-md border border-white/14 rounded px-2.5 py-1.5 pointer-events-none shadow-xs">
+      <div className="px-3 py-2 border-t border-white/[0.08] bg-[#0e0f13] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/78">
         <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px]">
           <span>India 36 States · {indiaDistricts?.features?.length ?? 737} Districts</span>
           <span aria-hidden="true">·</span>
@@ -776,10 +756,10 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
             </>
           )}
         </div>
-        <span className="text-[11px] text-[#f5f3ef]/50">
+        <span className="text-[11px] text-[#f5f3ef]/55">
           {routeStops && routeStops.length > 0
-            ? `${geocodedRouteStops.length}/${routeStops.length} stops plotted · Drag to pan · Scroll to zoom`
-            : 'Drag to pan · Scroll/pinch to zoom · Click any station or map point'}
+            ? `${geocodedRouteStops.length}/${routeStops.length} stops · Timetable links (physical_track_verified: false)`
+            : 'Timetable links only (physical_track_verified: false) · Click any station'}
         </span>
       </div>
     </div>

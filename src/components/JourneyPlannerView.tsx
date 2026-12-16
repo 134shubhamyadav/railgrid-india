@@ -1,15 +1,37 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { ArrowLeftRight, Search, ArrowUpRight, MapPin, Radio } from 'lucide-react';
-import { formatMinutes, type OverviewResponse } from '../types/railway';
+import {
+  ArrowLeftRight,
+  Search,
+  ArrowUpRight,
+  MapPin,
+  Radio,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  Map as MapIcon,
+  List,
+  Layers
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  formatMinutes,
+  type AverageFareClassSummary,
+  type BookingApplicabilityMode,
+  type ForecastQuota,
+  type OverviewResponse
+} from '../types/railway';
 import {
   JourneyRouteLeafletMap,
   type JourneyPathPayload
 } from './JourneyRouteLeafletMap';
-import { motion } from 'motion/react';
-import { RG_SPRING_LENS, RG_SPRING_TACTILE } from './MotionPrimitives';
+import { RG_EASE_SETTLE, RG_SPRING_LENS, RG_SPRING_TACTILE } from './MotionPrimitives';
 import { OperatingDaysStrip } from './OperatingDaysStrip';
+import { PlannerCorridorSection, type PlannerCorridorPayload } from './PlannerCorridorSection';
 import { StationAutocompleteInput } from './StationAutocompleteInput';
 import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
+import { SurfacePrimary, SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
+import { MethodologyHint } from './ui/tooltip';
 
 interface JourneyPlannerViewProps {
   overview: OverviewResponse;
@@ -20,9 +42,105 @@ interface JourneyPlannerViewProps {
     quota: 'GN' | 'TQ';
     nonce: number;
   } | null;
+  onSearchExecuted?: (from: string, to: string, daysAhead: number, quota: 'GN' | 'TQ') => void;
   onInspectTrain: (trainNumber: string) => void;
   onInspectStation: (code: string) => void;
   onTrackTrain?: (trainNumber: string) => void;
+}
+
+interface PlannerClassForecastSummary {
+  class_code: string;
+  estimated_total_fare: number;
+  fare_delta_vs_60d: number;
+}
+
+interface PlannerBookingForecast {
+  applicability_mode: BookingApplicabilityMode;
+  confirmation_chance_pct: number | null;
+  expected_status: string;
+  days_ahead: number;
+  effective_quota: ForecastQuota;
+  classes: PlannerClassForecastSummary[];
+}
+
+interface PlannerDirectTrain {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  train_status: string;
+  classes?: string[];
+  operating_days: string[];
+  operating_days_status?: string | null;
+  frequency_hint?: string | null;
+  departure_time: string | null;
+  arrival_time: string | null;
+  board_station_code: string;
+  alight_station_code: string;
+  day_diff: number;
+  leg_travel_mins: number | null;
+  intermediate_stops: number;
+  passing_through_count?: number;
+  booking_forecast?: PlannerBookingForecast | null;
+}
+
+interface PlannerTransferLeg {
+  train_number: string;
+  train_name: string;
+  departure: string | null;
+  arrival: string | null;
+}
+
+interface PlannerTransferOption {
+  transfer_station_code: string;
+  transfer_station_name: string;
+  total_journey_mins: number | null;
+  transfer_wait_mins: number | null;
+  leg1: PlannerTransferLeg;
+  leg2: PlannerTransferLeg;
+}
+
+interface PlannerPassingTrain {
+  train_number: string;
+  train_name: string;
+  origin_code: string;
+  destination_code: string;
+  train_type: string;
+  from_status: string;
+  from_time: string | null;
+  to_status: string;
+  to_time: string | null;
+  reason: string;
+}
+
+interface PlannerSearchPayload {
+  from: { station_code: string; station_name: string };
+  to: { station_code: string; station_name: string };
+  direct_count: number;
+  transfer_count: number;
+  passing_through_count: number;
+  direct: PlannerDirectTrain[];
+  transfers: PlannerTransferOption[];
+  passing_through_trains: PlannerPassingTrain[];
+  boarding_validation?: {
+    non_passenger_warning?: string | null;
+    resolved_weekday?: string | null;
+    travel_date?: string | null;
+    excluded_by_operating_day: number;
+  };
+  average_fares?: {
+    fare_records_matched: number;
+    coverage_note: string;
+    classes: AverageFareClassSummary[];
+  };
+}
+
+interface PlannerSectionRow {
+  from_code: string;
+  from_name: string;
+  to_code: string;
+  to_name: string;
+  combined_trains: number;
+  sample_trains: string[];
 }
 
 const PRESET_CORRIDORS = [
@@ -36,6 +154,8 @@ const PRESET_CORRIDORS = [
   { label: 'PUNE → LNL (Pune Local)', from: 'PUNE', to: 'LNL' }
 ];
 
+type SortOption = 'fastest' | 'fewest_stops' | 'earliest';
+
 type ActiveMapSelection =
   | { kind: 'DIRECT'; trainNumber: string; from: string; to: string }
   | { kind: 'TRANSFER'; leg1Train: string; transferCode: string; leg2Train: string; from: string; to: string };
@@ -43,6 +163,7 @@ type ActiveMapSelection =
 export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
   overview,
   initialSearch,
+  onSearchExecuted,
   onInspectTrain,
   onInspectStation,
   onTrackTrain
@@ -56,24 +177,33 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
   const [trainType, setTrainType] = useState('');
   const [departAfter, setDepartAfter] = useState('');
   const [arriveBefore, setArriveBefore] = useState('');
-  const [sortBy, setSortBy] = useState<'fastest' | 'fewest_stops' | 'earliest'>('fastest');
+  const [sortBy, setSortBy] = useState<SortOption>('fastest');
   const [includeTransfers, setIncludeTransfers] = useState(true);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any>(null);
-  const [sections, setSections] = useState<any[]>([]);
+  const [result, setResult] = useState<PlannerSearchPayload | null>(null);
+  const [sections, setSections] = useState<PlannerSectionRow[]>([]);
 
-  // Active Leaflet route path state
   const [activeSelection, setActiveSelection] = useState<ActiveMapSelection | null>(null);
   const [pathData, setPathData] = useState<JourneyPathPayload | null>(null);
   const [pathLoading, setPathLoading] = useState(false);
 
-  // Train-specific between-station corridor traversal state
-  const [corridorData, setCorridorData] = useState<any>(null);
+  const [corridorData, setCorridorData] = useState<PlannerCorridorPayload | null>(null);
   const [corridorLoading, setCorridorLoading] = useState(false);
   const [corridorFilter, setCorridorFilter] = useState<'ALL' | 'HALTS' | 'PASSING'>('ALL');
   const [showPassingTrains, setShowPassingTrains] = useState(false);
+  const [hoveredStationCode, setHoveredStationCode] = useState<string | null>(null);
+  const [mobilePane, setMobilePane] = useState<'all' | 'map' | 'list'>('all');
+
+  const activeAdvancedCount =
+    (trainType ? 1 : 0) +
+    (travelDate ? 1 : 0) +
+    (departAfter ? 1 : 0) +
+    (arriveBefore ? 1 : 0) +
+    (sortBy !== 'fastest' ? 1 : 0) +
+    (!includeTransfers ? 1 : 0);
 
   const loadCorridorAnalysis = useCallback(async (from: string, to: string, trainNumber: string) => {
     setCorridorLoading(true);
@@ -81,7 +211,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
       const params = new URLSearchParams({ from, to, trainNumber });
       const res = await fetch(`/api/corridor/analyze?${params.toString()}`);
       if (res.ok) {
-        const json = await res.json();
+        const json = (await res.json()) as PlannerCorridorPayload;
         setCorridorData(json);
       } else {
         setCorridorData(null);
@@ -103,94 +233,112 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
         setCorridorData(null);
       }
       try {
-      const params = new URLSearchParams({ from: sel.from, to: sel.to });
-      if (sel.kind === 'DIRECT') {
-        params.set('trainNumber', sel.trainNumber);
-      } else {
-        params.set('leg1Train', sel.leg1Train);
-        params.set('transferCode', sel.transferCode);
-        params.set('leg2Train', sel.leg2Train);
-      }
-      const res = await fetch(`/api/journey/path?${params.toString()}`);
-      if (res.ok) {
-        const json = await res.json();
-        setPathData(json);
-      }
-    } catch (err) {
-      console.error('Failed to load rail path geometry', err);
-    } finally {
-      setPathLoading(false);
-    }
-  }, [loadCorridorAnalysis]);
-
-  const runSearch = async (
-    f = fromCode,
-    t = toCode,
-    daysOverride?: number,
-    quotaOverride?: 'GN' | 'TQ'
-  ) => {
-    const cleanFrom = f.trim().toUpperCase();
-    const cleanTo = t.trim().toUpperCase();
-    if (!cleanFrom || !cleanTo) {
-      setError('Please enter both an origin and destination station.');
-      return;
-    }
-    setSearching(true);
-    setError(null);
-    setCorridorData(null);
-    const effDays = daysOverride ?? bookingDaysAhead;
-    const effQuota = quotaOverride ?? bookingQuota;
-    try {
-      const params = new URLSearchParams({
-        from: cleanFrom,
-        to: cleanTo,
-        sortBy,
-        includeTransfers: String(includeTransfers),
-        daysAhead: String(effDays),
-        quota: effQuota
-      });
-      if (trainType) params.set('type', trainType);
-      if (travelDate) params.set('date', travelDate);
-      if (departAfter) params.set('departAfter', departAfter);
-      if (arriveBefore) params.set('arriveBefore', arriveBefore);
-      const res = await fetch(`/api/journey/search?${params.toString()}`);
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || 'Search failed');
-        setResult(null);
-        setPathData(null);
-        setActiveSelection(null);
-      } else {
-        setResult(json);
-        // Automatically render the top-ranked direct route (or top 1-transfer route) on the Leaflet map
-        if (json.direct && json.direct.length > 0) {
-          loadRailPath({
-            kind: 'DIRECT',
-            trainNumber: json.direct[0].train_number,
-            from: cleanFrom,
-            to: cleanTo
-          });
-        } else if (json.transfers && json.transfers.length > 0) {
-          const tf = json.transfers[0];
-          loadRailPath({
-            kind: 'TRANSFER',
-            leg1Train: tf.leg1.train_number,
-            transferCode: tf.transfer_station_code,
-            leg2Train: tf.leg2.train_number,
-            from: cleanFrom,
-            to: cleanTo
-          });
+        const params = new URLSearchParams({ from: sel.from, to: sel.to });
+        if (sel.kind === 'DIRECT') {
+          params.set('trainNumber', sel.trainNumber);
         } else {
+          params.set('leg1Train', sel.leg1Train);
+          params.set('transferCode', sel.transferCode);
+          params.set('leg2Train', sel.leg2Train);
+        }
+        const res = await fetch(`/api/journey/path?${params.toString()}`);
+        if (res.ok) {
+          const json = (await res.json()) as JourneyPathPayload;
+          setPathData(json);
+        }
+      } catch (err) {
+        console.error('Failed to load rail path geometry', err);
+      } finally {
+        setPathLoading(false);
+      }
+    },
+    [loadCorridorAnalysis]
+  );
+
+  const runSearch = useCallback(
+    async (
+      f = fromCode,
+      t = toCode,
+      daysOverride?: number,
+      quotaOverride?: 'GN' | 'TQ'
+    ) => {
+      const cleanFrom = f.trim().toUpperCase();
+      const cleanTo = t.trim().toUpperCase();
+      if (!cleanFrom || !cleanTo) {
+        setError('Please enter both an origin and destination station.');
+        return;
+      }
+      setSearching(true);
+      setError(null);
+      setCorridorData(null);
+      const effDays = daysOverride ?? bookingDaysAhead;
+      const effQuota = quotaOverride ?? bookingQuota;
+      try {
+        const params = new URLSearchParams({
+          from: cleanFrom,
+          to: cleanTo,
+          sortBy,
+          includeTransfers: String(includeTransfers),
+          daysAhead: String(effDays),
+          quota: effQuota
+        });
+        if (trainType) params.set('type', trainType);
+        if (travelDate) params.set('date', travelDate);
+        if (departAfter) params.set('departAfter', departAfter);
+        if (arriveBefore) params.set('arriveBefore', arriveBefore);
+        const res = await fetch(`/api/journey/search?${params.toString()}`);
+        const json = (await res.json()) as PlannerSearchPayload & { error?: string };
+        if (!res.ok) {
+          setError(json.error || 'Search failed');
+          setResult(null);
           setPathData(null);
           setActiveSelection(null);
+        } else {
+          setResult(json);
+          onSearchExecuted?.(cleanFrom, cleanTo, effDays, effQuota);
+          if (json.direct && json.direct.length > 0) {
+            loadRailPath({
+              kind: 'DIRECT',
+              trainNumber: json.direct[0].train_number,
+              from: cleanFrom,
+              to: cleanTo
+            });
+          } else if (json.transfers && json.transfers.length > 0) {
+            const tf = json.transfers[0];
+            loadRailPath({
+              kind: 'TRANSFER',
+              leg1Train: tf.leg1.train_number,
+              transferCode: tf.transfer_station_code,
+              leg2Train: tf.leg2.train_number,
+              from: cleanFrom,
+              to: cleanTo
+            });
+          } else {
+            setPathData(null);
+            setActiveSelection(null);
+          }
         }
+      } catch {
+        setError('Unable to reach railway route query engine.');
+      } finally {
+        setSearching(false);
       }
-    } catch {
-      setError('Unable to reach railway route query engine.');
-    } finally {
-      setSearching(false);
-    }
-  };
+    },
+    [
+      fromCode,
+      toCode,
+      bookingDaysAhead,
+      bookingQuota,
+      sortBy,
+      includeTransfers,
+      trainType,
+      travelDate,
+      departAfter,
+      arriveBefore,
+      loadRailPath,
+      onSearchExecuted
+    ]
+  );
 
   useEffect(() => {
     if (initialSearch?.from && initialSearch?.to) {
@@ -202,32 +350,34 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
     }
     fetch('/api/graph/sections?limit=25')
       .then((r) => r.json())
-      .then((j) => setSections(j.items || []))
+      .then((j: { items?: PlannerSectionRow[] }) => setSections(j.items || []))
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSearch?.nonce]);
 
   return (
     <div className="space-y-6">
       <div className="pb-4 border-b border-white/[0.10]">
         <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef] text-balance">
-          Journey Planner, Route Map &amp; Dynamic Fares
+          Journey Planner, Route Map &amp; Fare Estimator
         </h1>
-        <p className="mt-1 text-sm text-[#f5f3ef]/62">
-          Compare direct trains and 1-transfer connections between any two Indian stations, inspect interactive route maps
-          and passing stations, and check 60-day advance vs. Tatkal fares with modeled confirmation chances.
+        <p className="mt-1.5 text-sm sm:text-[15px] text-[#f5f3ef]/68 max-w-3xl leading-relaxed">
+          Compare direct trains and 1-transfer interchanges between any two Indian stations, inspect timetable-reconstructed route paths,
+          and compare modeled IRCA advance vs. Tatkal fares.
         </p>
       </div>
 
-      {/* Journey Search Controls */}
-      <form
-        onSubmit={(e) => {
+      {/* Primary Journey Search Controls + Progressive Advanced Filters */}
+      <SurfacePrimary
+        as="form"
+        onSubmit={(e: React.FormEvent) => {
           e.preventDefault();
           runSearch();
         }}
-        className="hg-glass-flat rounded-2xl p-4 space-y-3.5"
+        className="rounded-2xl p-4 sm:p-5 space-y-4"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <StationAutocompleteInput
               id="planner-from"
               label="From Station"
@@ -247,7 +397,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                 setSwapCount((c) => c + 1);
               }}
               aria-label="Swap origin and destination"
-              className="rg-cta h-[38px] w-[38px] inline-flex items-center justify-center bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md text-[#f5f3ef]/62 hover:bg-white/[0.03] hover:border-white/20 hover:text-[#f5f3ef]"
+              className="rg-cta h-[38px] w-[38px] inline-flex items-center justify-center bg-black/45 text-[#f5f3ef]/70 border border-white/[0.12] rounded-md hover:bg-white/[0.04] hover:border-white/25 hover:text-[#f5f3ef]"
             >
               <motion.span
                 animate={{ rotate: swapCount * 180 }}
@@ -259,7 +409,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
             </button>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <StationAutocompleteInput
               id="planner-to"
               label="To Station"
@@ -269,49 +419,47 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
             />
           </div>
 
-          <div className="md:col-span-3">
-            <label className="block text-xs font-medium text-[#f5f3ef]/62 mb-1">Train Type</label>
-            <select
-              value={trainType}
-              onChange={(e) => setTrainType(e.target.value)}
-              className="w-full px-2.5 py-2 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select text-[#f5f3ef]"
-            >
-              <option value="">All Categories</option>
-              {overview.train_types.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 flex items-center gap-2">
             <button
               type="submit"
-              className="rg-cta w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium hg-paper-cta rounded-full whitespace-nowrap"
+              disabled={searching}
+              className="rg-cta flex-1 inline-flex items-center justify-center gap-1.5 px-4 h-[38px] text-xs font-medium hg-paper-cta rounded-full whitespace-nowrap disabled:opacity-60"
             >
               <Search className="w-3.5 h-3.5" />
               {searching ? 'Searching...' : 'Find Routes'}
             </button>
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters((v) => !v)}
+              aria-expanded={showAdvancedFilters}
+              className={`inline-flex items-center gap-1.5 px-3 h-[38px] text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 ${
+                showAdvancedFilters || activeAdvancedCount > 0
+                  ? 'bg-[#e3c28d]/[0.12] border-[#e3c28d]/45 text-[#e3c28d]'
+                  : 'bg-black/45 border-white/[0.12] text-[#f5f3ef]/75 hover:border-white/25'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}</span>
+              {showAdvancedFilters ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.07] text-xs">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-1.5 text-[#f5f3ef]/62">
-              <span>Travel date:</span>
-              <input
-                type="date"
-                value={travelDate}
-                onChange={(e) => setTravelDate(e.target.value)}
-                className="px-2 py-1 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded text-xs"
+        {/* Booking Window Quick Strip + Corridors */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.08] text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[#f5f3ef]/55 inline-flex items-center gap-1">
+              <span>Forecast Window:</span>
+              <MethodologyHint
+                label="Explain booking window"
+                content="Adjusts estimated advance vs. Tatkal fare multipliers and heuristic wait-list confirmation probability."
               />
-            </label>
-            <div className="flex items-center gap-1 p-0.5 bg-white/[0.06] rounded-md">
+            </span>
+            <div className="flex items-center gap-1 p-0.5 bg-white/[0.06] rounded-full">
               {(
                 [
-                  { label: '60d (2 Months)', days: 60, q: 'GN' as const },
-                  { label: '30d (1 Month)', days: 30, q: 'GN' as const },
+                  { label: '60d Ahead', days: 60, q: 'GN' as const },
+                  { label: '30d Ahead', days: 30, q: 'GN' as const },
                   { label: '7d Ahead', days: 7, q: 'GN' as const },
                   { label: '1d (Tatkal)', days: 1, q: 'TQ' as const }
                 ]
@@ -325,10 +473,12 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                       setTravelDate('');
                       setBookingDaysAhead(h.days);
                       setBookingQuota(h.q);
-                      runSearch(fromCode, toCode, h.days, h.q);
+                      if (fromCode.trim() && toCode.trim()) {
+                        runSearch(fromCode, toCode, h.days, h.q);
+                      }
                     }}
-                    className={`relative px-2 py-1 text-[11px] font-medium rounded transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                      active ? 'text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                    className={`relative px-2.5 py-1 text-[11px] font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                      active ? 'text-[#17161a]' : 'text-[#f5f3ef]/68 hover:text-[#f5f3ef]'
                     }`}
                   >
                     {active && (
@@ -344,49 +494,10 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                 );
               })}
             </div>
-            <label className="flex items-center gap-1.5 text-[#f5f3ef]/62">
-              <span>Depart after:</span>
-              <input
-                type="time"
-                value={departAfter}
-                onChange={(e) => setDepartAfter(e.target.value)}
-                className="px-2 py-1 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded text-xs"
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-[#f5f3ef]/62">
-              <span>Arrive before:</span>
-              <input
-                type="time"
-                value={arriveBefore}
-                onChange={(e) => setArriveBefore(e.target.value)}
-                className="px-2 py-1 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded text-xs"
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-[#f5f3ef]/62">
-              <span>Rank by:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-2 py-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded hg-select text-xs"
-              >
-                <option value="fastest">Shortest Travel Time</option>
-                <option value="fewest_stops">Fewest Stops</option>
-                <option value="earliest">Earliest Departure</option>
-              </select>
-            </label>
-            <label className="flex items-center gap-1.5 text-[#f5f3ef]/78 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeTransfers}
-                onChange={(e) => setIncludeTransfers(e.target.checked)}
-                className="rounded border-white/20"
-              />
-              <span>Include 1-transfer junction interchanges</span>
-            </label>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[#f5f3ef]/38">Corridors:</span>
+            <span className="text-[#f5f3ef]/45">Quick Corridors:</span>
             {PRESET_CORRIDORS.map((c) => (
               <button
                 key={c.label}
@@ -396,17 +507,120 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   setToCode(c.to);
                   runSearch(c.from, c.to);
                 }}
-                className="px-2 py-1 font-mono text-[11px] bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f3ef]/78 rounded transition-colors whitespace-nowrap"
+                className="px-2 py-1 font-mono text-[11px] bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f3ef]/80 rounded transition-colors whitespace-nowrap"
               >
                 {c.label}
               </button>
             ))}
           </div>
         </div>
-      </form>
+
+        {/* Progressive Disclosure Advanced Filters */}
+        <AnimatePresence initial={false}>
+          {showAdvancedFilters && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto', transition: { duration: 0.18, ease: RG_EASE_SETTLE } }}
+              exit={{ opacity: 0, height: 0, transition: { duration: 0.14 } }}
+              className="overflow-hidden"
+            >
+              <div className="pt-3 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
+                <div>
+                  <label htmlFor="planner-train-type" className="block text-[11px] text-[#f5f3ef]/62 mb-1">
+                    Train Category
+                  </label>
+                  <select
+                    id="planner-train-type"
+                    value={trainType}
+                    onChange={(e) => setTrainType(e.target.value)}
+                    className="w-full px-2.5 py-2 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+                  >
+                    <option value="">All Categories</option>
+                    {overview.train_types.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="planner-travel-date" className="block text-[11px] text-[#f5f3ef]/62 mb-1">
+                    Specific Travel Date
+                  </label>
+                  <input
+                    id="planner-travel-date"
+                    type="date"
+                    value={travelDate}
+                    onChange={(e) => setTravelDate(e.target.value)}
+                    className="w-full px-2.5 py-1.5 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="planner-depart-after" className="block text-[11px] text-[#f5f3ef]/62 mb-1">
+                    Depart After (IST)
+                  </label>
+                  <input
+                    id="planner-depart-after"
+                    type="time"
+                    value={departAfter}
+                    onChange={(e) => setDepartAfter(e.target.value)}
+                    className="w-full px-2.5 py-1.5 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="planner-arrive-before" className="block text-[11px] text-[#f5f3ef]/62 mb-1">
+                    Arrive Before (IST)
+                  </label>
+                  <input
+                    id="planner-arrive-before"
+                    type="time"
+                    value={arriveBefore}
+                    onChange={(e) => setArriveBefore(e.target.value)}
+                    className="w-full px-2.5 py-1.5 font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="planner-sort-by" className="block text-[11px] text-[#f5f3ef]/62 mb-1">
+                    Rank Results By
+                  </label>
+                  <select
+                    id="planner-sort-by"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="w-full px-2.5 py-2 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select text-xs"
+                  >
+                    <option value="fastest">Shortest Travel Time</option>
+                    <option value="fewest_stops">Fewest Stops</option>
+                    <option value="earliest">Earliest Departure</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center pb-2">
+                  <label htmlFor="planner-include-transfers" className="flex items-center gap-2 text-[#f5f3ef]/80 cursor-pointer">
+                    <input
+                      id="planner-include-transfers"
+                      type="checkbox"
+                      checked={includeTransfers}
+                      onChange={(e) => setIncludeTransfers(e.target.checked)}
+                      className="rounded border-white/20"
+                    />
+                    <span>1-transfer interchanges</span>
+                  </label>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </SurfacePrimary>
 
       {error && (
-        <div className="text-sm text-[#f08a6b] bg-[#f08a6b]/12 border border-[#f08a6b]/35 rounded-md px-4 py-3">{error}</div>
+        <StatusBanner variant="danger" title="Route Query Error">
+          {error}
+        </StatusBanner>
       )}
 
       {/* Synced Multi-Class Fare Estimation Calculator */}
@@ -417,49 +631,85 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
         compact
       />
 
+      {/* Mobile Map vs Results Switcher */}
+      <div className="md:hidden flex items-center justify-between gap-2">
+        <span className="text-xs text-[#f5f3ef]/55">Layout View</span>
+        <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.10]">
+          {(
+            [
+              { id: 'all', label: 'Both', icon: Layers },
+              { id: 'map', label: 'Map', icon: MapIcon },
+              { id: 'list', label: 'Results', icon: List }
+            ] as const
+          ).map((opt) => {
+            const Icon = opt.icon;
+            const active = mobilePane === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setMobilePane(opt.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Interactive Leaflet Rail Path Map */}
-      <JourneyRouteLeafletMap
-        pathData={pathData}
-        loading={pathLoading}
-        onInspectStation={onInspectStation}
-        onInspectTrain={onInspectTrain}
-      />
+      <div className={mobilePane === 'list' ? 'hidden md:block' : ''}>
+        <JourneyRouteLeafletMap
+          pathData={pathData}
+          loading={pathLoading}
+          hoveredStationCode={hoveredStationCode}
+          onInspectStation={onInspectStation}
+          onInspectTrain={onInspectTrain}
+        />
+      </div>
 
       {!result && !searching && (
-        <div className="hg-glass-flat rounded-2xl p-5 text-xs text-[#f5f3ef]/62 flex flex-wrap items-center justify-between gap-2">
+        <SurfaceSecondary className="rounded-2xl p-5 text-xs sm:text-sm text-[#f5f3ef]/68 flex flex-wrap items-center justify-between gap-2">
           <span>
-            Enter an origin and destination station above (or choose a quick corridor) to compute direct trains, 1-transfer interchanges, fare ranges, and corridor paths across India&apos;s rail network.
+            Enter an origin and destination station above (or select a quick corridor) to compute direct trains, 1-transfer interchanges, modeled IRCA fare ranges, and timetable-reconstructed paths.
           </span>
-        </div>
+        </SurfaceSecondary>
       )}
 
-      {/* Boarding Validation / Operational Warning */}
       {result?.boarding_validation?.non_passenger_warning && (
-        <div className="text-xs text-[#f08a6b] bg-[#f08a6b]/12 border border-[#f08a6b]/35 rounded-md px-4 py-3">
-          <strong>Boarding Validation Blocked:</strong> {result.boarding_validation.non_passenger_warning}
-        </div>
+        <StatusBanner variant="danger" title="Boarding Validation Blocked">
+          {result.boarding_validation.non_passenger_warning}
+        </StatusBanner>
       )}
 
       {/* Search Results */}
       {result && (
-        <div className="space-y-6">
-          {/* Average Fare Between Stations (Grouped Strictly by Class & Fare Type) */}
+        <div className={`space-y-6 ${mobilePane === 'map' ? 'hidden md:block' : ''}`}>
+          <StatusBanner variant="warning" title="Modeled IRCA Fares & Heuristic Confirmation Odds">
+            Displayed fares use IRCA telescopic distance slabs and stored reference tables (0 live IRCTC fares). Confirmation percentages are statistical heuristics based on station traffic density and advance window — verify live fares and seat availability on IRCTC before booking.
+          </StatusBanner>
+
+          {/* Average Fare Between Stations */}
           {result.average_fares && (
-            <section className="hg-glass-flat rounded-2xl p-4 space-y-3">
+            <SurfaceSecondary as="section" className="rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-white/[0.07]">
                 <div>
                   <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
-                    Average Fare Between {result.from.station_code} → {result.to.station_code} (By Passenger Class)
+                    Estimated Fare Summary: {result.from.station_code} → {result.to.station_code}
                   </h2>
-                  <p className="text-xs text-[#f5f3ef]/50 mt-0.5">{result.average_fares.coverage_note}</p>
+                  <p className="text-xs text-[#f5f3ef]/55 mt-0.5">{result.average_fares.coverage_note}</p>
                 </div>
-                <span className="font-mono text-xs text-[#f5f3ef]/50 tabular-nums">
-                  {result.average_fares.fare_records_matched} matched O-D fare record(s)
+                <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
+                  {result.average_fares.fare_records_matched} matched O-D record(s)
                 </span>
               </div>
 
               {result.average_fares.classes.length === 0 ? (
-                <div className="text-xs text-[#f5f3ef]/62 bg-white/[0.03] border border-white/[0.10] rounded-md px-3.5 py-3">
+                <div className="text-xs text-[#f5f3ef]/68 bg-white/[0.03] border border-white/[0.10] rounded-md px-3.5 py-3">
                   <span className="font-mono font-semibold text-[#e3c28d] mr-2">UNAVAILABLE</span>
                   No verified station-to-station fare or intermediate railway km exists for{' '}
                   <span className="font-mono">{result.from.station_code} → {result.to.station_code}</span>.
@@ -469,47 +719,39 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
-                        <th className="py-2 px-3">Class</th>
-                        <th className="py-2 px-3 text-right">Average Fare</th>
-                        <th className="py-2 px-3 text-right">Fare Range</th>
-                        <th className="py-2 px-3 text-right">Trains / Records</th>
-                        <th className="py-2 px-3">Fare Type</th>
-                        <th className="py-2 px-3">Methodology &amp; Verified Date</th>
+                      <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/55 font-medium">
+                        <th className="py-2.5 px-3">Class</th>
+                        <th className="py-2.5 px-3 text-right">Est. Avg Fare</th>
+                        <th className="py-2.5 px-3 text-right">Range</th>
+                        <th className="py-2.5 px-3 text-right">Trains / Records</th>
+                        <th className="py-2.5 px-3">Fare Basis</th>
+                        <th className="py-2.5 px-3">Methodology &amp; Date</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06]">
-                      {result.average_fares.classes.map((fc: any) => (
+                      {result.average_fares.classes.map((fc) => (
                         <tr key={`${fc.class_code}-${fc.fare_type}`} className="hover:bg-white/[0.03]">
-                          <td className="py-2 px-3 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-mono font-semibold text-[#f5f3ef] mr-1.5">{fc.class_code}</span>
-                            <span className="text-[#f5f3ef]/62">{fc.passenger_class}</span>
+                            <span className="text-[#f5f3ef]/68">{fc.passenger_class}</span>
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#f5f3ef]">
-                            ₹{fc.average_fare?.toLocaleString()}
+                          <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-[#f5f3ef]">
+                            {fc.average_fare !== null ? `~₹${fc.average_fare.toLocaleString('en-IN')}` : '—'}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#f5f3ef]/62 whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#f5f3ef]/68 whitespace-nowrap">
                             {fc.min_fare === fc.max_fare
-                              ? `₹${fc.min_fare?.toLocaleString()}`
-                              : `₹${fc.min_fare?.toLocaleString()} – ₹${fc.max_fare?.toLocaleString()}`}
+                              ? `~₹${fc.min_fare?.toLocaleString('en-IN')}`
+                              : `₹${fc.min_fare?.toLocaleString('en-IN')} – ₹${fc.max_fare?.toLocaleString('en-IN')}`}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#f5f3ef]/62">
+                          <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#f5f3ef]/62">
                             {fc.trains_included} / {fc.fare_records_used}
                           </td>
-                          <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
-                            <span
-                              className={
-                                fc.fare_type === 'APPROXIMATE_FARE'
-                                  ? 'text-[#e3c28d] font-medium'
-                                  : 'text-[#e3c28d] font-medium'
-                              }
-                            >
-                              {fc.fare_type}
-                            </span>
+                          <td className="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">
+                            <span className="text-[#e3c28d] font-medium">{fc.fare_type}</span>
                           </td>
-                          <td className="py-2 px-3 text-[#f5f3ef]/50">
+                          <td className="py-2.5 px-3 text-[#f5f3ef]/55">
                             <span>{fc.fare_methodology}</span>
-                            <span className="font-mono text-[11px] text-[#f5f3ef]/38 ml-2">({fc.last_verified_date})</span>
+                            <span className="font-mono text-[11px] text-[#f5f3ef]/40 ml-2">({fc.last_verified_date})</span>
                           </td>
                         </tr>
                       ))}
@@ -517,7 +759,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   </table>
                 </div>
               )}
-            </section>
+            </SurfaceSecondary>
           )}
 
           {/* Direct Trains */}
@@ -527,68 +769,74 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                 <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
                   Direct Passenger Trains: {result.from.station_code} ({result.from.station_name}) → {result.to.station_code} ({result.to.station_name})
                 </h2>
-                <p className="text-xs text-[#f5f3ef]/50">
-                  Strict boarding validation: only trains with verified passenger stops at both origin and destination.
-                  Click any train to inspect its Leaflet rail path and exact between-station corridor traversal.
+                <p className="text-xs text-[#f5f3ef]/55">
+                  Only trains with verified passenger stops at both origin and destination are listed. Select any row to plot its timetable-reconstructed path.
                   {result.boarding_validation?.resolved_weekday && (
                     <span className="ml-1 font-mono text-[#e3c28d]">
                       · Date filter: {result.boarding_validation.travel_date} ({result.boarding_validation.resolved_weekday}
                       {result.boarding_validation.excluded_by_operating_day > 0
-                        ? `, ${result.boarding_validation.excluded_by_operating_day} non-running verified train(s) excluded`
+                        ? `, ${result.boarding_validation.excluded_by_operating_day} non-running service(s) excluded`
                         : ''}
                       )
                     </span>
                   )}
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#f5f3ef]/50 tabular-nums">
+              <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
                 {result.direct_count} valid direct service(s)
               </span>
             </div>
 
-            <div className="hg-glass-flat rounded-2xl overflow-x-auto">
+            <SurfaceSecondary className="rounded-2xl overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+                  <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/55 font-medium">
                     <th className="py-2.5 px-3.5">Train</th>
                     <th className="py-2.5 px-3.5">Departure</th>
                     <th className="py-2.5 px-3.5">Arrival</th>
                     <th className="py-2.5 px-3.5 text-right">Duration</th>
                     <th className="py-2.5 px-3.5 text-right">Halts / Passes</th>
-                    <th className="py-2.5 px-3.5">Est. Fare &amp; Seat Chance</th>
+                    <th className="py-2.5 px-3.5">Est. Fare &amp; Odds</th>
                     <th className="py-2.5 px-3.5">Status</th>
                     <th className="py-2.5 px-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
-                  {result.direct.map((tr: any) => {
+                  {result.direct.map((tr) => {
                     const isMapped =
                       activeSelection?.kind === 'DIRECT' && activeSelection.trainNumber === tr.train_number;
                     const bf = tr.booking_forecast;
                     const isUnres = bf?.applicability_mode === 'UNRESERVED_ONLY';
-                    const chancePct: number | null = bf?.confirmation_chance_pct ?? null;
+                    const chancePct = bf?.confirmation_chance_pct ?? null;
                     const chanceClass =
                       chancePct === null
                         ? 'text-[#f5f3ef]/38'
                         : chancePct >= 75
                         ? 'text-emerald-400'
-                        : chancePct >= 50
-                        ? 'text-[#e3c28d]'
                         : chancePct >= 32
                         ? 'text-[#e3c28d]'
                         : 'text-[#f08a6b]';
+                    const selectDirectTrain = () =>
+                      loadRailPath({
+                        kind: 'DIRECT',
+                        trainNumber: tr.train_number,
+                        from: result.from.station_code,
+                        to: result.to.station_code
+                      });
+
                     return (
                       <tr
                         key={tr.train_number}
-                        onClick={() =>
-                          loadRailPath({
-                            kind: 'DIRECT',
-                            trainNumber: tr.train_number,
-                            from: result.from.station_code,
-                            to: result.to.station_code
-                          })
-                        }
-                        className={`cursor-pointer transition-colors ${
+                        tabIndex={0}
+                        onClick={selectDirectTrain}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectDirectTrain();
+                          }
+                        }}
+                        aria-selected={isMapped}
+                        className={`cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3c28d] ${
                           isMapped ? 'bg-[#e3c28d]/[0.12]' : 'hover:bg-white/[0.03]'
                         }`}
                       >
@@ -597,7 +845,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                             <span className="font-mono font-semibold text-[#e3c28d]">{tr.train_number}</span>
                             <span className="font-medium text-[#f5f3ef]">{tr.train_name}</span>
                           </div>
-                          <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">
+                          <div className="text-[11px] text-[#f5f3ef]/55 mt-0.5">
                             {tr.train_type}
                             {tr.classes?.length ? ` · ${tr.classes.join(', ')}` : ''}
                           </div>
@@ -610,16 +858,16 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                             />
                           </div>
                         </td>
-                        <td className="py-2.5 px-3.5 font-mono tabular-nums text-[#f5f3ef]/88">
+                        <td className="py-2.5 px-3.5 font-mono tabular-nums text-[#f5f3ef]/90">
                           <div>{tr.departure_time || '--'}</div>
-                          <div className="text-[11px] text-[#f5f3ef]/38">{tr.board_station_code}</div>
+                          <div className="text-[11px] text-[#f5f3ef]/45">{tr.board_station_code}</div>
                         </td>
-                        <td className="py-2.5 px-3.5 font-mono tabular-nums text-[#f5f3ef]/88">
+                        <td className="py-2.5 px-3.5 font-mono tabular-nums text-[#f5f3ef]/90">
                           <div>
                             {tr.arrival_time || '--'}
-                            {tr.day_diff > 0 && <span className="ml-1 text-[10px] text-[#f5f3ef]/50">+{tr.day_diff}d</span>}
+                            {tr.day_diff > 0 && <span className="ml-1 text-[10px] text-[#f5f3ef]/55">+{tr.day_diff}d</span>}
                           </div>
-                          <div className="text-[11px] text-[#f5f3ef]/38">{tr.alight_station_code}</div>
+                          <div className="text-[11px] text-[#f5f3ef]/45">{tr.alight_station_code}</div>
                         </td>
                         <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-[#f5f3ef] font-medium">
                           {formatMinutes(tr.leg_travel_mins)}
@@ -627,15 +875,15 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                         <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-[#f5f3ef]/62 whitespace-nowrap">
                           <span className="text-[#f5f3ef] font-medium">{tr.intermediate_stops}</span>
                           <span className="text-white/20 mx-1">/</span>
-                          <span className="text-[#f5f3ef]/50">{tr.passing_through_count ?? 0}</span>
+                          <span className="text-[#f5f3ef]/55">{tr.passing_through_count ?? 0}</span>
                         </td>
-                        <td className="py-2.5 px-3.5 font-mono text-[11px] tabular-nums text-[#f5f3ef]/78">
+                        <td className="py-2.5 px-3.5 font-mono text-[11px] tabular-nums text-[#f5f3ef]/80">
                           {bf && bf.classes && bf.classes.length > 0 ? (
                             <div className="space-y-0.5">
                               <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-                                {bf.classes.slice(0, 3).map((c: any) => (
+                                {bf.classes.slice(0, 3).map((c) => (
                                   <span key={c.class_code} className="whitespace-nowrap">
-                                    <span className="text-[#f5f3ef]/38">{c.class_code}:</span>₹{c.estimated_total_fare.toLocaleString()}
+                                    <span className="text-[#f5f3ef]/45">{c.class_code}:</span>~₹{c.estimated_total_fare.toLocaleString('en-IN')}
                                     {c.fare_delta_vs_60d > 0 && (
                                       <span className="text-[10px] text-[#e3c28d] ml-0.5">
                                         (+₹{c.fare_delta_vs_60d})
@@ -646,13 +894,13 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                               </div>
                               <div className="text-[10px] flex items-center gap-1.5">
                                 {isUnres ? (
-                                  <span className="text-[#f5f3ef]/50">Walk-in UTS · Tatkal N/A</span>
+                                  <span className="text-[#f5f3ef]/55">Walk-in UTS · Tatkal N/A</span>
                                 ) : (
                                   <>
                                     <span className={`font-semibold ${chanceClass}`}>
-                                      {chancePct}% ({bf.expected_status})
+                                      ~{chancePct}% ({bf.expected_status})
                                     </span>
-                                    <span className="text-[#f5f3ef]/38">
+                                    <span className="text-[#f5f3ef]/45">
                                       · {bf.days_ahead}d {bf.effective_quota}
                                     </span>
                                   </>
@@ -660,17 +908,17 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                               </div>
                             </div>
                           ) : (
-                            <span className="text-[#f5f3ef]/38">Unavail.</span>
+                            <span className="text-[#f5f3ef]/45">Unavail.</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3.5 font-mono text-[11px]">
-                          <span className={tr.train_status === 'ACTIVE' ? 'text-emerald-400 font-medium' : 'text-[#f5f3ef]/50'}>
+                          <span className={tr.train_status === 'ACTIVE' ? 'text-emerald-400 font-medium' : 'text-[#e3c28d]'}>
                             {tr.train_status}
                           </span>
                         </td>
                         <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-2">
-                            <span className={`font-mono text-[11px] ${isMapped ? 'text-[#e3c28d] font-semibold' : 'text-[#f5f3ef]/38'}`}>
+                            <span className={`font-mono text-[11px] ${isMapped ? 'text-[#e3c28d] font-semibold' : 'text-[#f5f3ef]/45'}`}>
                               {isMapped ? 'On Map' : 'Map Path'}
                             </span>
                             {onTrackTrain && (
@@ -680,7 +928,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                                   e.stopPropagation();
                                   onTrackTrain(tr.train_number);
                                 }}
-                                title="Open in Live Train Tracker"
+                                title="Open in Train Tracker"
                                 className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium text-[#e3c28d] hover:bg-[#e3c28d]/[0.12] rounded transition-colors"
                               >
                                 <Radio className="w-3 h-3" />
@@ -693,8 +941,9 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                                 e.stopPropagation();
                                 onInspectTrain(tr.train_number);
                               }}
+                              aria-label={`Open full timetable for ${tr.train_number} ${tr.train_name}`}
                               title="Open full train timetable, traversal & fares"
-                              className="inline-flex items-center gap-0.5 text-[#f5f3ef]/50 hover:text-[#e3c28d]"
+                              className="inline-flex items-center gap-0.5 text-[#f5f3ef]/55 hover:text-[#e3c28d]"
                             >
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </button>
@@ -705,172 +954,59 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   })}
                   {result.direct.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-[#f5f3ef]/50">
-                        No direct passenger trains with verified halts at both stations found matching these filters.
+                      <td colSpan={8} className="py-8 text-center space-y-2.5 text-[#f5f3ef]/55">
+                        <div>
+                          No direct passenger trains with verified halts at both stations found matching these filters.
+                        </div>
+                        {activeAdvancedCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTrainType('');
+                              setTravelDate('');
+                              setDepartAfter('');
+                              setArriveBefore('');
+                              setSortBy('fastest');
+                              setIncludeTransfers(true);
+                            }}
+                            className="px-3.5 py-1.5 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f3ef] border border-white/[0.14] rounded-full transition-colors cursor-pointer"
+                          >
+                            Clear Advanced Filters
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
-            </div>
+            </SurfaceSecondary>
           </section>
 
-          {/* Train-Specific Between-Station Corridor Traversal Section */}
-          {(corridorData || corridorLoading) && (
-            <section className="hg-glass-flat rounded-2xl p-4 space-y-3">
-              {corridorLoading ? (
-                <div className="py-8 text-center text-xs text-[#f5f3ef]/50">
-                  Analyzing audited corridor traversal sequence between stations...
-                </div>
-              ) : (
-                corridorData && (
-                  <>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
-                      <div>
-                        <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
-                          Train-Specific Corridor Traversal: <span className="font-mono text-[#e3c28d]">{corridorData.train.train_number}</span>{' '}
-                          {corridorData.train.train_name} ({corridorData.from.code} → {corridorData.to.code})
-                        </h2>
-                        <p className="text-xs text-[#f5f3ef]/50 mt-0.5 font-mono tabular-nums">
-                          {corridorData.summary.total_corridor_nodes} corridor nodes ·{' '}
-                          <span className="text-emerald-400 font-medium">
-                            {corridorData.summary.scheduled_halt_count} scheduled halts
-                          </span>{' '}
-                          ·{' '}
-                          <span className="text-[#f5f3ef]/78 font-medium">
-                            {corridorData.summary.passing_through_count} passing-through (non-stop
-                            {corridorData.summary.passing_with_verified_time > 0
-                              ? `, ${corridorData.summary.passing_with_verified_time} timed`
-                              : ''}
-                            )
-                          </span>
-                          {corridorData.summary.operational_stop_count > 0 &&
-                            ` · ${corridorData.summary.operational_stop_count} operational`}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-md text-xs">
-                        {(
-                          [
-                            ['ALL', `All (${corridorData.summary.total_corridor_nodes})`],
-                            ['HALTS', `Scheduled Halts (${corridorData.summary.scheduled_halt_count})`],
-                            ['PASSING', `Passing-Through (${corridorData.summary.passing_through_count})`]
-                          ] as const
-                        ).map(([mode, label]) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => setCorridorFilter(mode)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap ${
-                              corridorFilter === mode ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="overflow-x-auto max-h-[380px] bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
-                      <table className="w-full text-left border-collapse text-xs">
-                        <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/50">
-                          <tr>
-                            <th className="py-2 px-3">Seq</th>
-                            <th className="py-2 px-3">Station</th>
-                            <th className="py-2 px-3">Arrival</th>
-                            <th className="py-2 px-3">Departure</th>
-                            <th className="py-2 px-3">Passing Time</th>
-                            <th className="py-2 px-3 text-right">Day</th>
-                            <th className="py-2 px-3 text-right">Halt</th>
-                            <th className="py-2 px-3">Classification</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/[0.06]">
-                          {corridorData.nodes
-                            .filter((n: any) => {
-                              if (corridorFilter === 'HALTS')
-                                return n.status === 'ORIGIN' || n.status === 'DESTINATION' || n.status === 'SCHEDULED_HALT';
-                              if (corridorFilter === 'PASSING')
-                                return n.status === 'PASSING_THROUGH' || n.status === 'OPERATIONAL_STOP';
-                              return true;
-                            })
-                            .map((n: any) => {
-                              const isHalt =
-                                n.status === 'ORIGIN' || n.status === 'DESTINATION' || n.status === 'SCHEDULED_HALT';
-                              return (
-                                <tr
-                                  key={`${n.section_seq}-${n.code}`}
-                                  className={isHalt ? 'bg-transparent hover:bg-white/[0.04]' : 'bg-white/[0.025] text-[#f5f3ef]/50 hover:bg-white/[0.06]'}
-                                >
-                                  <td className="py-1.5 px-3 font-mono tabular-nums text-[#f5f3ef]/38">{n.section_seq}</td>
-                                  <td className="py-1.5 px-3">
-                                    <button
-                                      type="button"
-                                      onClick={() => onInspectStation(n.code)}
-                                      className="inline-flex items-center gap-1.5 hover:text-[#e3c28d] text-left"
-                                    >
-                                      <span className={`font-mono ${isHalt ? 'font-semibold text-[#e3c28d]' : 'text-[#f5f3ef]/62'}`}>
-                                        {n.code}
-                                      </span>
-                                      <span className={isHalt ? 'font-medium text-[#f5f3ef]' : 'text-[#f5f3ef]/62'}>
-                                        {n.name}
-                                      </span>
-                                    </button>
-                                  </td>
-                                  <td className="py-1.5 px-3 font-mono tabular-nums">{n.arr || '—'}</td>
-                                  <td className="py-1.5 px-3 font-mono tabular-nums">{n.dep || '—'}</td>
-                                  <td className="py-1.5 px-3 font-mono tabular-nums text-[#f5f3ef]/62">{n.pass || '—'}</td>
-                                  <td className="py-1.5 px-3 text-right font-mono tabular-nums">
-                                    {n.day !== null && n.day !== undefined ? `+${n.day}` : '—'}
-                                  </td>
-                                  <td className="py-1.5 px-3 text-right font-mono tabular-nums">
-                                    {n.halt !== null ? `${n.halt}m` : '—'}
-                                  </td>
-                                  <td className="py-1.5 px-3 font-mono text-[11px] whitespace-nowrap">
-                                    <span
-                                      className={
-                                        isHalt
-                                          ? 'text-emerald-400 font-medium'
-                                          : n.status === 'PASSING_THROUGH'
-                                            ? 'text-[#f5f3ef]/50'
-                                            : 'text-[#e3c28d]'
-                                      }
-                                    >
-                                      {n.status === 'PASSING_THROUGH'
-                                        ? 'Passes Without Halt'
-                                        : n.status === 'SCHEDULED_HALT'
-                                          ? 'Scheduled Halt'
-                                          : n.status}
-                                    </span>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                )
-              )}
-            </section>
-          )}
+          <PlannerCorridorSection
+            corridorData={corridorData}
+            corridorLoading={corridorLoading}
+            corridorFilter={corridorFilter}
+            onChangeFilter={setCorridorFilter}
+            onInspectStation={onInspectStation}
+            onHoverStation={setHoveredStationCode}
+          />
 
           {/* Clearly Separated: Trains Passing Through Without Passenger Halt */}
           {result.passing_through_count > 0 && (
-            <section className="hg-glass-flat rounded-2xl p-4 space-y-2.5">
+            <SurfaceSecondary as="section" className="rounded-2xl p-4 sm:p-5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-[#f5f3ef]">
                     Trains Passing Through Corridor Without Passenger Halt ({result.passing_through_count})
                   </h2>
-                  <p className="text-xs text-[#f5f3ef]/50">
+                  <p className="text-xs text-[#f5f3ef]/55">
                     Separated from valid passenger options: these trains traverse {result.from.station_code} → {result.to.station_code} without a scheduled boarding or alighting halt. Boarding prohibited.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowPassingTrains((v) => !v)}
-                  className="px-3 py-1 text-xs font-medium bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded hover:bg-white/[0.03] text-[#f5f3ef]/78 whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium bg-black/45 text-[#f5f3ef]/80 border border-white/[0.12] rounded-md hover:bg-white/[0.04] whitespace-nowrap"
                 >
                   {showPassingTrains ? 'Hide Passing-Through Trains' : `Show ${result.passing_through_count} Non-Stop Service(s)`}
                 </button>
@@ -879,7 +1015,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
               {showPassingTrains && (
                 <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md max-h-[300px]">
                   <table className="w-full text-left border-collapse text-xs">
-                    <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/50">
+                    <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
                       <tr>
                         <th className="py-2 px-3">Train</th>
                         <th className="py-2 px-3">At {result.from.station_code}</th>
@@ -889,7 +1025,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06]">
-                      {result.passing_through_trains.map((pt: any) => (
+                      {result.passing_through_trains.map((pt) => (
                         <tr key={pt.train_number} className="hover:bg-white/[0.03]">
                           <td className="py-2 px-3">
                             <button
@@ -897,17 +1033,17 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                               onClick={() => onInspectTrain(pt.train_number)}
                               className="text-left hover:text-[#e3c28d]"
                             >
-                              <span className="font-mono font-semibold text-[#f5f3ef]/88 mr-1.5">{pt.train_number}</span>
-                              <span className="text-[#f5f3ef]/78">{pt.train_name}</span>
+                              <span className="font-mono font-semibold text-[#f5f3ef]/90 mr-1.5">{pt.train_number}</span>
+                              <span className="text-[#f5f3ef]/80">{pt.train_name}</span>
                             </button>
-                            <div className="text-[10px] text-[#f5f3ef]/38 font-mono">
+                            <div className="text-[10px] text-[#f5f3ef]/45 font-mono">
                               {pt.origin_code} → {pt.destination_code} · {pt.train_type}
                             </div>
                           </td>
-                          <td className="py-2 px-3 font-mono text-[11px] text-[#f5f3ef]/62">
+                          <td className="py-2 px-3 font-mono text-[11px] text-[#f5f3ef]/68">
                             {pt.from_status} {pt.from_time ? `(${pt.from_time})` : ''}
                           </td>
-                          <td className="py-2 px-3 font-mono text-[11px] text-[#f5f3ef]/62">
+                          <td className="py-2 px-3 font-mono text-[11px] text-[#f5f3ef]/68">
                             {pt.to_status} {pt.to_time ? `(${pt.to_time})` : ''}
                           </td>
                           <td className="py-2 px-3 text-[#e3c28d] text-[11px]">{pt.reason}</td>
@@ -928,7 +1064,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   </table>
                 </div>
               )}
-            </section>
+            </SurfaceSecondary>
           )}
 
           {/* 1-Transfer Interchange Connections */}
@@ -939,55 +1075,64 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
                     Verified 1-Transfer Junction Interchanges (Min 30m layover)
                   </h2>
-                  <p className="text-xs text-[#f5f3ef]/50">
-                    Click any interchange card to visualize both legs and the transfer junction on the Leaflet map.
+                  <p className="text-xs text-[#f5f3ef]/55">
+                    Select any interchange card to plot both timetable legs and the transfer junction on Leaflet.
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[#f5f3ef]/50 tabular-nums">
+                <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
                   {result.transfer_count} interchange corridor(s)
                 </span>
               </div>
 
               {result.transfers.length === 0 ? (
-                <div className="hg-glass-flat rounded-2xl p-6 text-center text-xs text-[#f5f3ef]/50">
+                <SurfaceSecondary className="rounded-2xl p-6 text-center text-xs text-[#f5f3ef]/55">
                   No 1-transfer junction itineraries within an 8-hour layover window were identified.
-                </div>
+                </SurfaceSecondary>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {result.transfers.slice(0, 8).map((tf: any) => {
+                  {result.transfers.slice(0, 8).map((tf) => {
                     const isMapped =
                       activeSelection?.kind === 'TRANSFER' &&
                       activeSelection.transferCode === tf.transfer_station_code &&
                       activeSelection.leg1Train === tf.leg1.train_number &&
                       activeSelection.leg2Train === tf.leg2.train_number;
+                    const selectTransfer = () =>
+                      loadRailPath({
+                        kind: 'TRANSFER',
+                        leg1Train: tf.leg1.train_number,
+                        transferCode: tf.transfer_station_code,
+                        leg2Train: tf.leg2.train_number,
+                        from: result.from.station_code,
+                        to: result.to.station_code
+                      });
                     return (
                       <div
-                        key={tf.transfer_station_code}
-                        onClick={() =>
-                          loadRailPath({
-                            kind: 'TRANSFER',
-                            leg1Train: tf.leg1.train_number,
-                            transferCode: tf.transfer_station_code,
-                            leg2Train: tf.leg2.train_number,
-                            from: result.from.station_code,
-                            to: result.to.station_code
-                          })
-                        }
-                        className={`cursor-pointer rounded-lg p-4 space-y-2.5 text-xs border transition-colors ${
+                        key={`${tf.transfer_station_code}-${tf.leg1.train_number}-${tf.leg2.train_number}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={selectTransfer}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectTransfer();
+                          }
+                        }}
+                        aria-pressed={isMapped}
+                        className={`cursor-pointer rounded-xl p-4 space-y-2.5 text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3c28d] ${
                           isMapped
                             ? 'bg-[#e3c28d]/[0.11] border-[#e3c28d]/60'
-                            : 'bg-[#131419] border-white/[0.12] hover:border-white/20'
+                            : 'bg-[#131419] border-white/[0.12] hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-center justify-between pb-2 border-b border-white/[0.07]">
                           <div className="flex items-center gap-1.5">
-                            <MapPin className={`w-3.5 h-3.5 ${isMapped ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/38'}`} />
+                            <MapPin className={`w-3.5 h-3.5 ${isMapped ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/45'}`} />
                             <span className="font-medium text-[#f5f3ef]">
                               Via <span className="font-mono font-semibold text-[#e3c28d]">{tf.transfer_station_code}</span>{' '}
                               {tf.transfer_station_name}
                             </span>
                           </div>
-                          <span className="font-mono tabular-nums text-[#f5f3ef]/78 font-semibold">
+                          <span className="font-mono tabular-nums text-[#f5f3ef]/85 font-semibold">
                             Total {formatMinutes(tf.total_journey_mins)}
                           </span>
                         </div>
@@ -1004,7 +1149,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                             >
                               Leg 1: <span className="font-mono font-semibold">{tf.leg1.train_number}</span> {tf.leg1.train_name}
                             </button>
-                            <span className="font-mono tabular-nums text-[#f5f3ef]/62 shrink-0 ml-2">
+                            <span className="font-mono tabular-nums text-[#f5f3ef]/68 shrink-0 ml-2">
                               {tf.leg1.departure} → {tf.leg1.arrival}
                             </span>
                           </div>
@@ -1022,7 +1167,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                             >
                               Leg 2: <span className="font-mono font-semibold">{tf.leg2.train_number}</span> {tf.leg2.train_name}
                             </button>
-                            <span className="font-mono tabular-nums text-[#f5f3ef]/62 shrink-0 ml-2">
+                            <span className="font-mono tabular-nums text-[#f5f3ef]/68 shrink-0 ml-2">
                               {tf.leg2.departure} → {tf.leg2.arrival}
                             </span>
                           </div>
@@ -1041,17 +1186,17 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
       <section className="space-y-2.5 pt-2">
         <div>
           <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
-            Highest-Density Timetable-Reconstructed Railway Sections (Top 25 of {overview.quality_report.graph.verified_undirected_sections.toLocaleString()})
+            Highest-Density Timetable-Reconstructed Sections (Top 25 of {overview.quality_report.graph.verified_undirected_sections.toLocaleString()})
           </h2>
-          <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
-            Connectivity edges reconstructed from consecutive scheduled timetable stops (0 physical track centerlines verified; express non-stop leaps are separated from local adjacent segments).
+          <p className="text-xs text-[#f5f3ef]/55 mt-0.5">
+            Connectivity edges reconstructed from consecutive scheduled timetable stops (0 physical track centerlines verified; non-stop express leaps separated from adjacent station pairs).
           </p>
         </div>
 
-        <div className="hg-glass-flat rounded-2xl overflow-x-auto">
+        <SurfaceSecondary className="rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/55 font-medium">
                 <th className="py-2.5 px-4">From Node</th>
                 <th className="py-2.5 px-4">To Node</th>
                 <th className="py-2.5 px-4 text-right">Combined Trains</th>
@@ -1084,8 +1229,8 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   <td className="py-2 px-4 text-right font-mono tabular-nums font-medium text-[#f5f3ef]">
                     {sec.combined_trains.toLocaleString()}
                   </td>
-                  <td className="py-2 px-4 font-mono text-[#f5f3ef]/50">
-                    {sec.sample_trains.map((t: string, idx: number) => (
+                  <td className="py-2 px-4 font-mono text-[#f5f3ef]/55">
+                    {sec.sample_trains.map((t, idx) => (
                       <React.Fragment key={t}>
                         {idx > 0 && ', '}
                         <button
@@ -1102,7 +1247,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
               ))}
             </tbody>
           </table>
-        </div>
+        </SurfaceSecondary>
       </section>
     </div>
   );

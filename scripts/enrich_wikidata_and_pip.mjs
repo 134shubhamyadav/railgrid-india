@@ -85,7 +85,7 @@ async function queryWikidataBatch(codes) {
       signal: AbortSignal.timeout(20000),
       headers: {
         Accept: 'application/sparql-results+json',
-        'User-Agent': 'RailGridIndia/2.1 (https://github.com/134shubhamyadav/railgrid-india; shubhamyadavcodes@gmail.com)'
+        'User-Agent': 'RailGridIndia/2.1 (https://github.com/134shubhamyadav/railgrid-india-2; shubhamyadavcodes@gmail.com)'
       }
     });
     if (!res.ok) return new Map();

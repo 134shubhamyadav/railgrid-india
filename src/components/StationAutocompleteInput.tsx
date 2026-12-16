@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { RG_EASE_SETTLE, RG_EASE_SHEET } from './MotionPrimitives';
@@ -26,6 +26,9 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
   placeholder = 'City, station name, or code (e.g. Mumbai, NDLS)',
   id
 }) => {
+  const reactId = useId();
+  const inputId = id || `station-autocomplete-${reactId}`;
+  const listboxId = `${inputId}-listbox`;
   const [inputText, setInputText] = useState(value);
   const [options, setOptions] = useState<StationOption[]>([]);
   const [open, setOpen] = useState(false);
@@ -84,18 +87,30 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
     onChange(opt.station_code);
     setOpen(false);
     setOptions([]);
+    setActiveIndex(-1);
   };
+
+  const isExpanded = open && options.length > 0;
+  const activeOptionId =
+    isExpanded && activeIndex >= 0 && options[activeIndex]
+      ? `${listboxId}-opt-${options[activeIndex].station_code}`
+      : undefined;
 
   return (
     <div ref={containerRef} className="relative">
-      <label htmlFor={id} className="block text-xs font-medium text-[#f5f3ef]/62 mb-1.5">
+      <label htmlFor={inputId} className="block text-xs font-medium text-[#f5f3ef]/62 mb-1.5">
         {label}
       </label>
       <div className="relative">
         <MapPin className="w-4 h-4 text-[#e3c28d]/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
-          id={id}
+          id={inputId}
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isExpanded}
+          aria-controls={listboxId}
+          aria-activedescendant={activeOptionId}
           value={inputText}
           autoComplete="off"
           onFocus={() => setOpen(true)}
@@ -118,6 +133,7 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
               selectOption(options[activeIndex]);
             } else if (e.key === 'Escape') {
               setOpen(false);
+              setActiveIndex(-1);
             }
           }}
           placeholder={placeholder}
@@ -126,8 +142,9 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
       </div>
 
       <AnimatePresence>
-        {open && options.length > 0 && (
+        {isExpanded && (
           <motion.div
+            id={listboxId}
             role="listbox"
             initial={{ opacity: 0, y: -5, scale: 0.985 }}
             animate={{
@@ -147,9 +164,11 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
             {options.map((opt, idx) => (
               <button
                 key={opt.station_code}
+                id={`${listboxId}-opt-${opt.station_code}`}
                 type="button"
                 role="option"
                 aria-selected={idx === activeIndex}
+                onMouseEnter={() => setActiveIndex(idx)}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   selectOption(opt);

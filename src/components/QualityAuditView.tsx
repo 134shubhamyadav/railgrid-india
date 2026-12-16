@@ -1,5 +1,15 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ArrowRight, Search, ChevronLeft, ChevronRight, RefreshCw, ExternalLink } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
+import { SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
 import type {
   CorrectionLogRecord,
   NoticeVerificationStatusResponse,
@@ -209,7 +219,21 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
     }
   ];
 
-  const trainTypeEntries = Object.entries(q.trains.type_distribution || {}).sort((a, b) => b[1] - a[1]);
+  const trainTypeEntries = useMemo(
+    () => Object.entries(q.trains.type_distribution || {}).sort((a, b) => b[1] - a[1]),
+    [q.trains.type_distribution]
+  );
+
+  const trainTypeChartData = useMemo(
+    () =>
+      trainTypeEntries.slice(0, 10).map(([type, count]) => ({
+        type: type.length > 14 ? `${type.slice(0, 12)}…` : type,
+        fullType: type,
+        count,
+        pct: ((count / Math.max(1, q.trains.normalized_count)) * 100).toFixed(1)
+      })),
+    [trainTypeEntries, q.trains.normalized_count]
+  );
 
   return (
     <div className="space-y-8">
@@ -225,7 +249,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
       </div>
 
       {/* 1. Background Official Notice Verification Service Console */}
-      <section className="hg-glass-flat rounded-2xl p-5 space-y-4">
+      <SurfaceSecondary as="section" className="rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.07]">
           <div>
             <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
@@ -247,7 +271,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               type="button"
               disabled={verScanning}
               onClick={triggerNoticeVerificationScan}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${verScanning ? 'animate-spin' : ''}`} />
               {verScanning ? 'Scanning Official Feeds...' : 'Run Verification Scan Now'}
@@ -260,10 +284,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
             {/* Honest Feed Coverage Caveat */}
             {verReport.summary.coverage_caveat &&
               verReport.summary.feed_coverage_status !== 'ALL_FEEDS_REACHABLE' && (
-                <div className="text-xs text-[#f5f3ef] bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded-md px-3.5 py-2.5 leading-relaxed">
-                  <strong>Feed Coverage Caveat ({verReport.summary.feed_coverage_status || 'PARTIAL'}):</strong>{' '}
+                <StatusBanner
+                  tone="warning"
+                  title={`Feed Coverage Caveat (${verReport.summary.feed_coverage_status || 'PARTIAL'})`}
+                >
                   {verReport.summary.coverage_caveat}
-                </div>
+                </StatusBanner>
               )}
 
             {/* Summary Strip */}
@@ -365,16 +391,18 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     <Search className="w-3.5 h-3.5 text-[#f5f3ef]/38 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      aria-label="Filter train discrepancy number or issue"
                       value={verQuery}
                       onChange={(e) => setVerQuery(e.target.value)}
                       placeholder="Filter train number or issue..."
-                      className="pl-8 pr-2.5 py-1 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+                      className="pl-8 pr-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
                     />
                   </div>
                   <select
+                    aria-label="Filter discrepancies by severity"
                     value={verSeverity}
                     onChange={(e) => setVerSeverity(e.target.value)}
-                    className="px-2 py-1 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select text-[#f5f3ef]"
+                    className="px-2 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md rg-select"
                   >
                     <option value="">All Severities</option>
                     <option value="HIGH">HIGH (Live Cancel / Divert)</option>
@@ -460,11 +488,11 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
             </div>
           </>
         )}
-      </section>
+      </SurfaceSecondary>
 
       {/* 2. Automated LOCAL_SUBURBAN Schedule Scanner & Separation Console */}
       {subReport && (
-        <section className="hg-glass-flat rounded-2xl p-5 space-y-4">
+        <SurfaceSecondary as="section" className="rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.07]">
             <div>
               <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
@@ -476,7 +504,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               type="button"
               disabled={subRunning}
               onClick={triggerSuburbanIngest}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${subRunning ? 'animate-spin' : ''}`} />
               {subRunning ? 'Scanning Suburban Schedules...' : 'Run Suburban Ingestion Scan'}
@@ -484,10 +512,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
           </div>
 
           {subReport.operational_verification_coverage && (
-            <div className="text-xs text-[#f5f3ef] bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded-md px-3.5 py-2.5 leading-relaxed">
-              <strong>Operational Verification Coverage ({subReport.operational_verification_coverage.active_verified_percent}%):</strong>{' '}
+            <StatusBanner
+              tone="warning"
+              title={`Operational Verification Coverage (${subReport.operational_verification_coverage.active_verified_percent}%)`}
+            >
               {subReport.operational_verification_coverage.coverage_caveat}
-            </div>
+            </StatusBanner>
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -570,7 +600,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               </tbody>
             </table>
           </div>
-        </section>
+        </SurfaceSecondary>
       )}
 
       {/* Halt Classification Audit & Fare Validation Summary Strip */}
@@ -714,22 +744,24 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               <Search className="w-3.5 h-3.5 text-[#f5f3ef]/38 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                aria-label="Filter correction log by train, station, or reason"
                 value={corrQuery}
                 onChange={(e) => {
                   setCorrQuery(e.target.value);
                   setCorrPage(1);
                 }}
                 placeholder="Filter train, station, reason..."
-                className="pl-8 pr-2.5 py-1 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+                className="pl-8 pr-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
               />
             </div>
             <select
+              aria-label="Filter correction log by status"
               value={corrStatus}
               onChange={(e) => {
                 setCorrStatus(e.target.value);
                 setCorrPage(1);
               }}
-              className="px-2 py-1 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select text-[#f5f3ef]"
+              className="px-2 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md rg-select"
             >
               <option value="">All Corrected Statuses</option>
               <option value="PASSING_THROUGH">PASSING_THROUGH</option>
@@ -742,6 +774,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               </span>
               <button
                 type="button"
+                aria-label="Previous corrections page"
                 disabled={corrPage <= 1}
                 onClick={() => setCorrPage((p) => Math.max(1, p - 1))}
                 className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
@@ -750,6 +783,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               </button>
               <button
                 type="button"
+                aria-label="Next corrections page"
                 disabled={corrPage >= corrData.totalPages}
                 onClick={() => setCorrPage((p) => Math.min(corrData.totalPages, p + 1))}
                 className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
@@ -778,7 +812,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                   className="hover:bg-white/[0.03]"
                 >
                   <td className="py-2 px-3 font-mono text-[#f5f3ef]/50 whitespace-nowrap">
-                    {c.correction_id || (c as any).record_id || `CORR_${idx + 1}`}
+                    {c.correction_id || c.record_id || `CORR_${idx + 1}`}
                   </td>
                   <td className="py-2 px-3 font-mono whitespace-nowrap">
                     <span className="font-semibold text-[#e3c28d]">{c.train_number}</span>
@@ -900,37 +934,72 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
           </div>
         </section>
 
-        <section className="lg:col-span-6 hg-glass-flat rounded-2xl p-5 space-y-3">
+        <SurfaceSecondary as="section" className="lg:col-span-6 rounded-2xl p-5 space-y-4">
           <div>
             <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
               Standardized Train Classification Distribution (Section 12)
             </h2>
             <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
-              Original source codes preserved alongside standardized categories across {q.trains.normalized_count.toLocaleString()} trains.
+              Top categories charted with Recharts across {q.trains.normalized_count.toLocaleString()} cataloged trains.
             </p>
           </div>
-          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+          {trainTypeChartData.length > 0 && (
+            <div
+              className="h-52 w-full bg-black/35 border border-white/[0.08] rounded-xl p-2"
+              role="img"
+              aria-label="Bar chart of top 10 standardized Indian Railways train classifications"
+            >
+              <ResponsiveContainer width="100%" height={192} initialDimension={{ width: 460, height: 192 }}>
+                <BarChart data={trainTypeChartData} margin={{ top: 6, right: 6, left: -12, bottom: 20 }}>
+                  <XAxis
+                    dataKey="type"
+                    angle={-25}
+                    textAnchor="end"
+                    interval={0}
+                    height={46}
+                    tick={{ fill: 'rgba(245,243,239,0.6)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                    axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: 'rgba(245,243,239,0.45)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(227,194,141,0.08)' }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const d = payload[0].payload as { fullType: string; count: number; pct: string };
+                      return (
+                        <div className="rounded-lg bg-[#0e0f13]/95 border border-white/[0.15] px-2.5 py-1.5 text-xs font-mono shadow-xl">
+                          <div className="text-[#e3c28d] font-semibold">{d.fullType}</div>
+                          <div className="text-[#f5f3ef]">
+                            {d.count.toLocaleString()} trains ({d.pct}%)
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#e3c28d" radius={[3, 3, 0, 0]} maxBarSize={24} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <div className="divide-y divide-white/[0.06] max-h-48 overflow-y-auto pr-1 text-xs">
             {trainTypeEntries.map(([type, count]) => {
               const pct = (count / q.trains.normalized_count) * 100;
               return (
-                <div key={type} className="space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#f5f3ef]/88">{type}</span>
-                    <span className="font-mono tabular-nums text-[#f5f3ef]/62">
-                      {count.toLocaleString()} ({pct.toFixed(1)}%)
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-white/[0.06] rounded-xs overflow-hidden">
-                    <div
-                      className="h-full bg-[#e3c28d]"
-                      style={{ width: `${Math.max(1.5, pct)}%` }}
-                    />
-                  </div>
+                <div key={type} className="py-1.5 flex items-center justify-between gap-3">
+                  <span className="font-medium text-[#f5f3ef]/88">{type}</span>
+                  <span className="font-mono tabular-nums text-[#f5f3ef]/62">
+                    {count.toLocaleString()} ({pct.toFixed(1)}%)
+                  </span>
                 </div>
               );
             })}
           </div>
-        </section>
+        </SurfaceSecondary>
       </div>
 
       {/* Phase 10: Continuous Update & Live Operational Boundary */}
