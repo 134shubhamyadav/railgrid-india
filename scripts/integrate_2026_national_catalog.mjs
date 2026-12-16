@@ -605,7 +605,7 @@ function main() {
     if (!bestName) bestName = `${originName} - ${destName} ${train_type}`;
 
     // Preserve existing audited passing-through traversal ONLY if endpoints & stop count still match
-    let trav = null;
+    let trav;
     if (
       existingTraversal[tn]?.length > stops.length &&
       prev &&

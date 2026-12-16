@@ -309,20 +309,13 @@ async function fetchAllowlistedFeed(feed: (typeof OFFICIAL_NOTICE_FEEDS)[number]
 }
 
 function writeReportAtomic(report: NoticeVerificationReport) {
-  const isReadOnlyRuntime = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   try {
-    if (isReadOnlyRuntime) {
-      fs.writeFileSync('/tmp/notice_verification_report.json', JSON.stringify(report, null, 2), 'utf8');
-      return;
-    }
-    const baseDir = path.join(process.cwd(), 'data', 'processed');
-    const targetPath = path.join(baseDir, 'notice_verification_report.json');
-    if (!targetPath.startsWith(baseDir + path.sep)) return;
+    const targetPath = '/tmp/notice_verification_report.json';
     const tmpPath = `${targetPath}.tmp-${process.pid}-${Date.now()}`;
     fs.writeFileSync(tmpPath, JSON.stringify(report, null, 2), 'utf8');
     fs.renameSync(tmpPath, targetPath);
   } catch (err) {
-    console.warn('[NoticeVerifier] Skipping disk persistence on read-only filesystem:', err);
+    console.warn('[NoticeVerifier] Skipping disk persistence:', err);
   }
 }
 
@@ -344,15 +337,20 @@ export class NoticeVerificationService {
     this.getTrainMap = getTrainMap;
     this.intervalMinutes = intervalMinutes;
 
-    // Load cached report from disk if present so first request is instant
-    const savedPath = path.resolve('data/processed/notice_verification_report.json');
-    if (fs.existsSync(savedPath)) {
+    // Load cached report from /tmp or bundled snapshot so first request is instant
+    const candidates = [
+      '/tmp/notice_verification_report.json',
+      path.resolve('data/processed/notice_verification_report.json')
+    ];
+    for (const savedPath of candidates) {
+      if (!fs.existsSync(savedPath)) continue;
       try {
         const parsed = JSON.parse(fs.readFileSync(savedPath, 'utf8')) as NoticeVerificationReport;
         this.latestReport = parsed;
         this.rebuildFlagIndex(parsed.discrepancies || []);
+        break;
       } catch {
-        // Ignore corrupted cache; initial background run will regenerate
+        // Ignore corrupted cache; try next candidate
       }
     }
   }
@@ -368,11 +366,20 @@ export class NoticeVerificationService {
 
   public startBackgroundScheduler() {
     if (this.timer) return;
-    // Initial non-blocking scan 2 seconds after boot
-    const bootTimer = setTimeout(() => {
-      this.runScan().catch((err) => console.warn('[NoticeVerifier] Initial scan error:', err));
-    }, 2000);
-    bootTimer.unref?.();
+    // Skip redundant boot scan when cached report is already fresh (< intervalMinutes old)
+    const lastCompletedMs = this.latestReport?.completed_at
+      ? Date.parse(this.latestReport.completed_at)
+      : 0;
+    const isFresh =
+      Number.isFinite(lastCompletedMs) &&
+      Date.now() - lastCompletedMs < this.intervalMinutes * 60 * 1000;
+
+    if (!isFresh) {
+      const bootTimer = setTimeout(() => {
+        this.runScan().catch((err) => console.warn('[NoticeVerifier] Initial scan error:', err));
+      }, 4000);
+      bootTimer.unref?.();
+    }
 
     this.timer = setInterval(() => {
       this.runScan().catch((err) => console.warn('[NoticeVerifier] Scheduled scan error:', err));

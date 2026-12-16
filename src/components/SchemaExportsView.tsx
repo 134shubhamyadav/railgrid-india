@@ -1,9 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Copy, Check, FileArchive } from 'lucide-react';
+import { Download, Copy, Check, FileArchive, ExternalLink } from 'lucide-react';
+import { toast } from 'sonner';
+import { SurfaceSecondary } from './ui/card';
+import { StatusBanner } from './ui/status-banner';
+import { REPO_URL } from '../lib/utils';
 import type { OverviewResponse } from '../types/railway';
 
 interface SchemaExportsViewProps {
   overview: OverviewResponse;
+}
+
+type DocTabId =
+  | 'sql'
+  | 'dictionary'
+  | 'readme'
+  | 'source'
+  | 'quality'
+  | 'correction'
+  | 'implementation';
+
+interface ExportArtifactRow {
+  file: string;
+  format: string;
+  records: string;
+  desc: string;
+  primary?: boolean;
+  apiArtifactId?: string;
 }
 
 export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }) => {
@@ -16,21 +38,21 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
     correction_report_md?: string;
     implementation_report_md?: string;
   } | null>(null);
-  const [activeDoc, setActiveDoc] = useState<
-    'sql' | 'dictionary' | 'readme' | 'source' | 'quality' | 'correction' | 'implementation'
-  >('sql');
+  const [activeDoc, setActiveDoc] = useState<DocTabId>('sql');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetch('/api/schema')
-      .then((r) => r.json())
-      .then((j) => setDocs(j))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j) setDocs(j);
+      })
       .catch(() => {});
   }, []);
 
   const q = overview.quality_report;
 
-  const artifacts = [
+  const artifacts: ExportArtifactRow[] = [
     {
       file: 'indian_railways_dataset.zip',
       format: 'ZIP Archive',
@@ -42,7 +64,8 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       file: 'stations.csv',
       format: 'CSV',
       records: `${q.stations.normalized_count.toLocaleString()} rows`,
-      desc: 'Full normalized Indian Railways station master with codes, types, WGS84 coordinates, coordinate quality flags, and verification levels.'
+      desc: 'Full normalized Indian Railways station master with codes, types, WGS84 coordinates, coordinate quality flags, and verification levels.',
+      apiArtifactId: 'stations_csv'
     },
     {
       file: 'stations.geojson',
@@ -54,35 +77,40 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       file: 'stations.json',
       format: 'JSON',
       records: `${q.stations.normalized_count.toLocaleString()} objects`,
-      desc: 'API-ready JSON array of all normalized station master records.'
+      desc: 'API-ready JSON array of all normalized station master records.',
+      apiArtifactId: 'stations_json'
     },
     {
       file: 'railway_zones.csv',
-      format: 'CSV',
+      format: 'CSV / JSON',
       records: `${overview.zones.length} rows`,
-      desc: 'All 18 official Indian Railway zones (including SCoR & Metro Railway Kolkata) plus Konkan Railway Corporation Ltd PSU.'
+      desc: 'All 18 official Indian Railway zones (including SCoR & Metro Railway Kolkata) plus Konkan Railway Corporation Ltd PSU.',
+      apiArtifactId: 'railway_zones_json'
     },
     {
       file: 'railway_divisions.csv',
-      format: 'CSV',
+      format: 'CSV / JSON',
       records: `${overview.divisions.length} rows`,
-      desc: 'Complete Ministry of Railways 68-division roster mapped cleanly to parent railway zones.'
+      desc: 'Complete Ministry of Railways 68-division roster mapped cleanly to parent railway zones.',
+      apiArtifactId: 'railway_divisions_json'
     },
     {
       file: 'trains.csv',
       format: 'CSV',
       records: `${q.trains.normalized_count.toLocaleString()} rows`,
-      desc: 'Train master preserving leading-zero VARCHAR numbers, standardized train types, classes, distances, and source status.'
+      desc: 'Train master preserving leading-zero VARCHAR numbers, standardized train types, classes, distances, and source status.',
+      apiArtifactId: 'trains_csv'
     },
     {
-      file: 'train_scheduled_stops.csv',
-      format: 'CSV',
+      file: 'routes.json.gz',
+      format: 'JSON (gzip)',
       records: `${(
         (q.halt_audit?.origin_nodes || 0) +
         (q.halt_audit?.destination_nodes || 0) +
         (q.halt_audit?.verified_scheduled_halts || 0) || q.schedules.normalized_stop_count
       ).toLocaleString()} rows`,
-      desc: 'Audited scheduled passenger stops ONLY (ORIGIN, SCHEDULED_HALT, DESTINATION) with 24-hour IST timings and boarding_allowed=true.'
+      desc: 'Audited scheduled passenger stops ONLY (ORIGIN, SCHEDULED_HALT, DESTINATION) with 24-hour IST timings and boarding_allowed=true.',
+      apiArtifactId: 'train_routes_json_gz'
     },
     {
       file: 'train_passing_stations.csv',
@@ -94,10 +122,11 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       desc: 'Audited non-stop passing-through stations and operational stops separated from passenger timetables (with verified passing time where recorded).'
     },
     {
-      file: 'train_fares.csv',
-      format: 'CSV',
+      file: 'train_fares.json.gz',
+      format: 'JSON (gzip)',
       records: `${(q.fares?.total_records || 0).toLocaleString()} rows`,
-      desc: 'Validated class-level train fare records with itemized components (Base, Reservation, SF, 5% AC GST, Catering, Total) and explicit fare_type classification.'
+      desc: 'Validated class-level train fare records with itemized components (Base, Reservation, SF, 5% AC GST, Catering, Total) and explicit fare_type classification.',
+      apiArtifactId: 'train_fares_json_gz'
     },
     {
       file: 'data_correction_log.csv',
@@ -106,16 +135,11 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       desc: 'Immutable audit log sample documenting original_value -> corrected_value halt reclassifications and validation rationales.'
     },
     {
-      file: 'train_skipped_stations.csv',
-      format: 'CSV',
-      records: 'Corridor-verified',
-      desc: 'Non-stopping intermediate stations reconstructed from stopping services along verified corridors with confidence metadata.'
-    },
-    {
-      file: 'railway_sections.csv',
-      format: 'CSV',
+      file: 'railway-network-links.geojson.gz',
+      format: 'GeoJSON (gzip)',
       records: `${q.graph.verified_undirected_sections.toLocaleString()} edges`,
-      desc: 'Schedule-verified railway graph sections connecting adjacent station nodes with combined train frequency.'
+      desc: 'Timetable-reconstructed railway graph links connecting adjacent station halts (physical_track_verified: false).',
+      apiArtifactId: 'network_links_geojson_gz'
     },
     {
       file: 'historical_stations.csv',
@@ -124,53 +148,49 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       desc: 'Official legacy-to-modern station code transitions (MGS→DDU, ALD→PRYJ, JHS→VGLJ, HBJ→RKMP, BCT→MMCT, FD→AYC, SMVB).'
     },
     {
-      file: 'data_sources.csv',
-      format: 'CSV',
-      records: `${overview.sources.length} sources`,
-      desc: 'Phase 1 Tier 1–3 source provenance metadata, URLs, accessibility status, and conflict notes.'
-    },
-    {
       file: 'india_states.geojson',
       format: 'GeoJSON (RFC 7946)',
       records: '36 States & UTs',
-      desc: 'Detailed India administrative boundary polygons covering all 28 States and 8 Union Territories in WGS84 with primary railway zone mapping.'
+      desc: 'Detailed India administrative boundary polygons covering all 28 States and 8 Union Territories in WGS84.',
+      apiArtifactId: 'india_states_geojson'
     },
     {
-      file: 'india_districts.geojson',
-      format: 'GeoJSON (RFC 7946)',
+      file: 'india_districts.geojson.gz',
+      format: 'GeoJSON (gzip)',
       records: '737 Districts',
-      desc: 'Complete post-2019 India district administrative boundary polygons across all 36 States & Union Territories in WGS84.'
+      desc: 'Complete post-2019 India district administrative boundary polygons across all 36 States & Union Territories in WGS84.',
+      apiArtifactId: 'india_districts_geojson_gz'
     },
     {
-      file: 'forensic_audit_report.json',
+      file: 'dataset-quality.json',
       format: 'JSON',
-      records: '15-Point Audit',
-      desc: 'Machine-readable forensic audit report documenting exact counts, runtime architecture, feed reachability, fare exclusions, and remediation metrics.'
+      records: '19 Checks',
+      desc: 'Machine-readable dataset validation audit documenting exact bounds, integrity checks, and fare provenance counts.',
+      apiArtifactId: 'dataset_quality_json'
     },
     {
-      file: 'railway_correction_report.md',
-      format: 'Markdown',
-      records: 'Audit Report',
-      desc: 'Complete remediation log of safe verifiable corrections applied without fabricating missing operational data.'
-    },
-    {
-      file: 'railway_implementation_report.md',
-      format: 'Markdown',
-      records: 'Engineering Plan',
-      desc: 'Prioritized 15-point remediation plan with exact files, scripts, functions, datasets, and honest verification boundaries.'
+      file: 'independent-verification.json',
+      format: 'JSON',
+      records: '4 Live Audits',
+      desc: 'Empirical cross-verification audit across Wikidata CC0 coordinates, GeoJSON PIP, 25 hubs, and 118 stratified routes.',
+      apiArtifactId: 'independent_verification_json'
     },
     {
       file: 'railway_schema.sql',
       format: 'PostgreSQL DDL Blueprint',
       records: '35 tables (Export Only)',
-      desc: 'Exportable PostgreSQL 16 + PostGIS 3 DDL blueprint. Current live application runtime is JSON flat-file in-memory backed (PostgreSQL not connected).'
-    },
-    {
-      file: 'README.md',
-      format: 'Markdown',
-      records: 'Documentation',
-      desc: 'Complete dataset documentation, coverage counts, PostGIS import commands, and transparent data limitations.'
+      desc: 'Exportable PostgreSQL 16 + PostGIS 3 DDL blueprint for external deployment.'
     }
+  ];
+
+  const docTabs: Array<{ id: DocTabId; label: string }> = [
+    { id: 'sql', label: 'railway_schema.sql (DDL Blueprint)' },
+    { id: 'quality', label: 'Quality Report' },
+    { id: 'correction', label: 'Correction Report' },
+    { id: 'source', label: 'Source Report' },
+    { id: 'implementation', label: 'Implementation Report' },
+    { id: 'dictionary', label: 'Field Dictionary' },
+    { id: 'readme', label: 'README.md' }
   ];
 
   const activeContent =
@@ -188,99 +208,120 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       ? docs?.correction_report_md
       : docs?.implementation_report_md;
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!activeContent) return;
-    navigator.clipboard.writeText(activeContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(activeContent);
+      setCopied(true);
+      toast.success('Copied blueprint text to clipboard');
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error('Clipboard permission unavailable in this browser context');
+    }
   };
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-white/[0.10]">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
             PostgreSQL + PostGIS DDL Blueprint &amp; Forensic Export Center
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Download normalized datasets, 36-state &amp; 737-district India GeoJSON boundaries, forensic audit reports, or the exportable
-            35-table PostgreSQL 16 / PostGIS 3 DDL blueprint.{' '}
-            <strong className="font-medium text-slate-800">
-              Runtime Disclosure: The running web server loads JSON flat files in memory; PostgreSQL/PostGIS is not live-connected.
-            </strong>
+          <p className="mt-1 text-sm text-[#f5f3ef]/62">
+            Download standalone CSV/JSON/GeoJSON datasets, 36-state &amp; 737-district India boundaries, or inspect the exportable
+            35-table PostgreSQL 16 / PostGIS 3 DDL blueprint.
           </p>
         </div>
         <a
-          href="/api/export/indian_railways_dataset.zip"
-          download
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-blue-700 text-white rounded-md hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap shrink-0"
         >
           <FileArchive className="w-4 h-4" />
-          Download Complete ZIP Archive
+          Open Exports on GitHub
         </a>
       </div>
 
+      <StatusBanner tone="info" title="Runtime Storage Disclosure">
+        The running web server queries SQLite 3 / in-memory indexes loaded from compressed flat files in{' '}
+        <code className="font-mono text-[#e3c28d]">data/processed/</code>. PostgreSQL + PostGIS is provided here solely as
+        an exportable schema blueprint and is not connected at runtime.
+      </StatusBanner>
+
       {/* Downloadable Artifacts Table */}
       <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold text-slate-900">Phase 9. Exportable Dataset Files</h2>
-        <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+        <h2 className="font-serif text-xl font-normal tracking-tight text-[#f5f3ef]">
+          Exportable Dataset Files &amp; Checksums
+        </h2>
+        <SurfaceSecondary className="rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-medium">
+              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
                 <th className="py-2.5 px-4">Filename</th>
                 <th className="py-2.5 px-4">Format</th>
                 <th className="py-2.5 px-4">Scale</th>
                 <th className="py-2.5 px-4">Contents</th>
-                <th className="py-2.5 px-4 text-right">Action</th>
+                <th className="py-2.5 px-4 text-right">Download / Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {artifacts.map((art) => (
-                <tr key={art.file} className={art.primary ? 'bg-blue-50/40' : 'hover:bg-slate-50'}>
-                  <td className="py-2.5 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">
+                <tr key={art.file} className={art.primary ? 'bg-[#e3c28d]/[0.08]' : 'hover:bg-white/[0.03]'}>
+                  <td className="py-2.5 px-4 font-mono font-semibold text-[#f5f3ef] whitespace-nowrap">
                     {art.file}
                   </td>
-                  <td className="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">{art.format}</td>
-                  <td className="py-2.5 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <td className="py-2.5 px-4 font-mono text-[#f5f3ef]/62 whitespace-nowrap">{art.format}</td>
+                  <td className="py-2.5 px-4 font-mono tabular-nums text-[#f5f3ef]/78 whitespace-nowrap">
                     {art.records}
                   </td>
-                  <td className="py-2.5 px-4 text-slate-600 max-w-md">{art.desc}</td>
+                  <td className="py-2.5 px-4 text-[#f5f3ef]/62 max-w-md">{art.desc}</td>
                   <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                    <a
-                      href={`/api/export/${art.file}`}
-                      download
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-200 bg-white hover:border-blue-600 hover:text-blue-700 rounded transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download
-                    </a>
+                    {art.apiArtifactId ? (
+                      <a
+                        href={`/api/v1/datasets/${encodeURIComponent(art.apiArtifactId)}`}
+                        download
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rg-paper-cta rounded-full transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download
+                      </a>
+                    ) : (
+                      <a
+                        href={REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-white/[0.10] bg-[#131419] hover:border-[#e3c28d]/60 hover:text-[#e3c28d] rounded transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        GitHub Repo
+                      </a>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </SurfaceSecondary>
       </section>
 
       {/* Schema & Documentation Code Inspector */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
-            {[
-              { id: 'sql', label: 'railway_schema.sql (DDL Blueprint)' },
-              { id: 'quality', label: 'Quality Report' },
-              { id: 'correction', label: 'Correction Report' },
-              { id: 'source', label: 'Source Report' },
-              { id: 'implementation', label: 'Implementation Report' },
-              { id: 'dictionary', label: 'Field Dictionary' },
-              { id: 'readme', label: 'README.md' }
-            ].map((tab) => (
+          <div
+            role="tablist"
+            aria-label="Schema and documentation inspector"
+            className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-lg overflow-x-auto"
+          >
+            {docTabs.map((tab) => (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={activeDoc === tab.id}
                 type="button"
-                onClick={() => setActiveDoc(tab.id as any)}
+                onClick={() => setActiveDoc(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  activeDoc === tab.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  activeDoc === tab.id ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
                 }`}
               >
                 {tab.label}
@@ -291,14 +332,14 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-200 bg-white rounded-md hover:bg-slate-50 text-slate-700 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-white/[0.10] bg-[#131419] rounded-md hover:bg-white/[0.03] text-[#f5f3ef]/78 whitespace-nowrap shrink-0"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy Contents'}
           </button>
         </div>
 
-        <div className="bg-slate-900 text-slate-100 rounded-lg border border-slate-800 overflow-hidden">
+        <div className="bg-[#050507] text-[#f5f3ef]/88 rounded-xl border border-white/[0.10] overflow-hidden">
           <pre className="p-5 text-xs font-mono leading-relaxed overflow-x-auto max-h-[540px]">
             {activeContent || 'Loading schema and documentation...'}
           </pre>

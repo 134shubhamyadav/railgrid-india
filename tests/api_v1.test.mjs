@@ -41,7 +41,7 @@ test('GET /api/v1 returns discovery index with security and rate-limit headers',
 
   const body = await res.json();
   assert.equal(body.api_version, '1.0.0');
-  assert.equal(body.dataset_version, '2026.12.04');
+  assert.equal(body.dataset_version, '2026.12.15');
   assert.ok(body.endpoints.stations);
 });
 
@@ -136,7 +136,7 @@ test('GET /api/v1/manifest, /quality, /data-sources, /openapi.yaml, and allowlis
   const manRes = await fetch(`${baseUrl}/api/v1/manifest`);
   assert.equal(manRes.status, 200);
   const manBody = await manRes.json();
-  assert.equal(manBody.data.dataset_version, '2026.12.04');
+  assert.equal(manBody.data.dataset_version, '2026.12.15');
   assert.ok(manBody.data.artifact_count >= 10);
 
   const qualRes = await fetch(`${baseUrl}/api/v1/quality`);

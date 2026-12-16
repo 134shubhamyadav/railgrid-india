@@ -1,6 +1,11 @@
 export interface DataSourceItem {
   source_id: string;
   source_name: string;
+  name?: string;
+  role?: string;
+  description?: string;
+  license?: string;
+  redistribution_note?: string;
   source_tier: 1 | 2 | 3;
   source_type: string;
   source_url: string;
@@ -164,6 +169,13 @@ export interface QualityReport {
   };
 }
 
+export interface ForensicAuditReport {
+  audit_date?: string;
+  generated_at?: string;
+  summary?: string;
+  findings?: Array<{ id: string; title: string; detail: string; status: string }>;
+}
+
 export interface TraversalNode {
   seq: number;
   code: string;
@@ -174,8 +186,21 @@ export interface TraversalNode {
   day: number | null;
   dep_day: number | null;
   halt: number | null;
-  status: 'ORIGIN' | 'DESTINATION' | 'SCHEDULED_HALT' | 'PASSING_THROUGH' | 'TECHNICAL_STOP' | 'OPERATIONAL_STOP' | 'TEMPORARY_HALT' | 'UNKNOWN';
-  passage_evidence_tier?: 'SCHEDULED_STOP' | 'OFFICIALLY_VERIFIED_PASSAGE' | 'SOURCE_TIMETABLE_PASSAGE' | 'CORRIDOR_INFERRED' | 'UNKNOWN_PASSAGE';
+  status:
+    | 'ORIGIN'
+    | 'DESTINATION'
+    | 'SCHEDULED_HALT'
+    | 'PASSING_THROUGH'
+    | 'TECHNICAL_STOP'
+    | 'OPERATIONAL_STOP'
+    | 'TEMPORARY_HALT'
+    | 'UNKNOWN';
+  passage_evidence_tier?:
+    | 'SCHEDULED_STOP'
+    | 'OFFICIALLY_VERIFIED_PASSAGE'
+    | 'SOURCE_TIMETABLE_PASSAGE'
+    | 'CORRIDOR_INFERRED'
+    | 'UNKNOWN_PASSAGE';
   supporting_train_count?: number;
   reference_train_number?: string;
   confidence_level?: string;
@@ -214,7 +239,13 @@ export interface TrainFareRecord {
   source_url: string;
   retrieved_at: string;
   verification_status: string;
-  fare_type: 'VERIFIED_OFFICIAL_FARE' | 'VERIFIED_SCHEDULED_FARE' | 'HISTORICAL_FARE' | 'ESTIMATED_FARE' | 'APPROXIMATE_FARE' | 'UNAVAILABLE';
+  fare_type:
+    | 'VERIFIED_OFFICIAL_FARE'
+    | 'VERIFIED_SCHEDULED_FARE'
+    | 'HISTORICAL_FARE'
+    | 'ESTIMATED_FARE'
+    | 'APPROXIMATE_FARE'
+    | 'UNAVAILABLE';
   remarks: string;
 }
 
@@ -234,8 +265,8 @@ export interface AverageFareClassSummary {
 
 export interface CorrectionLogRecord {
   correction_id: string;
+  record_id?: string;
   dataset_name: string;
-  record_id: string;
   train_number: string;
   station_code: string;
   original_value: string;
@@ -246,10 +277,7 @@ export interface CorrectionLogRecord {
   verification_status: string;
 }
 
-export type BookingApplicabilityMode =
-  | 'UNRESERVED_ONLY'
-  | 'FLEXI_FARE_RESERVED'
-  | 'STANDARD_RESERVED';
+export type BookingApplicabilityMode = 'UNRESERVED_ONLY' | 'FLEXI_FARE_RESERVED' | 'STANDARD_RESERVED';
 
 export type ForecastQuota = 'GN' | 'TQ' | 'PT' | 'CURR';
 
@@ -338,7 +366,7 @@ export interface OverviewResponse {
     india_admin_entities_count: number;
     india_districts_count?: number;
   };
-  forensic_audit?: any;
+  forensic_audit?: ForensicAuditReport;
   quality_report: QualityReport;
   sources: DataSourceItem[];
   zones: ZoneItem[];
@@ -374,7 +402,6 @@ export interface StationRecord {
   geodesic_distance_km?: number;
 }
 
-// Compact tuple: [code, name, zone, state, lat, lng, coordStatus, trainCount, verificationStatus]
 export type GeoPointTuple = [string, string, string, string, number, number, string, number, string];
 
 export interface TrainRecord {
@@ -552,6 +579,446 @@ export interface SuburbanIngestionReport {
     suburban_network: string;
     rule_matched: string;
   }>;
+}
+
+/* Journey Planner & Corridor Analysis Types */
+export interface DirectJourneyResult {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  service_type: string;
+  train_status: string;
+  origin_code: string;
+  destination_code: string;
+  boarding_station: string;
+  boarding_name: string;
+  departure_time: string | null;
+  departure_day: number | null;
+  alighting_station: string;
+  alighting_name: string;
+  arrival_time: string | null;
+  arrival_day: number | null;
+  intermediate_stops: number;
+  passing_through_between?: number;
+  estimated_segment_mins: number | null;
+  operating_days: string[];
+  operating_days_status?: string;
+  frequency_hint?: string | null;
+  classes: string[];
+}
+
+export interface TransferJourneyLeg {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  departure: string | null;
+  arrival: string | null;
+  duration_mins: number | null;
+  operating_days: string[];
+}
+
+export interface TransferJourneyResult {
+  transfer_station_code: string;
+  transfer_station_name: string;
+  transfer_wait_mins: number | null;
+  total_journey_mins: number | null;
+  leg1: TransferJourneyLeg;
+  leg2: TransferJourneyLeg;
+}
+
+export interface PassingThroughOption {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  from_status: string;
+  from_time: string | null;
+  to_status: string;
+  to_time: string | null;
+  reason: string;
+}
+
+export interface JourneySearchResponse {
+  from: StationRecord;
+  to: StationRecord;
+  geodesic_km: number | null;
+  requested_weekday: string | null;
+  service_type_filter: string;
+  schedule_status_filter: string;
+  direct_count: number;
+  transfer_count: number;
+  passing_through_non_boarding_count: number;
+  direct: DirectJourneyResult[];
+  transfers: TransferJourneyResult[];
+  passing_through_non_boarding: PassingThroughOption[];
+  average_fares?: {
+    from_code: string;
+    to_code: string;
+    fare_records_matched: number;
+    classes: AverageFareClassSummary[];
+    coverage_note: string;
+  };
+}
+
+export interface CorridorAnalysisNode {
+  corridor_seq: number;
+  code: string;
+  name: string;
+  status: string;
+  boarding_allowed: boolean;
+  arr: string | null;
+  dep: string | null;
+  pass: string | null;
+  day: number | null;
+  halt: number | null;
+  passage_evidence_tier?: string;
+  supporting_train_count?: number;
+  confidence_level?: string;
+}
+
+export interface CorridorAnalysisResponse {
+  train: TrainRecord;
+  from_station: string;
+  to_station: string;
+  summary: {
+    total_corridor_nodes: number;
+    scheduled_halts: number;
+    passing_through_stations: number;
+    operational_or_cabin_stops: number;
+  };
+  nodes: CorridorAnalysisNode[];
+}
+
+export interface RailwaySectionItem {
+  from_code: string;
+  from_name: string;
+  to_code: string;
+  to_name: string;
+  combined_trains: number;
+  sample_trains: string[];
+  section_classification?: string;
+}
+
+export interface JourneyPathStop {
+  seq: number;
+  code: string;
+  name: string;
+  lat: number | null;
+  lng: number | null;
+  arr: string | null;
+  dep: string | null;
+  halt: number | null;
+  day: number | null;
+  is_origin: boolean;
+  is_dest: boolean;
+}
+
+export interface JourneyPathPassingNode {
+  code: string;
+  name: string;
+  lat: number | null;
+  lng: number | null;
+  passing_time: string | null;
+  status: string;
+}
+
+export interface JourneyPathLeg {
+  leg_number: number;
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  from_code: string;
+  from_name: string;
+  to_code: string;
+  to_name: string;
+  vertex_count: number;
+  path_coordinates: Array<[number, number]>;
+  stops: JourneyPathStop[];
+  passing_stations: JourneyPathPassingNode[];
+}
+
+export interface JourneyPathResponse {
+  kind?: 'DIRECT' | 'TRANSFER';
+  geometry_source?: string;
+  physical_track_verified?: boolean;
+  geodesic_km?: number | null;
+  legs?: JourneyPathLeg[];
+  path_coordinates?: Array<[number, number]>;
+}
+
+/* Station Explorer & Scheduled Platform Activity Types */
+export interface StationCongestionHourlyBin {
+  hour: number;
+  label: string;
+  halting_count: number;
+  passing_count: number;
+  origin_dest_count: number;
+  platform_dwell_mins: number;
+}
+
+export interface StationPlatformCongestion {
+  congestion_index: number;
+  congestion_tier: 'SEVERE' | 'HIGH' | 'MODERATE' | 'LOW';
+  peak_hour: number;
+  peak_window_label: string;
+  peak_hour_trains: number;
+  peak_hour_passing: number;
+  peak_hour_dwell_mins: number;
+  quietest_hour: number;
+  quiet_window_label: string;
+  quiet_hour_trains: number;
+  morning_peak_trains: number;
+  evening_peak_trains: number;
+  night_trains: number;
+  estimated_concurrent_platforms_peak: number;
+  hourly_bins: StationCongestionHourlyBin[];
+  methodology_note: string;
+}
+
+export interface StationDossierHaltingTrain {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  origin_code: string;
+  destination_code: string;
+  arrival: string | null;
+  departure: string | null;
+  halt_duration_minutes: number | null;
+  stop_type: string;
+}
+
+export interface StationDossierPassingTrain {
+  train_number: string;
+  train_name: string;
+  train_type: string;
+  origin_code: string;
+  destination_code: string;
+  passing_time: string | null;
+  status: string;
+}
+
+export interface StationDossierConnectedStation {
+  station_code: string;
+  station_name: string;
+  combined_trains: number;
+}
+
+export interface StationDossierResponse {
+  station: StationRecord;
+  renaming_history: StationRenamingItem | null;
+  connected_stations: StationDossierConnectedStation[];
+  halting_trains_count: number;
+  passing_trains_count: number;
+  halting_trains: StationDossierHaltingTrain[];
+  passing_trains: StationDossierPassingTrain[];
+  platform_congestion: StationPlatformCongestion;
+}
+
+/* Live Tracking Types */
+export interface LiveStopState {
+  seq: number;
+  code: string;
+  name: string;
+  lat: number | null;
+  lng: number | null;
+  arr: string | null;
+  dep: string | null;
+  halt: number | null;
+  day: number;
+  state: 'PASSED' | 'CURRENT' | 'NEXT' | 'UPCOMING';
+}
+
+export interface LivePositionSnapshot {
+  tracking_mode_label?: string;
+  ist: {
+    iso: string;
+    date_ist: string;
+    time_ist: string;
+    minutes_since_midnight: number;
+  };
+  progress_pct: number;
+  status_code: string;
+  headline: string;
+  subline: string;
+  current_coords: [number, number] | null;
+  current_station: { code: string; name: string; arr?: string | null; dep?: string | null } | null;
+  next_station: { code: string; name: string; arr?: string | null; dep?: string | null } | null;
+  delay_applied_mins: number;
+  stop_states: LiveStopState[];
+}
+
+export interface LiveTrackingResponse {
+  tracking_mode: 'SCHEDULED_ESTIMATE' | 'LIVE_API_TRACKING';
+  simulated: boolean;
+  start_day_offset: number;
+  train: TrainRecord;
+  position: LivePositionSnapshot;
+  live_api: {
+    provider_configured: boolean;
+    provider_live: boolean;
+    provider_host: string | null;
+    delay_mins: number;
+    current_station_code: string | null;
+    current_station_name: string | null;
+    status_message: string | null;
+    error: string | null;
+  };
+  rail_path: {
+    geometry_source: string;
+    physical_track_verified?: boolean;
+    vertex_count: number;
+    path_coordinates: Array<[number, number]>;
+    stops: Array<{
+      seq: number;
+      code: string;
+      name: string;
+      lat: number;
+      lng: number;
+      arr: string | null;
+      dep: string | null;
+      halt: number | null;
+      day: number;
+    }>;
+    passing_stations: Array<{
+      code: string;
+      name: string;
+      lat: number;
+      lng: number;
+      passing_time: string | null;
+      status: string;
+    }>;
+  };
+  ntes_verify_url: string;
+  data_honesty_notice: string;
+}
+
+export interface GpsSnapResponse {
+  snapped: {
+    latitude: number;
+    longitude: number;
+    distance_to_corridor_km: number;
+    off_corridor: boolean;
+    corridor_progress_pct: number;
+    nearest_station: {
+      code: string;
+      name: string;
+      lat: number;
+      lng: number;
+      arr: string | null;
+      dep: string | null;
+    };
+    next_station: {
+      code: string;
+      name: string;
+      arr: string | null;
+      dep: string | null;
+    } | null;
+    estimated_delay_vs_ist_mins: number | null;
+    speed_kmph: number | null;
+    accuracy_meters: number | null;
+  };
+}
+
+/* Quick Fare Calculator Types */
+export interface QuickFareClassRow {
+  class_code: string;
+  passenger_class: string;
+  base_fare: number;
+  reservation_charge: number;
+  superfast_charge: number;
+  gst_charge: number;
+  quota_adjustment: number;
+  flexi_surge_pct: number;
+  per_passenger_total: number;
+  group_total: number;
+  tatkal_applicable: boolean;
+  flexi_applicable: boolean;
+  fare_basis: string;
+}
+
+export interface QuickFareEstimateResponse {
+  from_station: { code: string; name: string; zone: string | null } | null;
+  to_station: { code: string; name: string; zone: string | null } | null;
+  resolved_distance_km: number;
+  distance_source: 'DIRECT_TRAIN_TIMETABLE' | 'GEODESIC_RAIL_ESTIMATE' | 'MANUAL_INPUT';
+  representative_train: { train_number: string; train_name: string; train_type: string } | null;
+  train_category: string;
+  train_category_label: string;
+  quota: ForecastQuota;
+  passengers: number;
+  days_ahead: number;
+  gst_rate_pct: number;
+  classes: QuickFareClassRow[];
+  methodology_disclosure: string;
+}
+
+/* Manifest, Quality & Verification Response Types for Open Data / Docs */
+export interface ManifestArtifact {
+  id: string;
+  category: string;
+  format: string;
+  record_count: number;
+  api_endpoint: string;
+  description: string;
+  path: string;
+  bytes: number;
+  sha256: string;
+}
+
+export interface DatasetManifestResponse {
+  name: string;
+  dataset_version: string;
+  generated_at: string;
+  repository: string;
+  live_api_base: string;
+  gtfs_status: string;
+  artifact_count: number;
+  artifacts: ManifestArtifact[];
+}
+
+export interface DatasetQualityCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  value: number | string;
+}
+
+export interface DatasetQualityReportResponse {
+  schema_version: string;
+  validation_scope: string;
+  independent_ntes_verification: boolean;
+  validated_at: string;
+  overall_status: string;
+  checks_passed: number;
+  checks_total: number;
+  checks: DatasetQualityCheck[];
+}
+
+export interface IndependentVerificationResponse {
+  completed_at?: string;
+  audited_at?: string;
+  verification_honesty_statement?: string;
+  station_coordinate_verification_wikidata_cc0?: {
+    within_1km_pct: number;
+    within_1km_count: number;
+    matched_in_wikidata: number;
+    median_offset_meters: number;
+  };
+  station_admin_enrichment_pip?: {
+    states_enriched_pip: number;
+    districts_enriched_pip: number;
+    existing_state_pip_agreement_pct: number;
+  };
+  live_hub_roster_verification?: {
+    distinct_live_trains_observed: number;
+    operating_days_pre_repair_match_pct: number;
+    new_2026_trains_hydrated_and_added: number;
+  };
+  live_route_stop_verification?: {
+    zones_covered: number;
+    endpoints_match_pct: number;
+    exact_stop_sequence_pre_repair_match_pct: number;
+    drifted_routes_repaired_from_live: number;
+  };
 }
 
 export function formatMinutes(mins: number | null | undefined): string {

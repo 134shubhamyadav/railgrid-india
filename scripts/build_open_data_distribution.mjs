@@ -18,7 +18,7 @@ const ROOT = process.cwd();
 const PROC_DIR = path.join(ROOT, 'data', 'processed');
 const DS_DIR = path.join(ROOT, 'datasets');
 const WITH_SQLITE = process.argv.includes('--with-sqlite');
-const DATASET_VERSION = '2026.12.04';
+const DATASET_VERSION = '2026.12.15';
 
 const DIRS = [
   'stations',
@@ -322,7 +322,7 @@ async function main() {
         url: 'https://indianrailways.gov.in/',
         retrieval_method: 'Manual verification against published zonal & divisional rosters',
         collection_date: '2026-11-22',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'Public factual government organizational directory',
         redistribution_permission: 'Permitted with attribution (factual identifiers)',
         transformations: 'Normalized zone codes, headquarters, and 68-division hierarchy',
@@ -336,7 +336,7 @@ async function main() {
         url: 'https://pib.gov.in/',
         retrieval_method: 'Public press release verification & allowlisted RSS feed checks',
         collection_date: '2026-11-22',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'Public government press notices (attribution required)',
         redistribution_permission: 'Factual service launch parameters extracted with attribution',
         transformations: 'Extracted inaugural train numbers, routes, and official notices',
@@ -350,7 +350,7 @@ async function main() {
         url: 'https://enquiry.indianrail.gov.in/',
         retrieval_method: 'Manual cross-verification of renamed station codes (2018–2026)',
         collection_date: '2026-11-22',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'Public factual station identifiers',
         redistribution_permission: 'Factual code-mapping references only; live berth/PNR APIs are NOT redistributed',
         transformations: 'Mapped legacy 2016 codes (e.g. MGS, ALD, HBJ) to current codes (DDU, PRYJ, RKMP)',
@@ -378,11 +378,11 @@ async function main() {
         url: 'https://query.wikidata.org/',
         retrieval_method: 'Batched SPARQL API queries for missing station codes',
         collection_date: '2026-11-25',
-        last_update: '2026-11-25',
+        last_update: '2026-12-15',
         license: 'CC0 1.0 Universal (Public Domain Dedication)',
         redistribution_permission: 'Unrestricted (CC0)',
-        transformations: 'Merged 69 verified WGS84 coordinates after India bounding-box validation (6°–38°N, 68°–98°E)',
-        limitations: '173 minor halt stations remain unmapped on Wikidata and are kept null',
+        transformations: 'Merged verified WGS84 coordinates after India bounding-box validation (6°–38°N, 68°–98°E) and audited 300 stratified stations via SPARQL',
+        limitations: `${stations.filter((s) => s.latitude === null || s.longitude === null).length} minor halt stations remain unmapped on Wikidata and are kept null`,
         verification_status: 'CROSS_VERIFIED'
       },
       {
@@ -392,10 +392,10 @@ async function main() {
         url: 'https://github.com/geohacker/india',
         retrieval_method: 'Public GeoJSON boundary compilation simplified to 4-decimal WGS84',
         collection_date: '2026-11-22',
-        last_update: '2026-11-25',
+        last_update: '2026-12-15',
         license: 'Open Data / OSM-derived (ODbL / community attribution required)',
         redistribution_permission: 'Permitted with attribution; administrative boundaries are indicative',
-        transformations: 'Reprojected/validated RFC 7946 [lng, lat] coordinates and gzip-compressed district layer',
+        transformations: 'Reprojected/validated RFC 7946 [lng, lat] coordinates, gzip-compressed district layer, and derived missing station states/districts via exact Point-in-Polygon',
         limitations: 'Indicative digital boundaries for visualization; not official Survey of India legal boundaries',
         verification_status: 'INDICATIVE_BOUNDARY'
       },
@@ -406,10 +406,10 @@ async function main() {
         url: 'https://erail.in/',
         retrieval_method: 'Public HTTP timetable index queries (no login/anti-bot bypass)',
         collection_date: '2026-11-24',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'Third-party public web index — explicit open redistribution license NOT confirmed',
         redistribution_permission: 'FLAGGED FOR LEGAL REVIEW: Treat as reference snapshot; see docs/LICENSE_AND_DATA_USAGE.md',
-        transformations: 'Normalized 24h IST timestamps, decoded 7-bit weekly running masks, repaired reassigned flagship names/types',
+        transformations: 'Normalized 24h IST timestamps, decoded 7-bit weekly running masks, repaired reassigned flagship names/types, and synced live 61-hub rosters + 120-route audits',
         limitations: 'Third-party timetable index may lag same-day NTES diversions or cancellations',
         verification_status: 'CROSS_VERIFIED_2026'
       },
@@ -417,13 +417,13 @@ async function main() {
         source_id: 'SRC_CORRIDOR_INFERENCE_ENGINE',
         name: 'RailGrid India Corridor Passing-Station Inference & Timetable Graph',
         classification: 'Calculated data',
-        url: 'https://github.com/134shubhamyadav/railgrid-india',
+        url: 'https://github.com/134shubhamyadav/railgrid-india-2',
         retrieval_method: 'Deterministic inverted-index corridor analysis across halting services',
         collection_date: '2026-11-25',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'MIT (generated by RailGrid India scripts)',
         redistribution_permission: 'Permitted under MIT subject to upstream timetable provenance',
-        transformations: 'Inferred 699,345 non-halting passing nodes across 10,487 trains and 18,316 station-to-station timetable edges',
+        transformations: `Recomputed non-halting passing nodes across all full-timed trains and ${sections.length.toLocaleString()} station-to-station timetable edges`,
         limitations: 'Inferred passing stations are evidence-backed estimates, not official signalling track logs',
         verification_status: 'INFERRED'
       },
@@ -431,10 +431,10 @@ async function main() {
         source_id: 'SRC_IRCA_DISTANCE_TARIFF_MODEL',
         name: 'IRCA Distance Tariff & 60-Day / Tatkal Dynamic Forecast Model',
         classification: 'Estimated data',
-        url: 'https://github.com/134shubhamyadav/railgrid-india',
+        url: 'https://github.com/134shubhamyadav/railgrid-india-2',
         retrieval_method: 'Algorithmic modeling from published IRCA telescopic slabs, Flexi-Fare rules, and Tatkal caps',
         collection_date: '2026-11-25',
-        last_update: '2026-12-04',
+        last_update: '2026-12-15',
         license: 'MIT',
         redistribution_permission: 'Permitted under MIT with mandatory non-official fare disclaimer',
         transformations: 'Computed base tariff estimates, Flexi-Fare multipliers, Tatkal/Premium Tatkal surcharges, and modeled confirmation probabilities',
@@ -587,7 +587,7 @@ async function main() {
     name: 'RailGrid India Open Dataset Distribution',
     dataset_version: DATASET_VERSION,
     generated_at: generatedAt,
-    repository: 'https://github.com/134shubhamyadav/railgrid-india',
+    repository: 'https://github.com/134shubhamyadav/railgrid-india-2',
     live_api_base: 'https://railgridindia.vercel.app/api/v1',
     gtfs_status:
       'NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.',

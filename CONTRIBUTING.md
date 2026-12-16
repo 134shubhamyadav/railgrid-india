@@ -19,8 +19,8 @@ Thank you for helping make Indian Railways open data more accurate, transparent,
 ## Local Development Workflow
 
 ```bash
-git clone https://github.com/134shubhamyadav/railgrid-india.git
-cd railgrid-india
+git clone https://github.com/134shubhamyadav/railgrid-india-2.git
+cd railgrid-india-2
 npm install
 npm run dev
 ```
@@ -41,4 +41,4 @@ npm test                   # Automated REST API v1 & SDK tests
 
 - **Maintainer:** Shubham Yadav (Mumbai, India)
 - **Email:** shubhamyadavcodes@gmail.com
-- **GitHub:** https://github.com/134shubhamyadav/railgrid-india
+- **GitHub:** https://github.com/134shubhamyadav/railgrid-india-2

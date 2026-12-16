@@ -2,7 +2,6 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
-import JSZip from 'jszip';
 import {
   PHASE1_SOURCE_INVENTORY,
   OFFICIAL_RAILWAY_ZONES,
@@ -24,12 +23,31 @@ import {
   type SuburbanIngestionReport
 } from './server/services/suburbanIngestionService.ts';
 import { NoticeVerificationService } from './server/services/noticeVerificationService.ts';
-import { sqliteRailStore } from './server/services/sqliteRailStore.ts';
+import { sqliteRailStore, type SqliteEngineSummary } from './server/services/sqliteRailStore.ts';
 import {
   computeTrainFareForecast,
   type ForecastQuota
 } from './server/services/fareForecastService.ts';
+import { computeStationPlatformCongestion } from './server/services/stationCongestionService.ts';
+import { computeQuickFareEstimate } from './server/services/quickFareCalculatorService.ts';
+import { handleExportArtifact } from './server/services/exportService.ts';
+import {
+  createLogger,
+  errorHandlerMiddleware,
+  requestIdMiddleware,
+  requestTimingMiddleware
+} from './server/utils/logger.ts';
 import { createApiV1Router } from './server/routes/apiV1Router.ts';
+
+const serverLogger = createLogger('server');
+const STATION_CODE_PARAM_RE = /^[A-Z0-9-]{1,12}$/;
+const TRAIN_NUMBER_PARAM_RE = /^[A-Za-z0-9-]{2,16}$/;
+
+function parseBoundedNumber(raw: unknown, min: number, max: number): number | null {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
 
 interface ProcessedStation {
   station_id: string;
@@ -172,6 +190,7 @@ interface RailwaySection {
 }
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const EAGER_HEAVY_CORRIDORS = process.env.RAILGRID_EAGER_CORRIDORS === 'true';
 const PROCESSED_DIR = path.join(process.cwd(), 'data', 'processed');
 
 function loadProcessedJson<T>(baseName: string): T {
@@ -184,14 +203,15 @@ function loadProcessedJson<T>(baseName: string): T {
 }
 
 // Load normalized datasets into memory for sub-10ms analytical & journey queries
-console.log(`[Server] Loading normalized Indian Railways datasets (serverless=${IS_SERVERLESS})...`);
+serverLogger.info('Loading normalized Indian Railways datasets', { serverless: IS_SERVERLESS });
 const stations: ProcessedStation[] = loadProcessedJson<ProcessedStation[]>('stations');
 const trains: ProcessedTrain[] = loadProcessedJson<ProcessedTrain[]>('trains');
 const routesByTrain: Record<string, RouteStop[]> = loadProcessedJson<Record<string, RouteStop[]>>('routes');
 const traversalByTrain: Record<string, TraversalNode[]> = (() => {
-  // On Vercel serverless (1024 MB RAM cap), avoid holding 699k passing nodes eagerly in RAM;
-  // use scheduled stops for traversal and dynamic computeSkippedStationsForTrain() on demand.
-  if (!IS_SERVERLESS) {
+  // Keep startup fast (<3s) and RAM compact (~450 MB instead of ~1.7 GB) by default;
+  // scheduled stops populate traversalByTrain while computeSkippedStationsForTrain() computes
+  // passing stations dynamically on demand. Set RAILGRID_EAGER_CORRIDORS=true to preload 292 MB JSON.
+  if (!IS_SERVERLESS && EAGER_HEAVY_CORRIDORS) {
     const gzPath = path.join(PROCESSED_DIR, 'route_traversal.json.gz');
     const plainPath = path.join(PROCESSED_DIR, 'route_traversal.json');
     if (fs.existsSync(gzPath)) {
@@ -222,9 +242,10 @@ const traversalByTrain: Record<string, TraversalNode[]> = (() => {
 const trainFares: TrainFareRecord[] = loadProcessedJson<TrainFareRecord[]>('train_fares');
 const correctionLog: { summary: any; sample_records: any[] } = loadProcessedJson<{ summary: any; sample_records: any[] }>('correction_log');
 const sections: RailwaySection[] = loadProcessedJson<RailwaySection[]>('sections');
-const precomputedSkipped: Record<string, any[]> = IS_SERVERLESS
-  ? {}
-  : loadProcessedJson<Record<string, any[]>>('skipped_stations');
+const precomputedSkipped: Record<string, any[]> =
+  !IS_SERVERLESS && EAGER_HEAVY_CORRIDORS
+    ? loadProcessedJson<Record<string, any[]>>('skipped_stations')
+    : {};
 const qualityReport: any = loadProcessedJson<any>('quality_report');
 const forensicAuditReport: any = fs.existsSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'))
   ? JSON.parse(fs.readFileSync(path.join(PROCESSED_DIR, 'forensic_audit_report.json'), 'utf8'))
@@ -239,10 +260,18 @@ const indiaDistrictsGzBuffer: Buffer | null = fs.existsSync(indiaDistrictsGzPath
 const indiaDistrictsGeoJson: any = indiaDistrictsGzBuffer
   ? JSON.parse(zlib.gunzipSync(indiaDistrictsGzBuffer).toString('utf8'))
   : null;
+const indiaRailLinksGzPath = path.join(process.cwd(), 'datasets', 'railway-tracks', 'railway-network-links.geojson.gz');
+const indiaRailLinksGzBuffer: Buffer | null = fs.existsSync(indiaRailLinksGzPath)
+  ? fs.readFileSync(indiaRailLinksGzPath)
+  : null;
+const indiaRailLinksGeoJson: any = indiaRailLinksGzBuffer
+  ? JSON.parse(zlib.gunzipSync(indiaRailLinksGzBuffer).toString('utf8'))
+  : null;
 
-// Load actual multi-vertex GeoJSON LineString rail geometries from raw DataMeet trains.json when available locally
+// Multi-vertex GeoJSON LineString rail geometries (hydrated asynchronously right after server listen)
 const trainLineStringByNumber = new Map<string, Array<[number, number]>>();
-if (!IS_SERVERLESS) {
+function hydrateRawLineStrings() {
+  if (IS_SERVERLESS || trainLineStringByNumber.size > 0) return;
   try {
     const rawTrainsPath = path.join(process.cwd(), 'data', 'raw', 'trains.json');
     if (fs.existsSync(rawTrainsPath)) {
@@ -260,41 +289,40 @@ if (!IS_SERVERLESS) {
           if (latLngs.length > 1) trainLineStringByNumber.set(num, latLngs);
         }
       }
-      console.log(`[Server] Loaded ${trainLineStringByNumber.size} multi-vertex rail LineString geometries.`);
+      serverLogger.info('Loaded multi-vertex rail LineString geometries', {
+        count: trainLineStringByNumber.size
+      });
     }
   } catch (err) {
-    console.warn('[Server] Could not load raw LineString geometries; falling back to station-sequence paths.', err);
+    serverLogger.warn('Could not load raw LineString geometries; falling back to station-sequence paths', {
+      error: err instanceof Error ? err.message : String(err)
+    });
   }
 }
 
-// Hydrate in-process SQLite 3 relational database on dedicated Node servers (skipped on Vercel serverless to stay well under 1024 MB RAM)
-const sqliteSummary = IS_SERVERLESS
-  ? {
-      active: false,
-      engine: 'Serverless Compact In-Memory Index (Vercel)',
-      tables: {
-        stations: stations.length,
-        trains: trains.length,
-        route_stops: Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0),
-        train_fares: trainFares.length,
-        sections: sections.length
-      },
-      indexes: 6,
-      total_rows:
-        stations.length +
-        trains.length +
-        Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0) +
-        trainFares.length +
-        sections.length,
-      load_time_ms: 0
-    }
-  : sqliteRailStore.init({
-      stations,
-      trains,
-      routesByTrain,
-      trainFares,
-      sections
-    });
+// In-process SQLite 3 relational summary (hydrated right after port 3000 opens so startup is instant)
+const totalRouteStopsCount = Object.values(routesByTrain).reduce((acc, s) => acc + s.length, 0);
+let sqliteSummary: SqliteEngineSummary = {
+  active: false,
+  engine: IS_SERVERLESS
+    ? 'Serverless Compact In-Memory Index (Vercel)'
+    : 'In-Memory Index (SQLite 3 hydrating...)',
+  tables: {
+    stations: stations.length,
+    trains: trains.length,
+    route_stops: totalRouteStopsCount,
+    train_fares: trainFares.length,
+    sections: sections.length
+  },
+  indexes: 6,
+  total_rows:
+    stations.length +
+    trains.length +
+    totalRouteStopsCount +
+    trainFares.length +
+    sections.length,
+  load_time_ms: 0
+};
 
 // Build fast in-memory indexes
 const stationByCode = new Map<string, ProcessedStation>();
@@ -308,7 +336,7 @@ let latestSuburbanReport: SuburbanIngestionReport = (() => {
   const hasLocalSuburban = trains.some((t) => t.service_type === 'LOCAL_SUBURBAN');
   const saved = loadSavedSuburbanReport();
   if (hasLocalSuburban && saved) return saved;
-  console.log('[Server] Running initial automated LOCAL_SUBURBAN schedule separation scan...');
+  serverLogger.info('Running initial automated LOCAL_SUBURBAN schedule separation scan');
   return runSuburbanIngestionScan(trains, qualityReport, !IS_SERVERLESS);
 })();
 
@@ -428,23 +456,6 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function csvEscape(val: unknown): string {
-  if (val === null || val === undefined) return '';
-  const str = typeof val === 'object' ? JSON.stringify(val) : String(val);
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
-
-function toCsv(headers: string[], rows: Array<Record<string, unknown>>): string {
-  const lines = [headers.join(',')];
-  for (const r of rows) {
-    lines.push(headers.map((h) => csvEscape(r[h])).join(','));
-  }
-  return lines.join('\n');
 }
 
 // Dynamically compute corridor-verified skipped stations for any train
@@ -595,12 +606,17 @@ function resolveWeekdayFromDate(dateStr: string): string | null {
 const distinctStates = Array.from(new Set(stations.map((s) => s.state).filter(Boolean) as string[])).sort();
 const distinctTrainTypes = Object.keys(qualityReport.trains.type_distribution || {}).sort();
 
-console.log(
-  `[Server] Loaded ${stations.length} stations, ${trains.length} trains, ${sections.length} railway sections, ${trainFares.length} fare records.`
-);
+serverLogger.info('Indian Railways normalized datasets ready', {
+  stations: stations.length,
+  trains: trains.length,
+  sections: sections.length,
+  fares: trainFares.length
+});
 
 export const app = express();
 app.disable('x-powered-by');
+app.use(requestIdMiddleware);
+app.use(requestTimingMiddleware);
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -630,6 +646,31 @@ app.use(
 );
 
 function registerApiRoutes() {
+  // 0. Health & Readiness Endpoints
+  const healthHandler = (_req: express.Request, res: express.Response) => {
+    const datasetLoaded = stations.length > 0 && trains.length > 0;
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(datasetLoaded ? 200 : 503).json({
+      status: datasetLoaded ? 'ok' : 'degraded',
+      service: 'railgrid-india',
+      version: '2.1.0',
+      uptime_seconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+      serverless: IS_SERVERLESS,
+      sqlite_active: sqliteSummary.active,
+      dataset_loaded: datasetLoaded,
+      counts: {
+        stations: stations.length,
+        trains: trains.length,
+        sections: sections.length,
+        fares: trainFares.length
+      }
+    });
+  };
+  app.get('/health', healthHandler);
+  app.get('/healthz', healthHandler);
+  app.get('/api/health', healthHandler);
+
   // 1. Overview & Inventory
   app.get('/api/overview', (_req, res) => {
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
@@ -724,6 +765,22 @@ function registerApiRoutes() {
     return res.json(indiaDistrictsGeoJson);
   });
 
+  // 1d. India-Only Verified Railway Corridor Links GeoJSON (18,288 station-to-station segments, pre-gzipped)
+  app.get('/api/geo/india-rail-network', (req, res) => {
+    if (!indiaRailLinksGeoJson || !indiaRailLinksGzBuffer) {
+      return res.status(404).json({ error: 'India rail network GeoJSON is not available on disk.' });
+    }
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    if (acceptEnc.includes('gzip')) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      return res.send(indiaRailLinksGzBuffer);
+    }
+    return res.json(indiaRailLinksGeoJson);
+  });
+
   // 2. Paginated & Filterable Station Master
   app.get('/api/stations', (req, res) => {
     const q = String(req.query.q || '').trim().toLowerCase();
@@ -790,11 +847,13 @@ function registerApiRoutes() {
 
   // 4. Geospatial Proximity Search (Haversine WGS84 — explicitly distinct from track distance)
   app.get('/api/stations/nearby', (req, res) => {
-    const lat = Number(req.query.lat);
-    const lng = Number(req.query.lng);
+    const lat = parseBoundedNumber(req.query.lat, -90, 90);
+    const lng = parseBoundedNumber(req.query.lng, -180, 180);
     const radiusKm = Math.min(250, Math.max(1, Number(req.query.radiusKm) || 35));
-    if (Number.isNaN(lat) || Number.isNaN(lng)) {
-      return res.status(400).json({ error: 'Valid numeric lat and lng query parameters are required.' });
+    if (lat === null || lng === null) {
+      return res.status(400).json({
+        error: 'Valid numeric WGS84 lat (-90..90) and lng (-180..180) query parameters are required.'
+      });
     }
     const matches = [];
     for (const s of stations) {
@@ -819,6 +878,9 @@ function registerApiRoutes() {
   // 5. Station Master Dossier (Halting Trains + Connected Graph Sections)
   app.get('/api/stations/:code', (req, res) => {
     const code = String(req.params.code || '').toUpperCase().trim();
+    if (!STATION_CODE_PARAM_RE.test(code)) {
+      return res.status(400).json({ error: 'Invalid station code format.' });
+    }
     const st = stationByCode.get(code);
     if (!st) return res.status(404).json({ error: `Station code "${code}" not found in master catalog.` });
 
@@ -891,6 +953,12 @@ function registerApiRoutes() {
 
     const renameLink = VERIFIED_STATION_RENAMINGS.find((r) => r.old_code === code || r.new_code === code) || null;
 
+    const platformCongestion = computeStationPlatformCongestion(
+      haltingTrains,
+      passingTrains,
+      st.passing_train_count
+    );
+
     res.json({
       station: st,
       passenger_boarding_eligible: isPassengerBoardingStation(code),
@@ -899,7 +967,8 @@ function registerApiRoutes() {
       halting_trains: haltingTrains.slice(0, 200),
       passing_train_count: passingTrains.length,
       passing_trains: passingTrains.slice(0, 200),
-      connected_sections: connectedEdges.slice(0, 40)
+      connected_sections: connectedEdges.slice(0, 40),
+      platform_congestion: platformCongestion
     });
   });
 
@@ -963,6 +1032,9 @@ function registerApiRoutes() {
   const liveHydrateInFlight = new Set<string>();
   app.get('/api/trains/:number', async (req, res) => {
     const tNum = String(req.params.number || '').trim();
+    if (!TRAIN_NUMBER_PARAM_RE.test(tNum)) {
+      return res.status(400).json({ error: 'Invalid train number format.' });
+    }
     const tr = trainByNumber.get(tNum);
     if (!tr) return res.status(404).json({ error: `Train number "${tNum}" not found.` });
 
@@ -1189,6 +1261,9 @@ function registerApiRoutes() {
   // 7b. Dynamic Booking-Window, Flexi-Fare, Tatkal Surge & Seat Confirmation Forecast
   app.get('/api/trains/:number/fare-forecast', (req, res) => {
     const tNum = String(req.params.number || '').trim();
+    if (!TRAIN_NUMBER_PARAM_RE.test(tNum)) {
+      return res.status(400).json({ error: 'Invalid train number format.' });
+    }
     const tr = trainByNumber.get(tNum);
     if (!tr) return res.status(404).json({ error: `Train "${tNum}" not found.` });
 
@@ -1227,6 +1302,44 @@ function registerApiRoutes() {
     });
 
     res.json(forecast);
+  });
+
+  // 7c. Quick Multi-Class Fare Estimation Calculator (IRCA 2026 Tariff Slabs + Real Corridor Distance Lookup)
+  app.get('/api/fares/quick-estimate', (req, res) => {
+    const fromCode = String(req.query.from || '').toUpperCase().trim();
+    const toCode = String(req.query.to || '').toUpperCase().trim();
+    if ((fromCode && !STATION_CODE_PARAM_RE.test(fromCode)) || (toCode && !STATION_CODE_PARAM_RE.test(toCode))) {
+      return res.status(400).json({ error: 'Invalid station code format in fare estimate query.' });
+    }
+    const manualDist = Number(req.query.distanceKm);
+    const category = String(req.query.category || 'SUPERFAST').toUpperCase().trim();
+    const rawQuota = String(req.query.quota || 'GN').toUpperCase().trim();
+    const quota: ForecastQuota =
+      rawQuota === 'TQ' || rawQuota === 'PT' || rawQuota === 'CURR' ? rawQuota : 'GN';
+    const passengers = Math.min(6, Math.max(1, Math.round(Number(req.query.passengers) || 1)));
+    const daysAhead = Math.min(60, Math.max(0, Math.round(Number(req.query.daysAhead) || 60)));
+
+    const estimate = computeQuickFareEstimate(
+      {
+        fromCode,
+        toCode,
+        manualDist,
+        manualOverride: req.query.manualOverride === 'true',
+        category,
+        quota,
+        passengers,
+        daysAhead
+      },
+      {
+        stationByCode,
+        trainByNumber,
+        trainsAtStation,
+        routesByTrain,
+        expandStationAliases,
+        haversineKm
+      }
+    );
+    res.json(estimate);
   });
 
   // 8. Journey Planner & Multi-Train Interchange Finder (Strict Passenger Boarding Validation + Date + Fares + Passing-Through Separation)
@@ -2577,325 +2690,36 @@ function registerApiRoutes() {
   // 11. Real Downloadable Exports (CSV, JSON, GeoJSON, SQL, MD, ZIP)
   app.get('/api/export/:artifact', async (req, res) => {
     const artifact = String(req.params.artifact || '');
-
-    const makeStationsCsv = () =>
-      toCsv(
-        [
-          'station_id', 'station_code', 'station_code_status', 'successor_code', 'station_name',
-          'station_type', 'station_status', 'latitude', 'longitude', 'coordinate_status',
-          'state', 'railway_zone_code', 'railway_division_name', 'junction_status',
-          'station_timezone', 'scheduled_train_count', 'source_id', 'verification_status',
-          'data_verified_at', 'remarks'
-        ],
-        stations as any
-      );
-
-    const makeStationsGeoJson = () => ({
-      type: 'FeatureCollection',
-      name: 'indian_railways_stations_wgs84',
-      crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:OGC:1.3:CRS84' } },
-      features: stations
-        .filter((s) => s.latitude !== null && s.longitude !== null)
-        .map((s) => ({
-          type: 'Feature',
-          properties: {
-            station_id: s.station_id,
-            station_code: s.station_code,
-            station_name: s.station_name,
-            station_type: s.station_type,
-            zone: s.railway_zone_code,
-            division: s.railway_division_name,
-            state: s.state,
-            status: s.station_status,
-            coordinate_status: s.coordinate_status,
-            verification_status: s.verification_status,
-            source_id: s.source_id
-          },
-          geometry: {
-            type: 'Point',
-            // Strict RFC 7946 GeoJSON order: [longitude, latitude]
-            coordinates: [s.longitude, s.latitude]
-          }
-        }))
-    });
-
-    const makeZonesCsv = () =>
-      toCsv(
-        ['zone_id', 'zone_code', 'zone_name', 'entity_type', 'headquarters', 'official_website', 'division_count', 'source', 'verification_status', 'remarks'],
-        OFFICIAL_RAILWAY_ZONES as any
-      );
-
-    const makeDivisionsCsv = () =>
-      toCsv(
-        ['division_id', 'division_code', 'division_name', 'zone_id', 'zone_code', 'headquarters', 'official_website', 'source', 'verification_status'],
-        OFFICIAL_RAILWAY_DIVISIONS as any
-      );
-
-    const makeTrainsCsv = () =>
-      toCsv(
-        [
-          'train_id', 'train_number', 'train_name', 'source_classification', 'train_type',
-          'service_type', 'suburban_network', 'train_status', 'origin_code', 'origin_name', 'destination_code',
-          'destination_name', 'zone_code', 'departure_time', 'arrival_time', 'total_distance_km',
-          'total_travel_mins', 'stop_count', 'return_train', 'classes', 'operating_days',
-          'source_id', 'verified_at', 'verification_status', 'remarks'
-        ],
-        trains as any
-      );
-
-    const makeSectionsCsv = () =>
-      toCsv(['from', 'to', 'combined_trains', 'sample_trains'], sections as any);
-
-    const makeSkippedCsv = () => {
-      const flat = Object.values(precomputedSkipped).flat();
-      return toCsv(
-        [
-          'train_number', 'station_code', 'station_name', 'railway_section', 'sequence_on_corridor',
-          'nearest_previous_halt_station', 'nearest_next_halt_station', 'passage_status',
-          'inference_method', 'confidence_level', 'source_id', 'verification_status', 'remarks'
-        ],
-        flat
-      );
-    };
-
-    const makeSourcesCsv = () =>
-      toCsv(
-        [
-          'source_id', 'source_name', 'source_tier', 'source_type', 'source_url',
-          'date_accessed', 'date_published', 'data_retrieval_method', 'source_reliability',
-          'accessibility_status', 'verification_status', 'coverage_estimate', 'limitations', 'conflict_notes'
-        ],
-        PHASE1_SOURCE_INVENTORY as any
-      );
-
-    const makeHistoricalStationsCsv = () =>
-      toCsv(
-        ['old_code', 'old_name', 'new_code', 'new_name', 'state', 'zone_code', 'division_name', 'latitude', 'longitude', 'change_reason', 'effective_year', 'source', 'verification_status'],
-        VERIFIED_STATION_RENAMINGS as any
-      );
-
-    const makeSampleStopsCsv = () => {
-      const rows: any[] = [];
-      const fullExport = artifact === 'train_route_stops.csv' || artifact === 'train_scheduled_stops.csv';
-      const limitTrains = fullExport ? Object.keys(routesByTrain) : Object.keys(routesByTrain).slice(0, 300);
-      for (const tNum of limitTrains) {
-        const stops = routesByTrain[tNum] || [];
-        for (const st of stops) {
-          rows.push({
-            train_number: tNum,
-            route_sequence: st.seq,
-            corridor_sequence: st.corridor_seq ?? st.seq,
-            station_code: st.code,
-            station_name: st.name,
-            stop_type: st.type,
-            scheduled_arrival: st.arr,
-            scheduled_departure: st.dep,
-            scheduled_arrival_day_offset: st.day,
-            scheduled_departure_day_offset: st.dep_day,
-            halt_duration_minutes: st.halt,
-            boarding_allowed: true
-          });
-        }
-      }
-      return toCsv(
-        [
-          'train_number', 'route_sequence', 'corridor_sequence', 'station_code', 'station_name', 'stop_type',
-          'scheduled_arrival', 'scheduled_departure', 'scheduled_arrival_day_offset',
-          'scheduled_departure_day_offset', 'halt_duration_minutes', 'boarding_allowed'
-        ],
-        rows
-      );
-    };
-
-    const makePassingStationsCsv = (maxRows: number) => {
-      const rows: any[] = [];
-      for (const [tNum, nodes] of Object.entries(traversalByTrain)) {
-        for (const n of nodes) {
-          if (n.status === 'PASSING_THROUGH' || n.status === 'OPERATIONAL_STOP') {
-            rows.push({
-              train_number: tNum,
-              corridor_sequence: n.seq,
-              station_code: n.code,
-              station_name: n.name,
-              passing_time: n.pass,
-              day_offset: n.day,
-              station_status: n.status,
-              boarding_allowed: false
-            });
-            if (rows.length >= maxRows) break;
-          }
-        }
-        if (rows.length >= maxRows) break;
-      }
-      return toCsv(
-        ['train_number', 'corridor_sequence', 'station_code', 'station_name', 'passing_time', 'day_offset', 'station_status', 'boarding_allowed'],
-        rows
-      );
-    };
-
-    const makeFaresCsv = () =>
-      toCsv(
-        [
-          'fare_record_id', 'train_number', 'train_name', 'origin_station_code', 'origin_station_name',
-          'destination_station_code', 'destination_station_name', 'journey_distance_km',
-          'passenger_class', 'class_code', 'fare_category', 'base_fare', 'reservation_charge',
-          'superfast_charge', 'supplementary_charge', 'catering_charge', 'other_mandatory_charges',
-          'total_fare', 'fare_currency', 'passenger_type', 'quota', 'fare_effective_from',
-          'fare_effective_to', 'fare_date', 'source', 'source_url', 'retrieved_at',
-          'verification_status', 'fare_type', 'remarks'
-        ],
-        trainFares as any
-      );
-
-    const makeCorrectionLogCsv = () =>
-      toCsv(
-        [
-          'correction_id', 'dataset_name', 'record_id', 'train_number', 'station_code',
-          'original_value', 'corrected_value', 'correction_reason', 'correction_source',
-          'correction_date', 'verification_status'
-        ],
-        (correctionLog.sample_records || []) as any
-      );
-
+    if (!/^[a-zA-Z0-9._-]+$/.test(artifact)) {
+      return res.status(400).json({ error: 'Invalid export artifact name.' });
+    }
     try {
-      switch (artifact) {
-        case 'stations.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="stations.csv"');
-          return res.send(makeStationsCsv());
-        case 'stations.json':
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="stations.json"');
-          return res.send(JSON.stringify(stations, null, 2));
-        case 'stations.geojson':
-          res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="stations.geojson"');
-          return res.send(JSON.stringify(makeStationsGeoJson()));
-        case 'railway_zones.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_zones.csv"');
-          return res.send(makeZonesCsv());
-        case 'railway_divisions.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_divisions.csv"');
-          return res.send(makeDivisionsCsv());
-        case 'trains.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="trains.csv"');
-          return res.send(makeTrainsCsv());
-        case 'train_route_stops.csv':
-        case 'train_scheduled_stops.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', `attachment; filename="${artifact}"`);
-          return res.send(makeSampleStopsCsv());
-        case 'train_passing_stations.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="train_passing_stations.csv"');
-          return res.send(makePassingStationsCsv(100000));
-        case 'train_fares.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="train_fares.csv"');
-          return res.send(makeFaresCsv());
-        case 'data_correction_log.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="data_correction_log.csv"');
-          return res.send(makeCorrectionLogCsv());
-        case 'train_skipped_stations.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="train_skipped_stations.csv"');
-          return res.send(makeSkippedCsv());
-        case 'railway_sections.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_sections.csv"');
-          return res.send(makeSectionsCsv());
-        case 'data_sources.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="data_sources.csv"');
-          return res.send(makeSourcesCsv());
-        case 'historical_stations.csv':
-          res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="historical_stations.csv"');
-          return res.send(makeHistoricalStationsCsv());
-        case 'railway_schema.sql':
-          res.setHeader('Content-Type', 'application/sql; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_schema.sql"');
-          return res.send(RAILWAY_SCHEMA_SQL);
-        case 'railway_data_quality_report.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_data_quality_report.md"');
-          return res.send(buildQualityReportMd(qualityReport, forensicAuditReport));
-        case 'railway_correction_report.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_correction_report.md"');
-          return res.send(buildCorrectionReportMd(correctionLog));
-        case 'railway_implementation_report.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_implementation_report.md"');
-          return res.send(buildImplementationReportMd(qualityReport, forensicAuditReport));
-        case 'forensic_audit_report.json':
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="forensic_audit_report.json"');
-          return res.json(forensicAuditReport || {});
-        case 'india_states.geojson':
-          res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="india_states.geojson"');
-          return res.json(indiaStatesGeoJson || { type: 'FeatureCollection', features: [] });
-        case 'india_districts.geojson':
-          res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="india_districts.geojson"');
-          return res.json(indiaDistrictsGeoJson || { type: 'FeatureCollection', features: [] });
-        case 'railway_source_report.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_source_report.md"');
-          return res.send(buildSourceReportMd(forensicAuditReport));
-        case 'railway_dataset_dictionary.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="railway_dataset_dictionary.md"');
-          return res.send(buildDictionaryMd());
-        case 'README.md':
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-          res.setHeader('Content-Disposition', 'attachment; filename="README.md"');
-          return res.send(buildReadmeMd(qualityReport));
-        case 'indian_railways_dataset.zip': {
-          const zip = new JSZip();
-          const folder = zip.folder('railway_dataset')!;
-          folder.file('stations.csv', makeStationsCsv());
-          folder.file('stations.geojson', JSON.stringify(makeStationsGeoJson()));
-          if (indiaStatesGeoJson) {
-            folder.file('india_states.geojson', JSON.stringify(indiaStatesGeoJson));
-          }
-          if (indiaDistrictsGeoJson) {
-            folder.file('india_districts.geojson', JSON.stringify(indiaDistrictsGeoJson));
-          }
-          folder.file('railway_zones.csv', makeZonesCsv());
-          folder.file('railway_divisions.csv', makeDivisionsCsv());
-          folder.file('trains.csv', makeTrainsCsv());
-          folder.file('train_scheduled_stops_sample.csv', makeSampleStopsCsv());
-          folder.file('train_passing_stations_sample.csv', makePassingStationsCsv(25000));
-          folder.file('train_fares.csv', makeFaresCsv());
-          folder.file('data_correction_log.csv', makeCorrectionLogCsv());
-          folder.file('train_skipped_stations.csv', makeSkippedCsv());
-          folder.file('railway_sections.csv', makeSectionsCsv());
-          folder.file('data_sources.csv', makeSourcesCsv());
-          folder.file('historical_stations.csv', makeHistoricalStationsCsv());
-          folder.file('railway_schema.sql', RAILWAY_SCHEMA_SQL);
-          folder.file('railway_dataset_dictionary.md', buildDictionaryMd());
-          folder.file('railway_data_quality_report.md', buildQualityReportMd(qualityReport, forensicAuditReport));
-          folder.file('railway_correction_report.md', buildCorrectionReportMd(correctionLog));
-          folder.file('railway_implementation_report.md', buildImplementationReportMd(qualityReport, forensicAuditReport));
-          folder.file('railway_source_report.md', buildSourceReportMd(forensicAuditReport));
-          folder.file('forensic_audit_report.json', JSON.stringify(forensicAuditReport || {}, null, 2));
-          folder.file('README.md', buildReadmeMd(qualityReport));
-          const buf = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 6 } });
-          res.setHeader('Content-Type', 'application/zip');
-          res.setHeader('Content-Disposition', 'attachment; filename="indian_railways_dataset.zip"');
-          return res.send(buf);
-        }
-        default:
-          return res.status(404).json({ error: `Unknown export artifact: ${artifact}` });
-      }
+      return await handleExportArtifact(
+        artifact,
+        {
+          stations,
+          trains,
+          sections,
+          routesByTrain,
+          traversalByTrain,
+          trainFares,
+          correctionLog,
+          qualityReport,
+          forensicAuditReport,
+          indiaStatesGeoJson,
+          indiaDistrictsGeoJson,
+          getSkippedStationsMap: () =>
+            Object.keys(precomputedSkipped).length > 0
+              ? precomputedSkipped
+              : loadProcessedJson<Record<string, any[]>>('skipped_stations')
+        },
+        res
+      );
     } catch (err) {
-      console.error('[Export Error]', err);
+      serverLogger.error('Dataset export failed', {
+        artifact,
+        error: err instanceof Error ? err.message : String(err)
+      });
       return res.status(500).json({ error: 'Failed to generate dataset export.' });
     }
   });
@@ -2945,7 +2769,9 @@ function registerApiRoutes() {
         discrepancies: report.discrepancies.slice(0, 150)
       });
     } catch (err) {
-      console.error('[NoticeVerifier] Manual scan failed:', err);
+      serverLogger.error('Manual notice verification scan failed', {
+        error: err instanceof Error ? err.message : String(err)
+      });
       res.status(500).json({ error: 'Failed to execute official notice verification scan.' });
     }
   });
@@ -2960,10 +2786,14 @@ function registerApiRoutes() {
       latestSuburbanReport = runSuburbanIngestionScan(trains, qualityReport, !IS_SERVERLESS);
       res.json(latestSuburbanReport);
     } catch (err) {
-      console.error('[SuburbanIngest] Automated scan failed:', err);
+      serverLogger.error('Automated suburban schedule ingestion failed', {
+        error: err instanceof Error ? err.message : String(err)
+      });
       res.status(500).json({ error: 'Failed to execute automated suburban schedule ingestion.' });
     }
   });
+
+  app.use(errorHandlerMiddleware);
 }
 
 registerApiRoutes();
@@ -2974,7 +2804,7 @@ async function startLocalServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa'
     });
     app.use(vite.middlewares);
@@ -2988,7 +2818,26 @@ async function startLocalServer() {
 
   const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] RailGrid India running on http://0.0.0.0:${PORT}`);
+    serverLogger.info('RailGrid India server listening', { url: `http://0.0.0.0:${PORT}`, port: PORT });
+
+    // Hydrate SQLite 3 relational index & multi-vertex rail geometries right after port 3000 is open
+    const hydrateTimer = setTimeout(() => {
+      try {
+        sqliteSummary = sqliteRailStore.init({
+          stations,
+          trains,
+          routesByTrain,
+          trainFares,
+          sections
+        });
+      } catch (err) {
+        serverLogger.warn('Deferred SQLite hydration skipped', {
+          error: err instanceof Error ? err.message : String(err)
+        });
+      }
+      hydrateRawLineStrings();
+    }, 150);
+    hydrateTimer.unref?.();
   });
 }
 

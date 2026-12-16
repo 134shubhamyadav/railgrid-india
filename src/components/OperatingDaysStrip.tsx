@@ -31,14 +31,14 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
   if (!hasVerifiedDays) {
     if (operatingDaysStatus === 'NUMBER_REASSIGNED_IN_2026') {
       return (
-        <span className="font-mono text-[11px] text-amber-700">
+        <span className="font-mono text-[11px] text-[#e3c28d]">
           {compact ? 'No. reassigned (2026)' : '2016 train number reassigned to another route in 2026'}
         </span>
       );
     }
     if (operatingDaysStatus === 'DISCONTINUED_OR_RENUMBERED_SINCE_2016') {
       return (
-        <span className="font-mono text-[11px] text-slate-400">
+        <span className="font-mono text-[11px] text-[#f5f3ef]/40">
           {compact ? 'Discontinued / renumbered (2016)' : 'Discontinued or renumbered since 2016 baseline'}
         </span>
       );
@@ -54,7 +54,7 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
               ? 'Days unverified'
               : 'Days unverified (2016 baseline — never assumed daily)';
     return (
-      <span className="font-mono text-[11px] text-slate-400">
+      <span className="font-mono text-[11px] text-[#f5f3ef]/42">
         {hintLabel}
       </span>
     );
@@ -74,12 +74,12 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
             <span
               key={day.full}
               title={`${day.full}: ${runs ? 'Runs' : 'Does not run'}`}
-              className={`inline-flex items-center justify-center rounded-xs font-semibold tabular-nums ${
+              className={`inline-flex items-center justify-center rounded-sm font-semibold tabular-nums ${
                 compact ? 'w-4 h-4 text-[10px]' : 'w-5 h-5 text-[11px]'
               } ${
                 runs
-                  ? 'bg-blue-700 text-white'
-                  : 'bg-slate-100 text-slate-400'
+                  ? 'bg-[#f3f0e8] text-[#17161a]'
+                  : 'bg-white/[0.06] text-[#f5f3ef]/30'
               }`}
             >
               {day.short}
@@ -88,12 +88,12 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
         })}
       </div>
       {!compact && (
-        <span className="font-mono text-[11px] text-slate-600">
+        <span className="font-mono text-[11px] text-[#f5f3ef]/62">
           {isDaily ? 'Daily (7d/wk)' : `${activeSet.size}d/wk`}
         </span>
       )}
       {showSourceLabel && operatingDaysStatus && (
-        <span className="font-mono text-[10px] text-emerald-700">
+        <span className="font-mono text-[10px] text-emerald-400">
           · {operatingDaysStatus.replace(/_/g, ' ')}
         </span>
       )}

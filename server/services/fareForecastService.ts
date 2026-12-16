@@ -496,8 +496,8 @@ export function computeTrainFareForecast(params: {
     let dynamicSurcharge = 0;
     let estimatedTotal = row.total_fare;
     let activeQuota: ForecastQuota = effectiveQuota;
-    let chancePct = 100;
-    let applicabilityNote = '';
+    let chancePct: number;
+    let applicabilityNote: string;
 
     if (isUnresClass) {
       activeQuota = 'GN';

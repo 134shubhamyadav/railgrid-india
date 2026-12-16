@@ -1,6 +1,6 @@
 {
-  "dataset_version": "2026.12.04",
-  "generated_at": "2026-12-05T06:21:58.146Z",
+  "dataset_version": "2026.12.15",
+  "generated_at": "2026-12-16T15:47:21.435Z",
   "count": 19,
   "zones": [
     {
@@ -10,7 +10,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 5,
       "associated_stations": 594,
-      "associated_trains": 2492,
+      "associated_trains": 2505,
       "official_website": "https://cr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -34,7 +34,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 5,
       "associated_stations": 759,
-      "associated_trains": 709,
+      "associated_trains": 714,
       "official_website": "https://ecr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -70,7 +70,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 3,
       "associated_stations": 394,
-      "associated_trains": 262,
+      "associated_trains": 264,
       "official_website": "https://ncr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -82,7 +82,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 3,
       "associated_stations": 495,
-      "associated_trains": 675,
+      "associated_trains": 676,
       "official_website": "https://ner.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -94,7 +94,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 5,
       "associated_stations": 546,
-      "associated_trains": 475,
+      "associated_trains": 476,
       "official_website": "https://nfr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -106,7 +106,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 4,
       "associated_stations": 620,
-      "associated_trains": 538,
+      "associated_trains": 539,
       "official_website": "https://nwr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -118,7 +118,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 6,
       "associated_stations": 741,
-      "associated_trains": 2316,
+      "associated_trains": 2321,
       "official_website": "https://sr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -130,7 +130,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 6,
       "associated_stations": 628,
-      "associated_trains": 919,
+      "associated_trains": 926,
       "official_website": "https://scr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -166,7 +166,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 3,
       "associated_stations": 404,
-      "associated_trains": 546,
+      "associated_trains": 548,
       "official_website": "https://swr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -178,7 +178,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 6,
       "associated_stations": 755,
-      "associated_trains": 2161,
+      "associated_trains": 2164,
       "official_website": "https://wr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -190,7 +190,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 3,
       "associated_stations": 309,
-      "associated_trains": 189,
+      "associated_trains": 193,
       "official_website": "https://wcr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -226,7 +226,7 @@
       "entity_type": "PSU_CORPORATION",
       "division_count": 0,
       "associated_stations": 70,
-      "associated_trains": 20,
+      "associated_trains": 21,
       "official_website": "https://konkanrailway.com/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"

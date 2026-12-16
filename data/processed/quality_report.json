@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T12:00:00.000Z",
+  "generated_at": "2026-12-15T15:56:09.174Z",
   "stations": {
     "raw_count": 8990,
     "normalized_count": 9915,
@@ -37,17 +37,19 @@
       }
     ],
     "missing_division": 1309,
-    "question_mark_zones_cleaned": 106
+    "question_mark_zones_cleaned": 106,
+    "verified_coordinates_count": 9742,
+    "missing_coordinates_count": 173
   },
   "trains": {
     "raw_count": 5208,
-    "normalized_count": 17503,
+    "normalized_count": 17551,
     "duplicate_train_numbers": 0,
     "leading_zero_train_numbers": 1885,
     "missing_distance": 29,
     "missing_route_in_schedules": 0,
     "special_number_pattern_trains": 1885,
-    "missing_operating_days_in_baseline": 845,
+    "missing_operating_days_in_baseline": 839,
     "modern_verified_overlay": 15213,
     "type_distribution": {
       "Special": 1549,
@@ -79,7 +81,7 @@
       "LOCAL_SUBURBAN": 8639,
       "REGULAR": 7113
     },
-    "verified_operating_days_count": 16658,
+    "verified_operating_days_count": 16712,
     "web_verified_operating_days_added": 122,
     "frequency_hint_only_count": 102,
     "question_mark_zones_cleaned": 275,
@@ -106,12 +108,12 @@
       "7": 10477
     },
     "active_partial_timed_count": 2,
-    "active_2026_count": 15270,
+    "active_2026_count": 15318,
     "historical_archived_count": 2233
   },
   "schedules": {
     "raw_row_count": 417080,
-    "normalized_stop_count": 337927,
+    "normalized_stop_count": 338070,
     "distinct_trains_in_schedules": 17446,
     "orphan_station_codes": 0,
     "missing_day_rows": 22561,
@@ -126,7 +128,7 @@
     "verified_directed_edges": 36632,
     "verified_undirected_sections": 18316,
     "connected_stations": 9102,
-    "skipped_station_corridors_analyzed": 10487,
+    "skipped_station_corridors_analyzed": 10511,
     "physical_infrastructure_verified_sections": 0,
     "timetable_reconstructed_sections": 18316,
     "section_classification_breakdown": {
@@ -136,7 +138,8 @@
       "TIMETABLE_LONG_NONSTOP_CHORD": 170,
       "TIMETABLE_CONNECTIVITY_UNGEOCODED": 135
     },
-    "total_corridor_inferred_passing_nodes": 699345
+    "total_corridor_inferred_passing_nodes": 699840,
+    "reconstructed_sections_count": 18423
   },
   "halt_audit": {
     "audit_date": "2026-11-22",

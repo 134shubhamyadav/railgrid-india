@@ -143,7 +143,7 @@ for (const [tNum, rows] of rawByTrain.entries()) {
     const depM = parseTimeToMins(r.dep);
     const dayOffset = r.raw_day !== null && r.raw_day >= 1 ? r.raw_day - 1 : null;
 
-    let status = 'UNKNOWN';
+    let status;
     let haltMins = null;
     let depDayOffset = dayOffset;
     let passingTime = null;

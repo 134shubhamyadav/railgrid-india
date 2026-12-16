@@ -15,7 +15,7 @@ import zlib from 'node:zlib';
 const ROOT = process.cwd();
 const PROC = path.join(ROOT, 'data', 'processed');
 const RAW = path.join(ROOT, 'data', 'raw');
-const TODAY = '2026-12-04';
+const TODAY = new Date().toISOString().slice(0, 10);
 
 const MAJOR_HUBS = [
   'NDLS', 'NZM', 'ANVT', 'DLI', 'MMCT', 'CSMT', 'LTT', 'BDTS', 'PUNE', 'HDP',
@@ -166,30 +166,40 @@ async function fetchRoute(erailTrainId) {
       if (!code || !name) continue;
       const isHalt = String(f[8] || '').trim() === '1' || seq === 1;
       if (!isHalt && stops.length > 0 && p !== parts[parts.length - 1]) continue;
-      const arr = normTime(f[3]);
-      const dep = normTime(f[4]);
-      const day = Number(f[7]) || 1;
+      const isFirst = stops.length === 0;
+      const isLast = p === parts[parts.length - 1];
+      const arr = isFirst || String(f[3] || '').trim() === 'First' ? null : normTime(f[3]);
+      const dep = isLast || String(f[4] || '').trim() === 'Last' ? null : normTime(f[4]);
+      const day1 = Number(f[7]);
+      const day0 = Number.isFinite(day1) && day1 >= 1 ? day1 - 1 : 0;
+      const depDay = arr && dep && dep < arr ? day0 + 1 : day0;
       const dist = Number(f[6]);
       let halt = null;
-      if (arr && dep) {
-        const [ah, am] = arr.split(':').map(Number);
-        const [dh, dm] = dep.split(':').map(Number);
-        let diff = (dh * 60 + dm) - (ah * 60 + am);
-        if (diff < 0) diff += 1440;
-        if (diff <= 180) halt = diff;
+      if (!isFirst && !isLast) {
+        const rawHalt = Number(f[5]);
+        if (Number.isFinite(rawHalt) && rawHalt >= 0) {
+          halt = rawHalt;
+        } else if (arr && dep) {
+          const [ah, am] = arr.split(':').map(Number);
+          const [dh, dm] = dep.split(':').map(Number);
+          let diff = (depDay - day0) * 1440 + (dh * 60 + dm) - (ah * 60 + am);
+          if (diff < 0) diff += 1440;
+          halt = diff;
+        }
       }
       stops.push({
         seq: seq++,
+        corridor_seq: seq - 1,
         code,
         name,
-        arr: seq === 2 ? null : arr,
-        dep,
-        day,
-        dep_day: day,
-        day_status: 'VERIFIED_FROM_TIMETABLE',
+        arr: isFirst ? null : arr,
+        dep: isLast ? null : dep,
+        day: day0,
+        dep_day: depDay,
+        day_status: 'VERIFIED_MONOTONIC',
         halt,
         dist: Number.isFinite(dist) ? dist : null,
-        type: 'INTERMEDIATE'
+        type: 'SCHEDULED_HALT'
       });
     }
     if (stops.length >= 2) {
@@ -235,6 +245,51 @@ async function main() {
   }
   console.log(`Live eRail scan across ${MAJOR_HUBS.length} major hubs saw ${discoveredLive.size} unique active trains.`);
 
+  // Update existing active trains observed live across 61 hubs
+  let existingDaysSynced = 0;
+  let existingTimesSynced = 0;
+  let existingClassesSynced = 0;
+  let existingVerifiedBumped = 0;
+  for (const [num, item] of discoveredLive.entries()) {
+    const existing = trainByNum.get(num);
+    if (!existing) continue;
+    let changed = false;
+    if (item.operating_days.length > 0) {
+      const localDays = [...(existing.operating_days || [])].sort().join(',');
+      const liveDays = [...item.operating_days].sort().join(',');
+      if (localDays !== liveDays) {
+        existing.operating_days = item.operating_days;
+        existingDaysSynced++;
+        changed = true;
+      }
+    }
+    if (item.departure_time && existing.departure_time !== item.departure_time) {
+      existing.departure_time = item.departure_time;
+      existingTimesSynced++;
+      changed = true;
+    }
+    if (item.arrival_time && existing.arrival_time !== item.arrival_time) {
+      existing.arrival_time = item.arrival_time;
+      existingTimesSynced++;
+      changed = true;
+    }
+    if (item.classes.length > 0 && JSON.stringify(existing.classes || []) !== JSON.stringify(item.classes)) {
+      existing.classes = item.classes;
+      existingClassesSynced++;
+      changed = true;
+    }
+    if (item.erail_train_id && !existing.erail_train_id) {
+      existing.erail_train_id = item.erail_train_id;
+    }
+    if (existing.train_status === 'ACTIVE') {
+      existing.verified_at = TODAY;
+      existingVerifiedBumped++;
+    }
+  }
+  console.log(
+    `Synced ${existingVerifiedBumped} existing live trains (days updated: ${existingDaysSynced}, times updated: ${existingTimesSynced}, classes updated: ${existingClassesSynced}).`
+  );
+
   // Find brand-new regular passenger trains (not parcel 00xxx) not in our catalog
   const brandNew = [];
   for (const [num, item] of discoveredLive.entries()) {
@@ -247,6 +302,7 @@ async function main() {
   console.log(`Brand-new December 2026 trains discovered: ${brandNew.length}`);
 
   let addedNewCount = 0;
+  let newStationsRegistered = 0;
   // Fetch routes for up to 120 newly discovered trains (prioritize non-special regular trains & flagship specials)
   brandNew.sort((a, b) => (a.train_number.startsWith('0') ? 1 : 0) - (b.train_number.startsWith('0') ? 1 : 0));
   const toFetch = brandNew.slice(0, 120);
@@ -264,6 +320,33 @@ async function main() {
       });
       if (geocodedStops.length < 2) continue;
 
+      // Register any previously unseen stop station codes cleanly with null coords (zero fabrication)
+      for (const st of rStops) {
+        if (!stationByCode.has(st.code)) {
+          const newSt = {
+            station_id: `STN_${st.code}`,
+            station_code: st.code,
+            station_name: st.name || st.code,
+            latitude: null,
+            longitude: null,
+            coordinate_status: 'MISSING_COORDINATES',
+            state: null,
+            railway_zone_code: null,
+            railway_division_name: null,
+            station_type: 'REGULAR_STATION',
+            scheduled_train_count: 0,
+            passing_train_count: 0,
+            source_id: 'SRC_ERAIL_LIVE_2026',
+            verification_status: 'LIVE_ROUTE_DISCOVERED',
+            data_verified_at: TODAY,
+            remarks: `Discovered on newly added 2026 train ${item.train_number} (${TODAY}); coordinates pending Wikidata/survey verification.`
+          };
+          stations.push(newSt);
+          stationByCode.set(st.code, newSt);
+          newStationsRegistered++;
+        }
+      }
+
       const tType = inferTrainType(item.short_name || item.full_name, item.fare_cat, item.erail_type, item.train_number);
       const first = rStops[0];
       const last = rStops[rStops.length - 1];
@@ -273,7 +356,7 @@ async function main() {
       if (first.dep && last.arr) {
         const [dh, dm] = first.dep.split(':').map(Number);
         const [ah, am] = last.arr.split(':').map(Number);
-        const dayDiff = Math.max(0, (last.day || 1) - (first.day || 1));
+        const dayDiff = Math.max(0, (last.day ?? 0) - (first.day ?? 0));
         totalMins = dayDiff * 1440 + (ah * 60 + am) - (dh * 60 + dm);
         if (totalMins < 0) totalMins += 1440;
       }
@@ -396,22 +479,93 @@ async function main() {
     }
   }
 
+  // Recompute scheduled_train_count on all stations & rebuild sections.json.gz from all routes
+  const stationTrainSets = new Map();
+  const edgeMap = new Map();
+  const haversineKm = (lat1, lon1, lat2, lon2) => {
+    const R = 6371;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2));
+  };
+
+  for (const t of trains) {
+    const stops = routes[t.train_number];
+    if (!Array.isArray(stops) || stops.length < 2) continue;
+    for (let i = 0; i < stops.length; i++) {
+      const code = String(stops[i].code || '').toUpperCase();
+      if (!stationTrainSets.has(code)) stationTrainSets.set(code, new Set());
+      stationTrainSets.get(code).add(t.train_number);
+      if (i < stops.length - 1) {
+        const nextCode = String(stops[i + 1].code || '').toUpperCase();
+        if (code && nextCode && code !== nextCode) {
+          const [a, b] = code < nextCode ? [code, nextCode] : [nextCode, code];
+          const key = `${a}|${b}`;
+          let e = edgeMap.get(key);
+          if (!e) {
+            e = { from: a, to: b, trains: new Set() };
+            edgeMap.set(key, e);
+          }
+          e.trains.add(t.train_number);
+        }
+      }
+    }
+  }
+
+  for (const st of stations) {
+    st.scheduled_train_count = stationTrainSets.get(String(st.station_code).toUpperCase())?.size || 0;
+  }
+
+  const rebuiltSections = Array.from(edgeMap.values())
+    .map((e) => {
+      const u = stationByCode.get(e.from);
+      const v = stationByCode.get(e.to);
+      const km =
+        u?.latitude != null && u?.longitude != null && v?.latitude != null && v?.longitude != null
+          ? haversineKm(u.latitude, u.longitude, v.latitude, v.longitude)
+          : null;
+      return {
+        from: e.from,
+        to: e.to,
+        combined_trains: e.trains.size,
+        sample_trains: Array.from(e.trains).slice(0, 5),
+        straight_line_km: km,
+        section_origin: 'TIMETABLE_CONNECTIVITY_RECONSTRUCTED',
+        section_classification: km !== null && km <= 35 ? 'TIMETABLE_ADJACENT_SHORT_HOP' : 'TIMETABLE_EXPRESS_HOP',
+        physical_infrastructure_verified: false,
+        geometry_status: 'NO_PHYSICAL_TRACK_CENTERLINE'
+      };
+    })
+    .sort((a, b) => b.combined_trains - a.combined_trains);
+
   // Recompute quality counts accurately
   const activeTrains = trains.filter((t) => t.train_status === 'ACTIVE');
   const activeDaysVerified = activeTrains.filter((t) => Array.isArray(t.operating_days) && t.operating_days.length > 0).length;
   const totalDaysVerified = trains.filter((t) => Array.isArray(t.operating_days) && t.operating_days.length > 0).length;
   const totalStops = Object.values(routes).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
 
-  quality.generated_at = `${TODAY}T12:00:00.000Z`;
+  quality.generated_at = new Date().toISOString();
+  quality.stations.normalized_count = stations.length;
+  quality.stations.verified_coordinates_count = stations.filter((s) => s.latitude != null && s.longitude != null).length;
+  quality.stations.missing_coordinates_count = stations.filter((s) => s.latitude == null || s.longitude == null).length;
   quality.trains.normalized_count = trains.length;
   quality.trains.active_2026_count = activeTrains.length;
   quality.trains.verified_operating_days_count = totalDaysVerified;
   quality.trains.missing_operating_days_in_baseline = trains.length - totalDaysVerified;
   quality.schedules.normalized_stop_count = totalStops;
+  if (quality.graph) {
+    quality.graph.reconstructed_sections_count = rebuiltSections.length;
+  }
 
   writeGzJson(path.join(PROC, 'trains.json.gz'), trains);
   writeGzJson(path.join(PROC, 'routes.json.gz'), routes);
   writeGzJson(path.join(PROC, 'route_traversal.json.gz'), traversal);
+  writeGzJson(path.join(PROC, 'sections.json.gz'), rebuiltSections);
+  fs.writeFileSync(path.join(PROC, 'stations.json'), JSON.stringify(stations, null, 2));
   fs.writeFileSync(path.join(PROC, 'quality_report.json'), JSON.stringify(quality, null, 2));
 
   console.log(
@@ -419,13 +573,22 @@ async function main() {
       {
         status: 'SUCCESS',
         sync_date: TODAY,
+        hubs_scanned: MAJOR_HUBS.length,
+        distinct_live_trains_seen: discoveredLive.size,
+        existing_live_trains_synced: existingVerifiedBumped,
+        existing_days_updated: existingDaysSynced,
+        existing_times_updated: existingTimesSynced,
+        existing_classes_updated: existingClassesSynced,
         added_new_trains: addedNewCount,
+        new_stations_registered: newStationsRegistered,
         fixed_train_types: fixedTypes,
         fixed_reassigned_names: fixedNames,
+        total_stations: stations.length,
         total_trains: trains.length,
         active_2026_trains: activeTrains.length,
         active_2026_days_verified: activeDaysVerified,
-        total_stops: totalStops
+        total_stops: totalStops,
+        rebuilt_sections: rebuiltSections.length
       },
       null,
       2

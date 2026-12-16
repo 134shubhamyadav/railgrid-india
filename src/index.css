@@ -1,20 +1,100 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, ui-serif, serif;
+  --font-display: "Fraunces", Georgia, ui-serif, serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  /* Core RailGrid design tokens */
+  --rg-ground: #08080A;
+  --rg-panel: #0E0F13;
+  --rg-card: #131419;
+  --rg-card-hover: #181A21;
+
+  --rg-text: #F5F3EF;
+  --rg-text-muted: rgba(245, 243, 239, 0.62);
+  --rg-text-subtle: rgba(245, 243, 239, 0.44);
+
+  --rg-accent: #E3C28D;
+  --rg-accent-soft: rgba(227, 194, 141, 0.18);
+
+  --rg-paper: #F3F0E8;
+  --rg-paper-text: #17161A;
+
+  --rg-danger: #F08A6B;
+  --rg-border: rgba(245, 243, 239, 0.11);
+  --rg-border-strong: rgba(245, 243, 239, 0.22);
+
+  /* Backwards-compatible aliases */
+  --hg-ground: var(--rg-ground);
+  --hg-panel: var(--rg-panel);
+  --hg-card: var(--rg-card);
+  --hg-card-hover: var(--rg-card-hover);
+  --hg-ink: var(--rg-text);
+  --hg-dim: var(--rg-text-muted);
+  --hg-faint: rgba(245, 243, 239, 0.38);
+  --hg-line: var(--rg-border);
+  --hg-line-strong: var(--rg-border-strong);
+  --hg-signal: var(--rg-accent);
+  --hg-signal-dim: var(--rg-accent-soft);
+  --hg-danger: var(--rg-danger);
+  --hg-paper: var(--rg-paper);
+  --hg-paper-ink: var(--rg-paper-text);
+
+  /* Surface elevation tokens */
+  --hg-glass-bg: rgba(14, 15, 19, 0.72);
+  --hg-glass-flat-bg: rgba(20, 21, 27, 0.92);
+  --hg-glass-wash: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+  --hg-glass-border: rgba(255, 255, 255, 0.11);
+  --hg-glass-edge: rgba(255, 255, 255, 0.22);
+  --hg-glass-shadow:
+    0 22px 60px -24px rgba(0, 0, 0, 0.92),
+    0 6px 18px -10px rgba(0, 0, 0, 0.65);
+
+  /* Motion curves */
+  --hg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --hg-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --hg-cross: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* Pointer spotlight coordinates */
+  --hg-light-x: 50%;
+  --hg-light-y: 0%;
+}
+
 @layer base {
-  body {
-    font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #f8fafc;
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 16px;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  body {
+    font-family: var(--font-sans);
+    color: var(--rg-text);
+    background-color: var(--rg-ground);
+    letter-spacing: 0.004em;
+    line-height: 1.55;
+  }
+
+  h1, h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid rgba(227, 194, 141, 0.85);
+    outline-offset: 2px;
   }
 }
 
@@ -22,7 +102,265 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars for dense engineering tables */
+/* Three distinct surface tiers */
+/* 1. Primary surface: focal search docks, active dossiers, primary hero tools */
+.rg-surface-primary {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), var(--rg-card);
+  border: 1px solid rgba(245, 243, 239, 0.14);
+  border-top-color: rgba(245, 243, 239, 0.25);
+  box-shadow:
+    0 24px 56px -24px rgba(0, 0, 0, 0.92),
+    0 8px 20px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* 2. Secondary surface: calm recessed supporting panels, charts, sidebars */
+.rg-surface-secondary {
+  background: var(--rg-panel);
+  border: 1px solid var(--rg-border);
+}
+
+/* 3. Flat surface: clean 1px hairline for tables, docs, logs, dense data */
+.rg-surface-flat {
+  background: rgba(11, 12, 16, 0.88);
+  border: 1px solid rgba(245, 243, 239, 0.10);
+}
+
+/* Fixed atmospheric vignette + film-grain backdrop */
+.hg-atmosphere-vignette {
+  background:
+    radial-gradient(62% 38% at 50% 0%, rgba(227, 194, 141, 0.08), transparent 72%),
+    radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.hg-grain-layer {
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Floating frosted obsidian header */
+.hg-glass-header {
+  background: rgba(8, 8, 10, 0.82);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(245, 243, 239, 0.09);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Primary elevated glass spotlight panel */
+.hg-glass-flat {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), var(--hg-glass-flat-bg);
+  border: 1px solid var(--hg-glass-border);
+  border-top-color: var(--hg-glass-edge);
+  box-shadow: var(--hg-glass-shadow);
+}
+
+.hg-glass-flat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    55% 120% at var(--hg-light-x) var(--hg-light-y),
+    rgba(245, 243, 239, 0.09),
+    rgba(227, 194, 141, 0.025) 42%,
+    transparent 70%
+  );
+  opacity: 0.85;
+  transition: opacity 220ms ease-out;
+}
+
+/* Warm Ivory Paper Pill CTA */
+.hg-paper-cta {
+  background: var(--rg-paper);
+  color: var(--rg-paper-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px -14px rgba(243, 240, 232, 0.42);
+  transition:
+    transform 160ms var(--hg-ease),
+    background-color 160ms ease-out,
+    box-shadow 200ms var(--hg-ease);
+}
+
+.hg-paper-cta:hover {
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 34px -12px rgba(243, 240, 232, 0.5);
+}
+
+.hg-paper-cta:active {
+  transform: scale(0.975);
+}
+
+/* Obsidian Pill CTA */
+.hg-glass-cta {
+  position: relative;
+  isolation: isolate;
+  background: var(--hg-glass-wash), rgba(20, 21, 27, 0.92);
+  color: var(--rg-text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 14px 32px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    transform 160ms var(--hg-ease),
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.hg-glass-cta:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)), rgba(24, 26, 33, 0.96);
+  border-color: rgba(227, 194, 141, 0.35);
+}
+
+.hg-glass-cta:active {
+  transform: scale(0.975);
+}
+
+.rg-cta-arrow {
+  transition: transform 380ms var(--hg-ease);
+}
+
+.rg-cta:hover .rg-cta-arrow,
+.hg-paper-cta:hover .rg-cta-arrow,
+.hg-glass-cta:hover .rg-cta-arrow,
+.hg-deck-card:hover .rg-cta-arrow {
+  transform: translateX(3.5px);
+}
+
+.rg-cta {
+  transition:
+    transform 150ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    opacity 160ms ease-out;
+}
+
+.rg-cta:active {
+  transform: scale(0.98);
+}
+
+/* Capability Deck Card */
+.hg-deck-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(165deg, #14151b 0%, #0e0f13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 20px 44px -26px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 280ms var(--hg-ease),
+    border-color 200ms ease-out,
+    box-shadow 280ms var(--hg-ease);
+  transform-style: preserve-3d;
+}
+
+.hg-deck-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(227, 194, 141, 0.34);
+  border-top-color: rgba(227, 194, 141, 0.52);
+  box-shadow:
+    0 28px 54px -24px rgba(0, 0, 0, 0.95),
+    0 0 30px -14px rgba(227, 194, 141, 0.22);
+}
+
+.hg-deck-card:active {
+  transform: translateY(-1px) scale(0.99);
+  transition-duration: 120ms;
+}
+
+/* Warm Ivory Perforated Railway Ticket Stub */
+.hg-ticket-stub {
+  position: relative;
+  color: #17161a;
+  background:
+    radial-gradient(120% 90% at 88% -18%, rgba(212, 168, 99, 0.26), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f8f4eb 62%, #efe8d8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(23, 22, 26, 0.11),
+    0 18px 40px -18px rgba(0, 0, 0, 0.72);
+  transition:
+    transform 220ms var(--hg-ease),
+    box-shadow 220ms var(--hg-ease);
+}
+
+.hg-ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  right: 12px;
+  border-top: 1px dashed rgba(23, 22, 26, 0.22);
+  pointer-events: none;
+}
+
+.hg-ticket-stub:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(154, 108, 42, 0.35),
+    0 22px 44px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Obsidian form controls */
+.hg-input,
+.hg-select {
+  background-color: rgba(10, 11, 15, 0.9);
+  color: var(--rg-text);
+  border: 1px solid rgba(245, 243, 239, 0.15);
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+
+.hg-input::placeholder {
+  color: rgba(245, 243, 239, 0.36);
+}
+
+.hg-input:focus,
+.hg-select:focus {
+  outline: none;
+  background-color: rgba(14, 15, 20, 0.98);
+  border-color: rgba(227, 194, 141, 0.65);
+  box-shadow: 0 0 0 3px rgba(227, 194, 141, 0.15);
+}
+
+.hg-select option {
+  background-color: #111217;
+  color: #f5f3ef;
+}
+
+@keyframes rg-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.rg-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(227, 194, 141, 0.10) 48%,
+    rgba(255, 255, 255, 0.04) 95%
+  );
+  background-size: 200% 100%;
+  animation: rg-shimmer-sweep 1.6s var(--hg-ease) infinite;
+}
+
+/* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -31,24 +369,144 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: rgba(245, 243, 239, 0.18);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(227, 194, 141, 0.42);
 }
 
+/* Leaflet obsidian labels & popups */
 .railgrid-leaflet-label {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: 4px;
-  padding: 2px 6px;
+  background: #111217;
+  color: #f5f3ef;
+  border: 1px solid rgba(227, 194, 141, 0.38);
+  border-radius: 6px;
+  padding: 2px 7px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
 }
 .railgrid-leaflet-label::before {
-  border-top-color: #0f172a;
+  border-top-color: #111217;
+}
+
+.leaflet-container {
+  background: #0b0c10 !important;
+  font-family: var(--font-sans);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #131419 !important;
+  color: #f5f3ef !important;
+  border: 1px solid rgba(245, 243, 239, 0.15);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 12, 16, 0.86) !important;
+  color: rgba(245, 243, 239, 0.52) !important;
+  border-top-left-radius: 8px;
+  border-top: 1px solid rgba(245, 243, 239, 0.08);
+  border-left: 1px solid rgba(245, 243, 239, 0.08);
+  font-size: 10px !important;
+  padding: 2px 7px !important;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(227, 194, 141, 0.85) !important;
+}
+
+/* Pulsing gold radar beacon for live interpolated train coordinate */
+@keyframes rg-beacon-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.82;
+  }
+  75%, 100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.rg-live-beacon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-live-beacon-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(227, 194, 141, 0.78);
+  background: rgba(227, 194, 141, 0.18);
+  pointer-events: none;
+  animation: rg-beacon-pulse 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Infinite marquee */
+@keyframes rg-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.rg-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: rg-marquee-scroll 48s linear infinite;
+  will-change: transform;
+}
+
+.rg-marquee-wrap:hover .rg-marquee-track,
+.rg-marquee-wrap:focus-within .rg-marquee-track {
+  animation-play-state: paused;
+}
+
+.rg-edge-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hg-deck-card,
+  .hg-ticket-stub,
+  .hg-paper-cta,
+  .hg-glass-cta,
+  .rg-cta,
+  .rg-cta-arrow {
+    transition: none !important;
+  }
+  .hg-deck-card:hover,
+  .hg-ticket-stub:hover,
+  .rg-cta:hover .rg-cta-arrow,
+  .hg-paper-cta:hover .rg-cta-arrow,
+  .hg-glass-cta:hover .rg-cta-arrow {
+    transform: none !important;
+  }
+  .rg-shimmer,
+  .rg-marquee-track,
+  .rg-live-beacon-ring {
+    animation: none !important;
+  }
+  .rg-live-beacon-ring {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  .rg-shimmer {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
