@@ -1,4 +1,4 @@
-name: CI — Validate Data, Typecheck, Build & Test
+name: CI — Validate Data, Lint, Build, Security Audit & Test
 
 on:
   push:
@@ -10,36 +10,52 @@ permissions:
   contents: read
 
 jobs:
-  validate-and-test:
+  validate-lint-and-test:
+    name: Validate, Lint, Build & Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 22 with npm cache
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+      - name: Install dependencies (reproducible lockfile)
+        run: npm ci
 
       - name: Verify dataset manifest SHA-256 checksums and byte sizes
         run: npm run verify:manifest
 
-      - name: Validate Indian Railways datasets (19 internal consistency & GeoJSON checks)
+      - name: Validate Indian Railways datasets (consistency & GeoJSON checks)
         run: npm run validate:check
 
-      - name: Verify TypeScript compilation
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint & static lint suite
         run: npm run lint
 
       - name: Build frontend production bundle
         run: npm run build
 
-      - name: Run automated API v1 & SDK test suite
-        run: npm test
+      - name: Run unit, API, integration & UI test suites with coverage
+        run: npm run test:coverage
+
+  dependency-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Audit production dependencies for high/critical vulnerabilities
+        run: npm audit --omit=dev --audit-level=high

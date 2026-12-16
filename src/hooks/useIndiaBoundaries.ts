@@ -51,11 +51,35 @@ export interface IndiaDistrictsGeoJson {
   features: IndiaDistrictFeature[];
 }
 
+export interface IndiaRailLinkFeature {
+  type: 'Feature';
+  properties: {
+    from_code: string;
+    to_code: string;
+    combined_trains: number;
+    geometry_provenance?: string;
+  };
+  geometry: {
+    type: 'LineString';
+    coordinates: Array<[number, number]>;
+  };
+}
+
+export interface IndiaRailNetworkGeoJson {
+  type: 'FeatureCollection';
+  name?: string;
+  disclaimer?: string;
+  features: IndiaRailLinkFeature[];
+}
+
 let cachedBoundaries: IndiaBoundariesGeoJson | null = null;
 let inflightBoundariesPromise: Promise<IndiaBoundariesGeoJson | null> | null = null;
 
 let cachedDistricts: IndiaDistrictsGeoJson | null = null;
 let inflightDistrictsPromise: Promise<IndiaDistrictsGeoJson | null> | null = null;
+
+let cachedRailNetwork: IndiaRailNetworkGeoJson | null = null;
+let inflightRailNetworkPromise: Promise<IndiaRailNetworkGeoJson | null> | null = null;
 
 export function fetchIndiaBoundaries(): Promise<IndiaBoundariesGeoJson | null> {
   if (cachedBoundaries) return Promise.resolve(cachedBoundaries);
@@ -97,6 +121,26 @@ export function fetchIndiaDistricts(): Promise<IndiaDistrictsGeoJson | null> {
   return inflightDistrictsPromise;
 }
 
+export function fetchIndiaRailNetwork(): Promise<IndiaRailNetworkGeoJson | null> {
+  if (cachedRailNetwork) return Promise.resolve(cachedRailNetwork);
+  if (inflightRailNetworkPromise) return inflightRailNetworkPromise;
+
+  inflightRailNetworkPromise = fetch('/api/geo/india-rail-network')
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json: IndiaRailNetworkGeoJson | null) => {
+      if (json && Array.isArray(json.features)) {
+        cachedRailNetwork = json;
+      }
+      return cachedRailNetwork;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inflightRailNetworkPromise = null;
+    });
+
+  return inflightRailNetworkPromise;
+}
+
 export function useIndiaBoundaries(): IndiaBoundariesGeoJson | null {
   const [data, setData] = useState<IndiaBoundariesGeoJson | null>(cachedBoundaries);
 
@@ -128,6 +172,27 @@ export function useIndiaDistricts(enabled = true): IndiaDistrictsGeoJson | null 
     }
     let cancelled = false;
     fetchIndiaDistricts().then((geo) => {
+      if (!cancelled && geo) setData(geo);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return data;
+}
+
+export function useIndiaRailNetwork(enabled = true): IndiaRailNetworkGeoJson | null {
+  const [data, setData] = useState<IndiaRailNetworkGeoJson | null>(cachedRailNetwork);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (cachedRailNetwork) {
+      setData(cachedRailNetwork);
+      return;
+    }
+    let cancelled = false;
+    fetchIndiaRailNetwork().then((geo) => {
       if (!cancelled && geo) setData(geo);
     });
     return () => {

@@ -11,15 +11,19 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { StationAutocompleteInput } from './StationAutocompleteInput';
 import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
+import { HiggsfieldRailBackdrop } from './HiggsfieldRailBackdrop';
+import { MotionShowcaseSection } from './MotionShowcaseSection';
 import {
+  CountUpMetric,
+  MaskedEditorialHeadline,
   RG_EASE_SETTLE,
   RG_EASE_SHEET,
   RG_SPRING_LENS,
   RG_SPRING_TACTILE,
+  ScrollReveal,
   ShimmerSkeleton,
   SpotlightSurface,
-  StaggerItem,
-  StaggerSection
+  TiltDeckCard
 } from './MotionPrimitives';
 import type { OverviewResponse, TrainRecord } from '../types/railway';
 
@@ -59,6 +63,17 @@ const FEATURED_TRAIN_NUMBERS = [
   '15595'
 ];
 
+const MARQUEE_CORRIDORS = [
+  { num: '27421', name: 'Howrah – Kamakhya Vande Bharat Sleeper', meta: '958 km · 1A / 2A / 3A' },
+  { num: '12951', name: 'Mumbai Central – New Delhi Rajdhani', meta: '1,384 km · Daily' },
+  { num: '22436', name: 'New Delhi – Varanasi Vande Bharat', meta: '759 km · EC / CC' },
+  { num: '26655', name: 'KSR Bengaluru – Ernakulam Vande Bharat', meta: '598 km · Coastal West' },
+  { num: '12051', name: 'Mumbai CSMT – Madgaon Jan Shatabdi', meta: 'Konkan Scenic · 2S / CC' },
+  { num: '22589', name: 'Varanasi – Gwalior Vande Bharat', meta: 'High-speed trunk corridor' },
+  { num: '15595', name: 'Darbhanga – Anand Vihar Amrit Bharat', meta: 'Non-AC Push-Pull LHB' },
+  { num: '12301', name: 'Howrah – New Delhi Rajdhani Express', meta: '1,452 km · Grand Chord' }
+];
+
 export const HomeHubView: React.FC<HomeHubViewProps> = ({
   overview,
   onLaunchJourney,
@@ -69,8 +84,9 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
 }) => {
   const commandDockRef = useRef<HTMLDivElement>(null);
   const [searchMode, setSearchMode] = useState<'journey' | 'lookup'>('journey');
-  const [fromCode, setFromCode] = useState('MMCT');
-  const [toCode, setToCode] = useState('NDLS');
+  const [fromCode, setFromCode] = useState('');
+  const [toCode, setToCode] = useState('');
+  const [formHint, setFormHint] = useState<string | null>(null);
   const [swapCount, setSwapCount] = useState(0);
   const [bookingPreset, setBookingPreset] = useState<'60_GN' | '30_GN' | '7_GN' | '1_TQ'>('60_GN');
 
@@ -145,7 +161,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
     e.preventDefault();
     const cleanFrom = fromCode.trim().toUpperCase();
     const cleanTo = toCode.trim().toUpperCase();
-    if (!cleanFrom || !cleanTo) return;
+    if (!cleanFrom || !cleanTo) {
+      setFormHint('Please enter both an origin and destination station.');
+      return;
+    }
+    setFormHint(null);
     const [daysStr, quotaStr] = bookingPreset.split('_');
     onLaunchJourney({
       from: cleanFrom,
@@ -193,30 +213,53 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
       title: 'Open Data & REST API v1',
       metric: `Synced ${refDate} · MIT`,
       body: 'Download normalized CSV, JSON, GeoJSON, full ZIP bundles, OpenAPI 3.1 specs, and PostGIS DDL schemas.',
-      cta: 'Download open datasets',
+      cta: 'Open GitHub Exports',
       icon: Download,
-      tab: 'exports'
+      tab: 'exports',
+      href: 'https://github.com/134shubhamyadav/railgrid-india'
     }
   ];
 
   return (
-    <StaggerSection className="space-y-14 sm:space-y-16">
-      {/* 1. Hiregram-Inspired Monumental Editorial Hero Stage */}
-      <StaggerItem>
-        <section className="relative pt-8 sm:pt-12 pb-4 text-center flex flex-col items-center">
-          <div className="text-xs font-mono tabular-nums text-[#f5f3ef]/50 tracking-wide">
+    <div className="space-y-16 sm:space-y-20">
+      {/* 1. Full-Bleed Higgsfield Indian Railways Cinematic Video Reel Hero + Command Dock */}
+      <HiggsfieldRailBackdrop>
+        <div className="text-center flex flex-col items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: RG_EASE_SETTLE }}
+            className="text-xs font-mono tabular-nums text-[#f5f3ef]/62 tracking-wide"
+          >
             Synced {refDate} · {q.stations.normalized_count.toLocaleString()} stations · {activeCount.toLocaleString()} active trains
-          </div>
+          </motion.div>
 
-          <h1 className="mt-5 font-serif text-[clamp(40px,6vw,84px)] font-normal leading-[1.03] tracking-[-0.03em] text-[#f5f3ef] text-balance max-w-4xl">
-            The <em className="italic text-[#e3c28d] pr-[0.04em]">fastlane</em> across Indian Railways.
-          </h1>
+          <MaskedEditorialHeadline
+            words={[
+              { text: 'The' },
+              { text: 'fastlane', italic: true },
+              { text: 'across' },
+              { text: 'Indian' },
+              { text: 'Railways.' }
+            ]}
+            className="mt-4 font-serif text-[clamp(42px,6.2vw,88px)] font-normal leading-[1.02] tracking-[-0.03em] text-[#f5f3ef] text-balance max-w-4xl"
+          />
 
-          <p className="mt-5 max-w-[54ch] text-balance text-base sm:text-lg leading-relaxed text-[#f5f3ef]/62">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24, ease: RG_EASE_SETTLE }}
+            className="mt-5 max-w-[54ch] text-balance text-base sm:text-lg leading-relaxed text-[#f5f3ef]/72"
+          >
             Search live timetables, compare 60-day and Tatkal fares across every class, inspect hourly station congestion, and query verified open datasets.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.34, ease: RG_EASE_SETTLE }}
+            className="mt-7 flex flex-wrap items-center justify-center gap-3"
+          >
             <button
               type="button"
               onClick={() => commandDockRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
@@ -233,14 +276,18 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
               <span>Explore stations atlas</span>
               <ArrowRight className="w-4 h-4 rg-cta-arrow" />
             </button>
-          </div>
-        </section>
-      </StaggerItem>
+          </motion.div>
+        </div>
 
-      {/* 2. Floating Refractive Obsidian Command Dock (Primary Interactive Focal Anchor) */}
-      <StaggerItem>
-        <div ref={commandDockRef}>
-          <SpotlightSurface className="rounded-2xl p-5 sm:p-7 space-y-5">
+        {/* Floating Refractive Obsidian Command Dock Anchored Over the Lower Hero Scrim */}
+        <motion.div
+          ref={commandDockRef}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.62, delay: 0.42, ease: RG_EASE_SETTLE }}
+          className="mt-10 sm:mt-12"
+        >
+          <SpotlightSurface className="rounded-2xl p-5 sm:p-7 space-y-5 backdrop-blur-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="inline-flex items-center gap-1 p-1 bg-white/[0.05] border border-white/[0.09] rounded-full self-start">
                 {(
@@ -272,8 +319,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                   );
                 })}
               </div>
-              <span className="text-xs text-[#f5f3ef]/48">
-                Type any city name (Mumbai, Varanasi, Goa) or station code (MMCT, NDLS, BSB)
+              <span className="text-xs text-[#f5f3ef]/55">
+                Enter any Indian Railways station name or code
               </span>
             </div>
 
@@ -301,8 +348,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         id="home-from-station"
                         label="From Station"
                         value={fromCode}
-                        onChange={setFromCode}
-                        placeholder="Mumbai, New Delhi, MMCT..."
+                        onChange={(code) => {
+                          setFromCode(code);
+                          if (formHint) setFormHint(null);
+                        }}
+                        placeholder="Search origin station or code"
                       />
                     </div>
 
@@ -333,8 +383,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         id="home-to-station"
                         label="To Station"
                         value={toCode}
-                        onChange={setToCode}
-                        placeholder="New Delhi, Varanasi, NDLS..."
+                        onChange={(code) => {
+                          setToCode(code);
+                          if (formHint) setFormHint(null);
+                        }}
+                        placeholder="Search destination station or code"
                       />
                     </div>
 
@@ -357,8 +410,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-white/[0.07]">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#f5f3ef]/48">
-                      <span className="font-medium text-[#f5f3ef]/75">Popular routes:</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#f5f3ef]/52">
+                      <span className="font-medium text-[#f5f3ef]/80">Popular routes:</span>
                       {POPULAR_CORRIDORS.map((c, idx) => (
                         <React.Fragment key={c.label}>
                           {idx > 0 && (
@@ -376,7 +429,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                                 quota: bookingPreset.endsWith('TQ') ? 'TQ' : 'GN'
                               })
                             }
-                            className="text-[#f5f3ef]/68 hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                            className="text-[#f5f3ef]/72 hover:text-[#e3c28d] transition-colors whitespace-nowrap"
                           >
                             {c.label}
                           </button>
@@ -393,6 +446,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                       <ArrowRight className="w-4 h-4 rg-cta-arrow" />
                     </button>
                   </div>
+                  {formHint && (
+                    <div className="text-xs text-[#f08a6b] font-medium">
+                      {formHint}
+                    </div>
+                  )}
                 </motion.form>
               ) : (
                 <motion.div
@@ -416,14 +474,14 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                       type="text"
                       value={lookupQuery}
                       onChange={(e) => setLookupQuery(e.target.value)}
-                      placeholder="Search by train number (27421, 12951, 26655), name (Vande Bharat, Rajdhani), or station (NDLS, Pune)..."
+                      placeholder="Search by train number, train name, or station"
                       className="hg-input w-full pl-10 pr-4 h-11 text-sm rounded-xl"
                     />
                   </div>
 
                   {lookupQuery.trim().length < 2 ? (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#f5f3ef]/50">
-                      <span className="font-medium text-[#f5f3ef]/75">Try:</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#f5f3ef]/55">
+                      <span className="font-medium text-[#f5f3ef]/80">Try:</span>
                       {['Vande Bharat Sleeper', 'Amrit Bharat', '12951', '26655', 'Varanasi', 'Madgaon'].map((sample, i) => (
                         <React.Fragment key={sample}>
                           {i > 0 && <span aria-hidden="true" className="text-white/20">·</span>}
@@ -524,11 +582,45 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
               )}
             </AnimatePresence>
           </SpotlightSurface>
-        </div>
-      </StaggerItem>
+        </motion.div>
+      </HiggsfieldRailBackdrop>
 
-      {/* 3. Hiregram-Inspired 3D Perspective Capability Deck */}
-      <StaggerItem>
+      {/* 2. MotionSites Infinite Corridor Navigation Ticker (Pauses on Hover, Click to Inspect) */}
+      <ScrollReveal>
+        <section aria-label="Featured Indian Railways corridors" className="rg-marquee-wrap rg-edge-fade-x overflow-hidden py-2">
+          <div className="rg-marquee-track gap-3">
+            {[...MARQUEE_CORRIDORS, ...MARQUEE_CORRIDORS].map((item, idx) => (
+              <button
+                key={`${item.num}-${idx}`}
+                type="button"
+                onClick={() => onInspectTrain(item.num)}
+                className="group flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-[#e3c28d]/45 hover:bg-white/[0.06] transition-colors shrink-0 text-left"
+              >
+                <span className="font-mono text-xs font-semibold text-[#e3c28d] tabular-nums">
+                  {item.num}
+                </span>
+                <span className="text-xs font-medium text-[#f5f3ef]/88 group-hover:text-[#f5f3ef] whitespace-nowrap">
+                  {item.name}
+                </span>
+                <span className="text-[11px] font-mono text-[#f5f3ef]/42 whitespace-nowrap">
+                  · {item.meta}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
+
+      {/* 3. MotionSites Interactive Visual Chapter Showcase */}
+      <MotionShowcaseSection
+        activeTrainsCount={activeCount}
+        geocodedStationsCount={q.stations.valid_coordinates}
+        normalizedStopsCount={q.schedules.normalized_stop_count}
+        onNavigateTab={onNavigateTab}
+      />
+
+      {/* 4. Framer 3D Pointer-Tilt Capability Deck */}
+      <ScrollReveal>
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
@@ -545,11 +637,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             {capabilityDeck.map((card) => {
               const Icon = card.icon;
               return (
-                <button
+                <TiltDeckCard
                   key={card.num}
-                  type="button"
-                  onClick={() => onNavigateTab(card.tab)}
-                  className="hg-deck-card text-left rounded-2xl p-6 flex flex-col justify-between min-h-[240px] group"
+                  href={'href' in card ? card.href : undefined}
+                  onClick={'href' in card && card.href ? undefined : () => onNavigateTab(card.tab)}
+                  className="text-left rounded-2xl p-6 flex flex-col justify-between min-h-[248px] group"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-serif text-3xl font-light text-[#e3c28d]/85 leading-none">
@@ -574,23 +666,23 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                     <span>{card.cta}</span>
                     <ArrowRight className="w-3.5 h-3.5 rg-cta-arrow" />
                   </div>
-                </button>
+                </TiltDeckCard>
               );
             })}
           </div>
         </section>
-      </StaggerItem>
+      </ScrollReveal>
 
-      {/* 4. Quick Multi-Class Fare Calculator (Obsidian Configurator + Warm Ivory Perforated Stubs) */}
-      <StaggerItem>
+      {/* 5. Quick Multi-Class Fare Calculator (Obsidian Configurator + Warm Ivory Perforated Stubs) */}
+      <ScrollReveal>
         <QuickFareCalculatorWidget
           instanceId="home"
           onLaunchRouteSearch={onLaunchJourney}
         />
-      </StaggerItem>
+      </ScrollReveal>
 
-      {/* 5. Flagship 2026 Trains Obsidian Dossier Sheet */}
-      <StaggerItem>
+      {/* 6. Flagship 2026 Trains Obsidian Dossier Sheet */}
+      <ScrollReveal>
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
@@ -693,16 +785,16 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             </div>
           </SpotlightSurface>
         </section>
-      </StaggerItem>
+      </ScrollReveal>
 
-      {/* 6. Quiet Quantitative Network Proof & Developer Contact */}
-      <StaggerItem>
+      {/* 7. Quiet Quantitative Count-Up Network Proof & Developer Contact */}
+      <ScrollReveal>
         <SpotlightSurface className="rounded-2xl overflow-hidden">
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] border-b border-white/[0.08]">
             <div className="p-5">
               <div className="text-xs text-[#f5f3ef]/50">Active 2026 Trains</div>
-              <div className="mt-1.5 font-serif text-3xl font-normal tabular-nums text-[#f5f3ef]">
-                {activeCount.toLocaleString()}
+              <div className="mt-1.5 font-serif text-3xl font-normal text-[#f5f3ef]">
+                <CountUpMetric value={activeCount} />
               </div>
               <div className="mt-1 text-[11px] font-mono tabular-nums text-[#f5f3ef]/45">
                 {q.trains.normalized_count.toLocaleString()} total · 100% weekly-day verified
@@ -710,8 +802,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             </div>
             <div className="p-5">
               <div className="text-xs text-[#f5f3ef]/50">Geocoded Stations</div>
-              <div className="mt-1.5 font-serif text-3xl font-normal tabular-nums text-[#f5f3ef]">
-                {q.stations.valid_coordinates.toLocaleString()}
+              <div className="mt-1.5 font-serif text-3xl font-normal text-[#f5f3ef]">
+                <CountUpMetric value={q.stations.valid_coordinates} />
               </div>
               <div className="mt-1 text-[11px] font-mono tabular-nums text-[#f5f3ef]/45">
                 of {q.stations.normalized_count.toLocaleString()} ({((q.stations.valid_coordinates / Math.max(1, q.stations.normalized_count)) * 100).toFixed(1)}% WGS84)
@@ -719,8 +811,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             </div>
             <div className="p-5">
               <div className="text-xs text-[#f5f3ef]/50">Passenger Stops</div>
-              <div className="mt-1.5 font-serif text-3xl font-normal tabular-nums text-[#f5f3ef]">
-                {q.schedules.normalized_stop_count.toLocaleString()}
+              <div className="mt-1.5 font-serif text-3xl font-normal text-[#f5f3ef]">
+                <CountUpMetric value={q.schedules.normalized_stop_count} />
               </div>
               <div className="mt-1 text-[11px] font-mono tabular-nums text-[#f5f3ef]/45">
                 {q.graph.skipped_station_corridors_analyzed.toLocaleString()} corridors · {q.graph.verified_undirected_sections.toLocaleString()} links
@@ -795,7 +887,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             </div>
           </div>
         </SpotlightSurface>
-      </StaggerItem>
-    </StaggerSection>
+      </ScrollReveal>
+    </div>
   );
 };

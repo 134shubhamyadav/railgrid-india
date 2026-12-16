@@ -94,7 +94,7 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   const [sourcesRegistry, setSourcesRegistry] = useState<any>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exampleLang, setExampleLang] = useState<'js' | 'ts' | 'py' | 'curl'>('js');
-  const [tryPath, setTryPath] = useState('/api/v1/stations/search?q=Mumbai&limit=3');
+  const [tryPath, setTryPath] = useState('');
   const [tryResponse, setTryResponse] = useState<string | null>(null);
   const [tryLoading, setTryLoading] = useState(false);
 
@@ -129,7 +129,12 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   };
 
   const runLiveTry = async () => {
-    const safePath = tryPath.startsWith('/api/v1') ? tryPath : `/api/v1`;
+    const trimmed = tryPath.trim();
+    if (!trimmed) {
+      setTryResponse('Enter an API v1 path (starting with /api/v1) to send a live request.');
+      return;
+    }
+    const safePath = trimmed.startsWith('/api/v1') ? trimmed : `/api/v1`;
     setTryLoading(true);
     try {
       const res = await fetch(safePath);
@@ -233,7 +238,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search docs (schema, API, SHA256...)"
+              placeholder="Search documentation sections"
               className="w-full pl-8 pr-3 py-1.5 text-xs bg-white/[0.03] border border-white/[0.10] rounded-md transition-colors focus:outline-none focus:border-[#e3c28d]/60"
             />
           </div>
@@ -614,6 +619,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     type="text"
                     value={tryPath}
                     onChange={(e) => setTryPath(e.target.value)}
+                    placeholder="Enter /api/v1/... endpoint path"
                     className="flex-1 px-3 py-1.5 text-xs font-mono bg-[#131419] border border-white/20 rounded-md"
                   />
                   <button

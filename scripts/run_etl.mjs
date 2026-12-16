@@ -569,7 +569,6 @@ for (const tNum of trainsToAnalyze) {
     const baseB = aliasForBaseline(bCode);
 
     // Find trains in baseline that stop at both baseA and baseB in order, with the richest intermediate stopping list
-    let bestChain = null;
     let supportingTrains = [];
     for (const [otherNum, otherStops] of routeStopsByTrain.entries()) {
       if (otherNum === tNum) continue;
@@ -587,7 +586,7 @@ for (const tNum of trainsToAnalyze) {
       // Pick the median-to-high stopping passenger/express train as corridor evidence
       supportingTrains.sort((x, y) => y.count - x.count);
       // Use the 2nd highest if available to avoid single outlier detour
-      bestChain = supportingTrains.length >= 2 ? supportingTrains[1] : supportingTrains[0];
+      const bestChain = supportingTrains.length >= 2 ? supportingTrains[1] : supportingTrains[0];
       for (const st of bestChain.between) {
         const stInfo = stationMap.get(st.code);
         skippedRecords.push({

@@ -47,8 +47,8 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
   onInspectStation,
   onTrackTrain
 }) => {
-  const [fromCode, setFromCode] = useState(initialSearch?.from || 'MMCT');
-  const [toCode, setToCode] = useState(initialSearch?.to || 'NDLS');
+  const [fromCode, setFromCode] = useState(initialSearch?.from || '');
+  const [toCode, setToCode] = useState(initialSearch?.to || '');
   const [swapCount, setSwapCount] = useState(0);
   const [travelDate, setTravelDate] = useState('');
   const [bookingDaysAhead, setBookingDaysAhead] = useState<number>(initialSearch?.daysAhead ?? 60);
@@ -129,11 +129,15 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
     daysOverride?: number,
     quotaOverride?: 'GN' | 'TQ'
   ) => {
+    const cleanFrom = f.trim().toUpperCase();
+    const cleanTo = t.trim().toUpperCase();
+    if (!cleanFrom || !cleanTo) {
+      setError('Please enter both an origin and destination station.');
+      return;
+    }
     setSearching(true);
     setError(null);
     setCorridorData(null);
-    const cleanFrom = f.trim().toUpperCase();
-    const cleanTo = t.trim().toUpperCase();
     const effDays = daysOverride ?? bookingDaysAhead;
     const effQuota = quotaOverride ?? bookingQuota;
     try {
@@ -189,14 +193,12 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
   };
 
   useEffect(() => {
-    if (initialSearch) {
+    if (initialSearch?.from && initialSearch?.to) {
       setFromCode(initialSearch.from);
       setToCode(initialSearch.to);
       setBookingDaysAhead(initialSearch.daysAhead);
       setBookingQuota(initialSearch.quota);
       runSearch(initialSearch.from, initialSearch.to, initialSearch.daysAhead, initialSearch.quota);
-    } else {
-      runSearch('MMCT', 'NDLS');
     }
     fetch('/api/graph/sections?limit=25')
       .then((r) => r.json())
@@ -231,7 +233,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
               label="From Station"
               value={fromCode}
               onChange={(code) => setFromCode(code)}
-              placeholder="City or code (MMCT, NDLS...)"
+              placeholder="Origin station or code"
             />
           </div>
 
@@ -263,7 +265,7 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
               label="To Station"
               value={toCode}
               onChange={(code) => setToCode(code)}
-              placeholder="City or code (NDLS, BSB...)"
+              placeholder="Destination station or code"
             />
           </div>
 
@@ -422,6 +424,14 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
         onInspectStation={onInspectStation}
         onInspectTrain={onInspectTrain}
       />
+
+      {!result && !searching && (
+        <div className="hg-glass-flat rounded-2xl p-5 text-xs text-[#f5f3ef]/62 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Enter an origin and destination station above (or choose a quick corridor) to compute direct trains, 1-transfer interchanges, fare ranges, and corridor paths across India&apos;s rail network.
+          </span>
+        </div>
+      )}
 
       {/* Boarding Validation / Operational Warning */}
       {result?.boarding_validation?.non_passenger_warning && (

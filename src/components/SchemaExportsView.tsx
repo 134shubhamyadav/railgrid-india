@@ -211,12 +211,13 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           </p>
         </div>
         <a
-          href="/api/export/indian_railways_dataset.zip"
-          download
+          href="https://github.com/134shubhamyadav/railgrid-india"
+          target="_blank"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap shrink-0"
         >
           <FileArchive className="w-4 h-4" />
-          Download Complete ZIP Archive
+          Open Exports on GitHub
         </a>
       </div>
 
@@ -247,12 +248,13 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
                   <td className="py-2.5 px-4 text-[#f5f3ef]/62 max-w-md">{art.desc}</td>
                   <td className="py-2.5 px-4 text-right whitespace-nowrap">
                     <a
-                      href={`/api/export/${art.file}`}
-                      download
+                      href="https://github.com/134shubhamyadav/railgrid-india"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-white/[0.10] bg-[#131419] hover:border-[#e3c28d]/60 hover:text-[#e3c28d] rounded transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Download
+                      GitHub Repo
                     </a>
                   </td>
                 </tr>

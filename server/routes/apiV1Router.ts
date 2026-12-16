@@ -287,6 +287,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
       repository: 'https://github.com/134shubhamyadav/railgrid-india',
       openapi_spec: '/api/v1/openapi.yaml',
       endpoints: {
+        health: '/api/v1/health',
         stations: '/api/v1/stations',
         stations_search: '/api/v1/stations/search?q=Mumbai',
         station_detail: '/api/v1/stations/:code',
@@ -302,6 +303,24 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
         verification: '/api/v1/verification',
         data_sources: '/api/v1/data-sources',
         dataset_download: '/api/v1/datasets/:artifactId'
+      }
+    });
+  });
+
+  // 0a. API v1 Health & Readiness
+  router.get('/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      status: 'ok',
+      api_version: API_VERSION,
+      dataset_version: DATASET_VERSION,
+      uptime_seconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+      counts: {
+        stations: deps.stations.length,
+        trains: deps.trains.length,
+        zones: deps.officialZones.length,
+        divisions: deps.officialDivisions.length
       }
     });
   });

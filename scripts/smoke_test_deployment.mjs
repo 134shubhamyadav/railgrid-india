@@ -16,7 +16,7 @@ async function fetchJson(pathname) {
   const url = `${BASE_URL}${pathname}`;
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   const text = await res.text();
-  let json = null;
+  let json;
   try {
     json = JSON.parse(text);
   } catch {

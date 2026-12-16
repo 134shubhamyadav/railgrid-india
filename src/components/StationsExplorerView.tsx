@@ -1,8 +1,22 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Search, Crosshair, ChevronLeft, ChevronRight, X, ArrowUpRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import {
+  Search,
+  Crosshair,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  ArrowUpRight,
+  LayoutGrid,
+  List
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { IndiaRailCanvasMap } from './IndiaRailCanvasMap';
-import { RG_SPRING_LENS, ShimmerSkeleton } from './MotionPrimitives';
+import {
+  RG_EASE_SETTLE,
+  RG_SPRING_LENS,
+  RG_SPRING_TACTILE,
+  ShimmerSkeleton
+} from './MotionPrimitives';
 import {
   StationCongestionCard,
   type PlatformCongestionMetrics
@@ -87,6 +101,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
   const [coordStatus, setCoordStatus] = useState('');
   const [stationType, setStationType] = useState('');
   const [sortBy, setSortBy] = useState<'trains' | 'name' | 'code'>('trains');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<{ total: number; totalPages: number; items: StationRecord[] }>({
@@ -94,13 +109,24 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
     totalPages: 1,
     items: []
   });
+  const prefersReducedMotion = useReducedMotion();
+
+  const handleCardPointerMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      e.currentTarget.style.setProperty('--hg-light-x', `${x.toFixed(1)}%`);
+      e.currentTarget.style.setProperty('--hg-light-y', `${y.toFixed(1)}%`);
+    }
+  }, []);
 
   // Map & Proximity Search state
   const [highlightAnomalies, setHighlightAnomalies] = useState(false);
   const [proximityMode, setProximityMode] = useState(false);
-  const [proxLat, setProxLat] = useState('28.6428');
-  const [proxLng, setProxLng] = useState('77.2191');
-  const [proxRadius, setProxRadius] = useState('30');
+  const [proxLat, setProxLat] = useState('');
+  const [proxLng, setProxLng] = useState('');
+  const [proxRadius, setProxRadius] = useState('');
   const [proxResults, setProxResults] = useState<StationRecord[] | null>(null);
   const [proxLoading, setProxLoading] = useState(false);
 
@@ -165,10 +191,15 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
   }, [selectedCode]);
 
   const runProximitySearch = async (latStr: string, lngStr: string, radStr: string) => {
+    if (!latStr.trim() || !lngStr.trim()) {
+      setProxResults([]);
+      return;
+    }
+    const radiusVal = radStr.trim() ? radStr.trim() : '25';
     setProxLoading(true);
     try {
       const res = await fetch(
-        `/api/stations/nearby?lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}&radiusKm=${encodeURIComponent(radStr)}`
+        `/api/stations/nearby?lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}&radiusKm=${encodeURIComponent(radiusVal)}`
       );
       const json = await res.json();
       setProxResults(json.items || []);
@@ -206,8 +237,9 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
           <button
             type="button"
             onClick={() => {
-              setProximityMode((v) => !v);
-              if (!proximityMode && !proxResults) {
+              const nextOpen = !proximityMode;
+              setProximityMode(nextOpen);
+              if (nextOpen && proxLat.trim() && proxLng.trim() && !proxResults) {
                 runProximitySearch(proxLat, proxLng, proxRadius);
               }
             }}
@@ -233,8 +265,8 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
             highlightAnomalies={highlightAnomalies}
             selectedStationCode={selectedCode}
             proximityCenter={
-              proximityMode && !Number.isNaN(Number(proxLat)) && !Number.isNaN(Number(proxLng))
-                ? { lat: Number(proxLat), lng: Number(proxLng), radiusKm: Number(proxRadius) || 30 }
+              proximityMode && proxLat.trim() !== '' && proxLng.trim() !== '' && !Number.isNaN(Number(proxLat)) && !Number.isNaN(Number(proxLng))
+                ? { lat: Number(proxLat), lng: Number(proxLng), radiusKm: Number(proxRadius) || 25 }
                 : null
             }
             onSelectStation={(code) => setSelectedCode(code)}
@@ -262,6 +294,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   type="text"
                   value={proxLat}
                   onChange={(e) => setProxLat(e.target.value)}
+                  placeholder="Latitude"
                   className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
                 />
               </div>
@@ -271,6 +304,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   type="text"
                   value={proxLng}
                   onChange={(e) => setProxLng(e.target.value)}
+                  placeholder="Longitude"
                   className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
                 />
               </div>
@@ -282,6 +316,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   max={250}
                   value={proxRadius}
                   onChange={(e) => setProxRadius(e.target.value)}
+                  placeholder="Radius km"
                   className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
                 />
               </div>
@@ -332,7 +367,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search station code (NDLS, MMCT, HWH, DDU), name, or state..."
+            placeholder="Search by station code, name, or state"
             className="w-full pl-9 pr-3 py-1.5 text-sm bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
           />
         </div>
@@ -413,112 +448,367 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
       {/* Main Grid + Station Dossier Split */}
       <div className={`grid grid-cols-1 ${selectedCode ? 'xl:grid-cols-12' : ''} gap-5 items-start`}>
         <div className={`${selectedCode ? 'xl:col-span-7' : ''} hg-glass-flat rounded-2xl overflow-hidden`}>
-          <div className="px-4 py-2.5 border-b border-white/[0.10] flex items-center justify-between text-xs text-[#f5f3ef]/50">
+          <div className="px-4 py-2.5 border-b border-white/[0.10] flex flex-wrap items-center justify-between gap-3 text-xs text-[#f5f3ef]/50">
             <span className="font-mono tabular-nums">
               {loading ? 'Querying station master...' : `${data.total.toLocaleString()} stations matched`}
             </span>
-            <div className="flex items-center gap-2">
-              <span className="font-mono tabular-nums">
-                Page {page} / {Math.max(1, data.totalPages)}
-              </span>
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
+            <div className="flex items-center gap-3">
+              {/* Grid / Table View Mode Toggle */}
+              <div
+                role="group"
+                aria-label="Stations display mode"
+                className="inline-flex items-center gap-0.5 p-0.5 bg-black/45 border border-white/[0.10] rounded-lg"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                disabled={page >= data.totalPages}
-                onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
-                className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+                {(
+                  [
+                    { id: 'grid', label: 'Grid', icon: LayoutGrid },
+                    { id: 'table', label: 'Table', icon: List }
+                  ] as const
+                ).map((mode) => {
+                  const Icon = mode.icon;
+                  const active = viewMode === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setViewMode(mode.id)}
+                      aria-pressed={active}
+                      className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        active ? 'text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="stations-view-mode-pill"
+                          transition={RG_SPRING_LENS}
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#f3f0e8] rounded-md"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-3 h-3" />
+                      <span className="relative z-10">{mode.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="font-mono tabular-nums">
+                  Page {page} / {Math.max(1, data.totalPages)}
+                </span>
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  aria-label="Previous page"
+                  className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.05] transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= data.totalPages}
+                  onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
+                  aria-label="Next page"
+                  className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.05] transition-colors"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
-                  <th className="py-2.5 px-3.5">Code</th>
-                  <th className="py-2.5 px-3.5">Station Name & Type</th>
-                  <th className="py-2.5 px-3.5">Zone / State</th>
-                  <th className="py-2.5 px-3.5">WGS84 Coordinates</th>
-                  <th className="py-2.5 px-3.5 text-right">Halts / Pass</th>
-                  <th className="py-2.5 px-3.5">Density</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {data.items.map((st) => {
-                  const isSel = selectedCode === st.station_code;
-                  const coordWarn = st.coordinate_status !== 'VALID_INDIA_WGS84';
-                  const density = computeRowDensity(st.scheduled_train_count, st.passing_train_count ?? 0);
-                  return (
-                    <tr
-                      key={st.station_code}
+          <AnimatePresence mode="wait" initial={false}>
+            {viewMode === 'grid' ? (
+              <motion.div
+                key={`grid-${page}-${sortBy}-${zone}-${stateFilter}-${coordStatus}-${stationType}`}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.18, ease: RG_EASE_SETTLE }}
+                className="p-4"
+              >
+                {loading && data.items.length === 0 ? (
+                  <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${
+                      selectedCode ? '' : 'lg:grid-cols-3'
+                    } gap-3`}
+                  >
+                    {Array.from({ length: 8 }).map((_, idx) => (
+                      <ShimmerSkeleton key={idx} className="h-36 w-full rounded-xl" />
+                    ))}
+                  </div>
+                ) : data.items.length === 0 ? (
+                  <div className="py-12 text-center space-y-3">
+                    <p className="text-sm text-[#f5f3ef]/62">No stations match your active filters.</p>
+                    <button
+                      type="button"
                       onClick={() => {
-                        setSelectedCode(st.station_code);
-                        setDossierTrainTab('halting');
+                        setQuery('');
+                        setZone('');
+                        setStateFilter('');
+                        setCoordStatus('');
+                        setStationType('');
+                        setPage(1);
                       }}
-                      className={`cursor-pointer transition-colors ${isSel ? 'bg-[#e3c28d]/[0.11]' : 'hover:bg-white/[0.03]'}`}
+                      className="px-4 py-1.5 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.10] text-[#f5f3ef] border border-white/[0.12] rounded-md transition-colors"
                     >
-                      <td className="py-2.5 px-3.5 font-mono font-semibold text-[#e3c28d] whitespace-nowrap">
-                        {st.station_code}
-                        {st.successor_code && (
-                          <span className="ml-1 text-[10px] text-[#e3c28d] font-normal">→{st.successor_code}</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3.5">
-                        <div className="font-medium text-[#f5f3ef]">{st.station_name}</div>
-                        <div className="text-[11px] text-[#f5f3ef]/50">
-                          {st.station_type.replace(/_/g, ' ')} · {st.station_status}
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-3.5 text-[#f5f3ef]/62">
-                        <span className="font-mono text-[#f5f3ef]/88">{st.railway_zone_code || '—'}</span>
-                        <span className="text-white/20 mx-1">/</span>
-                        <span>{st.state || 'Unmapped'}</span>
-                      </td>
-                      <td className={`py-2.5 px-3.5 font-mono tabular-nums ${coordWarn ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/62'}`}>
-                        {st.latitude !== null && st.longitude !== null
-                          ? `${st.latitude.toFixed(4)}, ${st.longitude.toFixed(4)}`
-                          : 'Unavailable'}
-                      </td>
-                      <td className="py-2.5 px-3.5 text-right font-mono tabular-nums whitespace-nowrap">
-                        <span className="text-[#f5f3ef] font-medium">{st.scheduled_train_count.toLocaleString()}</span>
-                        <span className="text-white/20 mx-1">/</span>
-                        <span className="text-[#f5f3ef]/50">{(st.passing_train_count ?? 0).toLocaleString()}</span>
-                      </td>
-                      <td className="py-2.5 px-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <div className="w-14 h-1.5 bg-white/[0.06] rounded-full overflow-hidden shrink-0">
-                            <div
-                              style={{ width: `${Math.max(4, density.score)}%` }}
-                              className={`h-full rounded-full ${density.barClass}`}
-                            />
+                      Reset Filters
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${
+                      selectedCode ? '' : 'lg:grid-cols-3'
+                    } gap-3`}
+                  >
+                    {data.items.map((st, index) => {
+                      const isSel = selectedCode === st.station_code;
+                      const coordWarn = st.coordinate_status !== 'VALID_INDIA_WGS84';
+                      const density = computeRowDensity(
+                        st.scheduled_train_count,
+                        st.passing_train_count ?? 0
+                      );
+
+                      return (
+                        <motion.button
+                          key={st.station_code}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCode(st.station_code);
+                            setDossierTrainTab('halting');
+                          }}
+                          onMouseMove={handleCardPointerMove}
+                          aria-pressed={isSel}
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 1 }
+                              : { opacity: 0, y: 10, scale: 0.985 }
+                          }
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          whileHover={
+                            prefersReducedMotion
+                              ? undefined
+                              : {
+                                  y: -4,
+                                  scale: 1.022,
+                                  transition: RG_SPRING_TACTILE
+                                }
+                          }
+                          whileTap={
+                            prefersReducedMotion
+                              ? undefined
+                              : {
+                                  scale: 0.984,
+                                  y: -1,
+                                  transition: { duration: 0.1, ease: RG_EASE_SETTLE }
+                                }
+                          }
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : {
+                                  duration: 0.28,
+                                  delay: Math.min(index * 0.018, 0.22),
+                                  ease: RG_EASE_SETTLE
+                                }
+                          }
+                          className={`group relative isolate text-left rounded-xl p-3.5 border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3c28d]/75 overflow-hidden will-change-transform ${
+                            isSel
+                              ? 'bg-[#e3c28d]/[0.09] border-[#e3c28d]/55 shadow-[0_18px_40px_-20px_rgba(227,194,141,0.35)]'
+                              : 'bg-[#121318]/90 border-white/[0.09] border-t-white/[0.18] hover:bg-[#171820] hover:border-[#e3c28d]/38 hover:shadow-[0_22px_44px_-22px_rgba(0,0,0,0.92),0_0_24px_-12px_rgba(227,194,141,0.22)]'
+                          }`}
+                        >
+                          {/* Subtle pointer-tracking specular spotlight */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                            style={{
+                              background:
+                                'radial-gradient(60% 100% at var(--hg-light-x, 50%) var(--hg-light-y, 0%), rgba(227, 194, 141, 0.12), transparent 68%)'
+                            }}
+                          />
+
+                          {/* Top row: Station code + Zone/State typography (zero pill clutter) */}
+                          <div className="relative z-10 flex items-baseline justify-between gap-2">
+                            <div className="flex items-baseline gap-1.5 min-w-0">
+                              <span className="font-mono text-sm font-semibold text-[#e3c28d] tracking-wide">
+                                {st.station_code}
+                              </span>
+                              {st.successor_code && (
+                                <span className="font-mono text-[10px] text-[#e3c28d]/80">
+                                  →{st.successor_code}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] font-mono text-[#f5f3ef]/55 truncate">
+                              {st.railway_zone_code || '—'} · {st.state || 'Unmapped'}
+                            </span>
                           </div>
-                          <span className={`font-mono tabular-nums text-[11px] font-medium ${density.textClass}`}>
-                            {density.label}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-                {!loading && data.items.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-[#f5f3ef]/50">
-                      No stations match your active filters.
-                    </td>
-                  </tr>
+
+                          {/* Station Name & Type */}
+                          <div className="relative z-10 mt-1.5 flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-sm font-medium text-[#f5f3ef] leading-snug truncate group-hover:text-white transition-colors">
+                                {st.station_name}
+                              </div>
+                              <div className="text-[11px] text-[#f5f3ef]/48 mt-0.5 truncate">
+                                {st.station_type.replace(/_/g, ' ')} · {st.station_status}
+                              </div>
+                            </div>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#f5f3ef]/30 group-hover:text-[#e3c28d] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 mt-0.5" />
+                          </div>
+
+                          {/* Bottom metrics: Halts/Passing + Coordinates + Congestion Bar */}
+                          <div className="relative z-10 mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px]">
+                            <div className="font-mono tabular-nums truncate">
+                              <span className="text-[#f5f3ef] font-medium">
+                                {st.scheduled_train_count.toLocaleString()}
+                              </span>
+                              <span className="text-[#f5f3ef]/45"> halts · </span>
+                              <span className={coordWarn ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/55'}>
+                                {st.latitude !== null && st.longitude !== null
+                                  ? `${st.latitude.toFixed(2)}, ${st.longitude.toFixed(2)}`
+                                  : 'No GPS'}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="w-10 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                                <div
+                                  style={{ width: `${Math.max(6, density.score)}%` }}
+                                  className={`h-full rounded-full ${density.barClass}`}
+                                />
+                              </div>
+                              <span className={`font-mono tabular-nums font-medium ${density.textClass}`}>
+                                {density.label}
+                              </span>
+                            </div>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="table-view"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.16, ease: RG_EASE_SETTLE }}
+                className="overflow-x-auto"
+              >
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+                      <th className="py-2.5 px-3.5">Code</th>
+                      <th className="py-2.5 px-3.5">Station Name & Type</th>
+                      <th className="py-2.5 px-3.5">Zone / State</th>
+                      <th className="py-2.5 px-3.5">WGS84 Coordinates</th>
+                      <th className="py-2.5 px-3.5 text-right">Halts / Pass</th>
+                      <th className="py-2.5 px-3.5">Density</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {data.items.map((st) => {
+                      const isSel = selectedCode === st.station_code;
+                      const coordWarn = st.coordinate_status !== 'VALID_INDIA_WGS84';
+                      const density = computeRowDensity(
+                        st.scheduled_train_count,
+                        st.passing_train_count ?? 0
+                      );
+                      return (
+                        <motion.tr
+                          key={st.station_code}
+                          onClick={() => {
+                            setSelectedCode(st.station_code);
+                            setDossierTrainTab('halting');
+                          }}
+                          whileHover={
+                            prefersReducedMotion
+                              ? undefined
+                              : {
+                                  scale: 1.005,
+                                  backgroundColor: isSel
+                                    ? 'rgba(227, 194, 141, 0.13)'
+                                    : 'rgba(255, 255, 255, 0.04)',
+                                  transition: { duration: 0.14, ease: RG_EASE_SETTLE }
+                                }
+                          }
+                          whileTap={prefersReducedMotion ? undefined : { scale: 0.996 }}
+                          className={`cursor-pointer transition-colors origin-center ${
+                            isSel ? 'bg-[#e3c28d]/[0.11]' : ''
+                          }`}
+                        >
+                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#e3c28d] whitespace-nowrap">
+                            {st.station_code}
+                            {st.successor_code && (
+                              <span className="ml-1 text-[10px] text-[#e3c28d] font-normal">
+                                →{st.successor_code}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3.5">
+                            <div className="font-medium text-[#f5f3ef]">{st.station_name}</div>
+                            <div className="text-[11px] text-[#f5f3ef]/50">
+                              {st.station_type.replace(/_/g, ' ')} · {st.station_status}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3.5 text-[#f5f3ef]/62">
+                            <span className="font-mono text-[#f5f3ef]/88">{st.railway_zone_code || '—'}</span>
+                            <span className="text-white/20 mx-1">/</span>
+                            <span>{st.state || 'Unmapped'}</span>
+                          </td>
+                          <td
+                            className={`py-2.5 px-3.5 font-mono tabular-nums ${
+                              coordWarn ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/62'
+                            }`}
+                          >
+                            {st.latitude !== null && st.longitude !== null
+                              ? `${st.latitude.toFixed(4)}, ${st.longitude.toFixed(4)}`
+                              : 'Unavailable'}
+                          </td>
+                          <td className="py-2.5 px-3.5 text-right font-mono tabular-nums whitespace-nowrap">
+                            <span className="text-[#f5f3ef] font-medium">
+                              {st.scheduled_train_count.toLocaleString()}
+                            </span>
+                            <span className="text-white/20 mx-1">/</span>
+                            <span className="text-[#f5f3ef]/50">
+                              {(st.passing_train_count ?? 0).toLocaleString()}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3.5 whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <div className="w-14 h-1.5 bg-white/[0.06] rounded-full overflow-hidden shrink-0">
+                                <div
+                                  style={{ width: `${Math.max(4, density.score)}%` }}
+                                  className={`h-full rounded-full ${density.barClass}`}
+                                />
+                              </div>
+                              <span
+                                className={`font-mono tabular-nums text-[11px] font-medium ${density.textClass}`}
+                              >
+                                {density.label}
+                              </span>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                    {!loading && data.items.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="py-10 text-center text-[#f5f3ef]/50">
+                          No stations match your active filters.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Station Master Dossier Panel */}
@@ -571,18 +861,26 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 )}
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="p-2.5 bg-white/[0.03] rounded border border-white/[0.07]">
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.015 }}
+                    transition={RG_SPRING_TACTILE}
+                    className="p-2.5 bg-white/[0.03] hover:bg-white/[0.05] rounded border border-white/[0.07] hover:border-[#e3c28d]/30 transition-colors"
+                  >
                     <div className="text-[#f5f3ef]/50">WGS84 Coordinates</div>
                     <div className="font-mono tabular-nums text-[#f5f3ef] mt-0.5">
                       {dossier.station.latitude !== null
                         ? `${dossier.station.latitude.toFixed(6)}, ${dossier.station.longitude?.toFixed(6)}`
                         : 'Missing in source'}
                     </div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.03] rounded border border-white/[0.07]">
+                  </motion.div>
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.015 }}
+                    transition={RG_SPRING_TACTILE}
+                    className="p-2.5 bg-white/[0.03] hover:bg-white/[0.05] rounded border border-white/[0.07] hover:border-[#e3c28d]/30 transition-colors"
+                  >
                     <div className="text-[#f5f3ef]/50">Coordinate Quality</div>
                     <div className="font-mono text-[#f5f3ef] mt-0.5">{dossier.station.coordinate_status}</div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 {dossier.station.remarks && (
@@ -598,11 +896,13 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   </div>
                   <div className="max-h-36 overflow-y-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md divide-y divide-white/[0.06]">
                     {dossier.connected_sections.slice(0, 15).map((sec) => (
-                      <button
+                      <motion.button
                         key={sec.neighbor_code}
                         type="button"
                         onClick={() => setSelectedCode(sec.neighbor_code)}
-                        className="w-full px-3 py-1.5 text-left hover:bg-white/[0.03] flex items-center justify-between text-xs"
+                        whileHover={prefersReducedMotion ? undefined : { x: 3 }}
+                        transition={{ duration: 0.14, ease: RG_EASE_SETTLE }}
+                        className="w-full px-3 py-1.5 text-left hover:bg-white/[0.04] flex items-center justify-between text-xs transition-colors"
                       >
                         <div>
                           <span className="font-mono font-semibold text-[#f5f3ef] mr-1.5">{sec.neighbor_code}</span>
@@ -611,7 +911,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                         <span className="font-mono tabular-nums text-[#f5f3ef]/50">
                           {sec.combined_trains} trains
                         </span>
-                      </button>
+                      </motion.button>
                     ))}
                     {dossier.connected_sections.length === 0 && (
                       <div className="p-3 text-xs text-[#f5f3ef]/50">No timetable-reconstructed adjacent edges.</div>

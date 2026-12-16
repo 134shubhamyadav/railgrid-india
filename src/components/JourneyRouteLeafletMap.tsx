@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Layers, Eye, EyeOff, Maximize2, Map as MapIcon, Grid2x2 } from 'lucide-react';
-import { useIndiaBoundaries, useIndiaDistricts } from '../hooks/useIndiaBoundaries';
+import {
+  useIndiaBoundaries,
+  useIndiaDistricts,
+  useIndiaRailNetwork
+} from '../hooks/useIndiaBoundaries';
 
 export interface JourneyPathStop {
   seq: number;
@@ -70,42 +74,40 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
   const skippedLayerRef = useRef<L.LayerGroup | null>(null);
   const bordersLayerRef = useRef<L.GeoJSON | null>(null);
   const districtsLayerRef = useRef<L.GeoJSON | null>(null);
-  const railTilesRef = useRef<L.TileLayer | null>(null);
+  const railNetworkLayerRef = useRef<L.GeoJSON | null>(null);
   const boundsRef = useRef<L.LatLngBounds | null>(null);
 
   const indiaBoundaries = useIndiaBoundaries();
   const [showIndiaBorders, setShowIndiaBorders] = useState(true);
   const [showDistrictBorders, setShowDistrictBorders] = useState(false);
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
-  const [showOpenRailwayOverlay, setShowOpenRailwayOverlay] = useState(true);
+  const [showIndiaRailNetwork, setShowIndiaRailNetwork] = useState(true);
+  const indiaRailNetwork = useIndiaRailNetwork(showIndiaRailNetwork);
   const [showSkippedMarkers, setShowSkippedMarkers] = useState(false);
 
-  // Initialize Leaflet map once
+  // Initialize India-locked Leaflet vector canvas once (zero third-party watermarks or outside-India rail clutter)
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
+    const indiaBounds = L.latLngBounds([5.5, 66.5], [37.8, 98.5]);
     const map = L.map(mapContainerRef.current, {
-      center: [22.5, 79.0],
+      center: [22.3, 79.2],
       zoom: 5,
+      minZoom: 4,
+      maxZoom: 14,
+      maxBounds: indiaBounds,
+      maxBoundsViscosity: 0.9,
       zoomControl: true,
-      scrollWheelZoom: true
+      scrollWheelZoom: true,
+      preferCanvas: true
     });
 
-    // Crisp CartoDB Positron basemap for clean railway engineering legibility
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
-
-    // OpenRailwayMap physical railway track network overlay (toggleable)
-    const ormLayer = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenRailwayMap',
-      maxZoom: 18,
-      opacity: 0.65
-    });
-    ormLayer.addTo(map);
-    railTilesRef.current = ormLayer;
+    map.createPane('indiaLandPane');
+    map.getPane('indiaLandPane')!.style.zIndex = '340';
+    map.createPane('districtsPane');
+    map.getPane('districtsPane')!.style.zIndex = '360';
+    map.createPane('railNetPane');
+    map.getPane('railNetPane')!.style.zIndex = '385';
 
     const routeGroup = L.layerGroup().addTo(map);
     const skippedGroup = L.layerGroup().addTo(map);
@@ -113,17 +115,19 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     skippedLayerRef.current = skippedGroup;
     mapInstanceRef.current = map;
 
+    map.fitBounds(L.latLngBounds([6.5, 67.8], [37.2, 97.6]), { padding: [14, 14], animate: false });
+
     return () => {
       map.remove();
       mapInstanceRef.current = null;
       routeLayerRef.current = null;
       skippedLayerRef.current = null;
       bordersLayerRef.current = null;
-      railTilesRef.current = null;
+      railNetworkLayerRef.current = null;
     };
   }, []);
 
-  // Render & toggle detailed 36-State & UT India administrative borders GeoJSON overlay
+  // Render & toggle detailed 36-State & UT India landmass + administrative borders GeoJSON overlay
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -136,12 +140,13 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     if (!showIndiaBorders || !indiaBoundaries) return;
 
     const geoLayer = L.geoJSON(indiaBoundaries as any, {
+      pane: 'indiaLandPane',
       style: {
-        color: '#8c887d',
-        weight: 1.35,
-        opacity: 0.72,
-        fillColor: '#e3c28d',
-        fillOpacity: 0.06
+        color: '#5a6175',
+        weight: 1.25,
+        opacity: 0.85,
+        fillColor: '#131620',
+        fillOpacity: 0.94
       },
       onEachFeature: (feature: any, layer: L.Layer) => {
         const p = feature?.properties;
@@ -153,7 +158,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         );
         layer.on({
           mouseover: (e: any) => {
-            e.target.setStyle({ weight: 2.1, color: '#e3c28d', fillOpacity: 0.14 });
+            e.target.setStyle({ weight: 2.0, color: '#e3c28d', fillColor: '#1b1f2d', fillOpacity: 0.96 });
           },
           mouseout: (e: any) => {
             geoLayer.resetStyle(e.target);
@@ -162,7 +167,6 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       }
     });
     geoLayer.addTo(map);
-    geoLayer.bringToBack();
     bordersLayerRef.current = geoLayer;
 
     return () => {
@@ -186,27 +190,27 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
 
     const renderer = L.canvas({ padding: 0.4 });
     const distLayer = L.geoJSON(indiaDistricts as any, {
+      pane: 'districtsPane',
       style: {
         renderer,
         color: '#64748b',
-        weight: 0.7,
-        opacity: 0.55,
+        weight: 0.65,
+        opacity: 0.45,
         dashArray: '2, 2',
-        fillColor: '#e2e8f0',
-        fillOpacity: 0.03
+        fillColor: '#1a1e2b',
+        fillOpacity: 0.18
       },
       onEachFeature: (feature: any, layer: L.Layer) => {
         const p = feature?.properties;
         if (!p) return;
         layer.bindTooltip(`${p.district_name}, ${p.state_name}`, { sticky: true, direction: 'top', opacity: 0.92 });
         layer.on({
-          mouseover: (e: any) => e.target.setStyle({ weight: 1.6, color: '#e3c28d', fillOpacity: 0.16 }),
+          mouseover: (e: any) => e.target.setStyle({ weight: 1.4, color: '#e3c28d', fillOpacity: 0.25 }),
           mouseout: (e: any) => distLayer.resetStyle(e.target)
         });
       }
     });
     distLayer.addTo(map);
-    distLayer.bringToBack();
     districtsLayerRef.current = distLayer;
 
     return () => {
@@ -216,17 +220,42 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     };
   }, [indiaDistricts, showDistrictBorders]);
 
-  // Toggle OpenRailwayMap physical track overlay
+  // Render & toggle India-only verified railway corridor network (18,288 links inside India)
   useEffect(() => {
     const map = mapInstanceRef.current;
-    const orm = railTilesRef.current;
-    if (!map || !orm) return;
-    if (showOpenRailwayOverlay) {
-      if (!map.hasLayer(orm)) orm.addTo(map);
-    } else {
-      if (map.hasLayer(orm)) map.removeLayer(orm);
+    if (!map) return;
+
+    if (railNetworkLayerRef.current) {
+      if (map.hasLayer(railNetworkLayerRef.current)) map.removeLayer(railNetworkLayerRef.current);
+      railNetworkLayerRef.current = null;
     }
-  }, [showOpenRailwayOverlay]);
+
+    if (!showIndiaRailNetwork || !indiaRailNetwork?.features?.length) return;
+
+    const renderer = L.canvas({ pane: 'railNetPane', padding: 0.4 });
+    const railLayer = L.geoJSON(indiaRailNetwork as any, {
+      pane: 'railNetPane',
+      interactive: false,
+      style: (feature: any) => {
+        const trains = Number(feature?.properties?.combined_trains || 0);
+        const isTrunk = trains >= 45;
+        return {
+          renderer,
+          color: '#e3c28d',
+          weight: isTrunk ? 1.15 : 0.65,
+          opacity: isTrunk ? 0.36 : 0.16
+        };
+      }
+    });
+    railLayer.addTo(map);
+    railNetworkLayerRef.current = railLayer;
+
+    return () => {
+      if (railNetworkLayerRef.current && map.hasLayer(railNetworkLayerRef.current)) {
+        map.removeLayer(railNetworkLayerRef.current);
+      }
+    };
+  }, [indiaRailNetwork, showIndiaRailNetwork]);
 
   // Render active journey path, stops, transfer hub, and skipped stations
   useEffect(() => {
@@ -248,7 +277,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       const color = legColors[legIdx % legColors.length];
 
       if (leg.path_coordinates.length >= 2) {
-        // Subtle white casing underneath for crisp contrast over OpenRailwayMap tracks
+        // Subtle white casing underneath for crisp contrast over India rail network lines
         L.polyline(leg.path_coordinates, {
           color: '#ffffff',
           weight: 6.5,
@@ -462,15 +491,15 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setShowOpenRailwayOverlay((v) => !v)}
+            onClick={() => setShowIndiaRailNetwork((v) => !v)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-              showOpenRailwayOverlay
+              showIndiaRailNetwork
                 ? 'bg-[#e3c28d]/[0.12] border-[#e3c28d]/45 text-[#e3c28d]'
                 : 'bg-[#131419] border-white/[0.12] text-[#f5f3ef]/78 hover:bg-white/[0.03]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            Rail Tracks Layer
+            India Rail Network
           </button>
           <button
             type="button"
@@ -536,7 +565,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             <span className="w-2 h-2 rounded-full bg-[#131419] border-2 border-[#e3c28d] inline-block" /> Scheduled Halt
           </span>
         </div>
-        <span className="font-mono text-[#f5f3ef]/50">WGS84 · India 36 State/UT Borders · Leaflet + OpenRailwayMap</span>
+        <span className="font-mono text-[#f5f3ef]/50">WGS84 · India 36 State/UT Borders · 18,288 India Rail Links</span>
       </div>
     </div>
   );

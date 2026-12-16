@@ -80,8 +80,8 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
   onLaunchRouteSearch
 }) => {
   const [inputMode, setInputMode] = useState<'route' | 'distance'>('route');
-  const [fromCode, setFromCode] = useState(syncedFromCode || 'MMCT');
-  const [toCode, setToCode] = useState(syncedToCode || 'NDLS');
+  const [fromCode, setFromCode] = useState(syncedFromCode || '');
+  const [toCode, setToCode] = useState(syncedToCode || '');
   const [manualDistance, setManualDistance] = useState(850);
   const [category, setCategory] = useState<string>('SUPERFAST');
   const [quota, setQuota] = useState<'GN' | 'TQ' | 'PT' | 'CURR'>('GN');
@@ -103,7 +103,14 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
     }
   }, [syncedToCode]);
 
+  const hasRouteInputs = fromCode.trim().length >= 2 && toCode.trim().length >= 2;
+
   useEffect(() => {
+    if (inputMode === 'route' && !hasRouteInputs) {
+      setEstimate(null);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     const timer = setTimeout(async () => {
@@ -114,7 +121,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
           passengers: String(passengers),
           daysAhead: String(daysAhead)
         });
-        if (inputMode === 'route' && fromCode.trim().length >= 2 && toCode.trim().length >= 2) {
+        if (inputMode === 'route' && hasRouteInputs) {
           params.set('from', fromCode.trim().toUpperCase());
           params.set('to', toCode.trim().toUpperCase());
         } else {
@@ -138,7 +145,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [inputMode, fromCode, toCode, manualDistance, category, quota, passengers, daysAhead]);
+  }, [inputMode, fromCode, toCode, hasRouteInputs, manualDistance, category, quota, passengers, daysAhead]);
 
   const distanceSourceLabel =
     estimate?.distance_source === 'DIRECT_TRAIN_TIMETABLE'
@@ -208,7 +215,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
                 label="From Station"
                 value={fromCode}
                 onChange={setFromCode}
-                placeholder="MMCT, NDLS, BSB..."
+                placeholder="Origin station or code"
               />
             </div>
             <div className="md:col-span-3">
@@ -217,7 +224,7 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
                 label="To Station"
                 value={toCode}
                 onChange={setToCode}
-                placeholder="NDLS, PUNE, HWH..."
+                placeholder="Destination station or code"
               />
             </div>
           </>
@@ -350,7 +357,11 @@ export const QuickFareCalculatorWidget: React.FC<QuickFareCalculatorWidgetProps>
       </div>
 
       {/* Hiregram-Signature Warm Ivory Perforated Railway Ticket Stubs */}
-      {loading && !estimate ? (
+      {inputMode === 'route' && !hasRouteInputs ? (
+        <div className="rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] px-5 py-6 text-center text-xs text-[#f5f3ef]/58">
+          Enter an origin and destination station above (or switch to <button type="button" onClick={() => setInputMode('distance')} className="text-[#e3c28d] underline underline-offset-4 hover:text-[#f5f3ef]">By Distance (km)</button>) to calculate multi-class Indian Railways fares.
+        </div>
+      ) : loading && !estimate ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <ShimmerSkeleton key={i} className="h-32 rounded-xl" />

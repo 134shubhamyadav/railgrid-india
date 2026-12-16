@@ -136,7 +136,7 @@ export const TrainsRoutesView: React.FC<TrainsRoutesViewProps> = ({
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search train number (12951, 22436, 04601), train name, or station..."
+            placeholder="Search by train number, train name, or station"
             className="w-full pl-9 pr-3 py-1.5 text-sm bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
           />
         </div>

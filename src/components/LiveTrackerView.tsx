@@ -19,7 +19,11 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { formatMinutes } from '../types/railway';
-import { useIndiaBoundaries, useIndiaDistricts } from '../hooks/useIndiaBoundaries';
+import {
+  useIndiaBoundaries,
+  useIndiaDistricts,
+  useIndiaRailNetwork
+} from '../hooks/useIndiaBoundaries';
 import { OperatingDaysStrip } from './OperatingDaysStrip';
 
 interface LiveStopState {
@@ -193,8 +197,8 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
   onInspectStation,
   onInspectTrain
 }) => {
-  const [inputTrain, setInputTrain] = useState(initialTrainNumber || '12951');
-  const [activeTrainNumber, setActiveTrainNumber] = useState(initialTrainNumber || '12951');
+  const [inputTrain, setInputTrain] = useState(initialTrainNumber || '');
+  const [activeTrainNumber, setActiveTrainNumber] = useState(initialTrainNumber || '');
   const [startDay, setStartDay] = useState<0 | 1 | 2>(0);
   const [istClock, setIstClock] = useState<string>(getFormattedIstClock());
 
@@ -217,7 +221,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
   const gpsLayerRef = useRef<L.LayerGroup | null>(null);
   const bordersLayerRef = useRef<L.GeoJSON | null>(null);
   const districtsLayerRef = useRef<L.GeoJSON | null>(null);
-  const railTilesRef = useRef<L.TileLayer | null>(null);
+  const railNetworkLayerRef = useRef<L.GeoJSON | null>(null);
   const boundsRef = useRef<L.LatLngBounds | null>(null);
   const hasFittedTrainRef = useRef<string | null>(null);
 
@@ -226,6 +230,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
   const [showDistrictBorders, setShowDistrictBorders] = useState(false);
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
   const [showRailTiles, setShowRailTiles] = useState(true);
+  const indiaRailNetwork = useIndiaRailNetwork(showRailTiles);
   const [showPassingNodes, setShowPassingNodes] = useState(false);
 
   // Sync external navigation target
@@ -267,6 +272,11 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!activeTrainNumber.trim()) {
+      setLiveData(null);
+      setError(null);
+      return;
+    }
     fetchLiveStatus(activeTrainNumber, startDay, false);
     const interval = setInterval(() => {
       fetchLiveStatus(activeTrainNumber, startDay, true);
@@ -349,38 +359,38 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     );
   };
 
-  // Initialize Leaflet map once (container is always mounted)
+  // Initialize India-locked Leaflet vector canvas once (zero third-party watermarks or foreign rail clutter)
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container || mapInstanceRef.current) return;
 
+    const indiaBounds = L.latLngBounds([5.5, 66.5], [37.8, 98.5]);
     const map = L.map(container, {
-      center: [22.5, 79.0],
+      center: [22.3, 79.2],
       zoom: 5,
+      minZoom: 4,
+      maxZoom: 14,
+      maxBounds: indiaBounds,
+      maxBoundsViscosity: 0.9,
       zoomControl: true,
-      scrollWheelZoom: true
+      scrollWheelZoom: true,
+      preferCanvas: true
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
-
-    const orm = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenRailwayMap',
-      maxZoom: 18,
-      opacity: 0.65
-    });
-    orm.addTo(map);
-    railTilesRef.current = orm;
+    map.createPane('indiaLandPane');
+    map.getPane('indiaLandPane')!.style.zIndex = '340';
+    map.createPane('districtsPane');
+    map.getPane('districtsPane')!.style.zIndex = '360';
+    map.createPane('railNetPane');
+    map.getPane('railNetPane')!.style.zIndex = '385';
 
     corridorLayerRef.current = L.layerGroup().addTo(map);
     passingLayerRef.current = L.layerGroup().addTo(map);
     gpsLayerRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
 
-    // Ensure Leaflet recalculates tile viewport cleanly on layout/resize
+    map.fitBounds(L.latLngBounds([6.5, 67.8], [37.2, 97.6]), { padding: [14, 14], animate: false });
+
     const ro = typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(() => {
           map.invalidateSize({ animate: false });
@@ -401,7 +411,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       passingLayerRef.current = null;
       gpsLayerRef.current = null;
       bordersLayerRef.current = null;
-      railTilesRef.current = null;
+      railNetworkLayerRef.current = null;
     };
   }, []);
 
@@ -418,12 +428,13 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     if (!showIndiaBorders || !indiaBoundaries) return;
 
     const geoLayer = L.geoJSON(indiaBoundaries as any, {
+      pane: 'indiaLandPane',
       style: {
-        color: '#8c887d',
-        weight: 1.35,
-        opacity: 0.72,
-        fillColor: '#e3c28d',
-        fillOpacity: 0.06
+        color: '#5a6175',
+        weight: 1.25,
+        opacity: 0.85,
+        fillColor: '#131620',
+        fillOpacity: 0.94
       },
       onEachFeature: (feature: any, layer: L.Layer) => {
         const p = feature?.properties;
@@ -435,7 +446,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
         );
         layer.on({
           mouseover: (e: any) => {
-            e.target.setStyle({ weight: 2.1, color: '#e3c28d', fillOpacity: 0.14 });
+            e.target.setStyle({ weight: 2.0, color: '#e3c28d', fillColor: '#1b1f2d', fillOpacity: 0.96 });
           },
           mouseout: (e: any) => {
             geoLayer.resetStyle(e.target);
@@ -444,7 +455,6 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       }
     });
     geoLayer.addTo(map);
-    geoLayer.bringToBack();
     bordersLayerRef.current = geoLayer;
 
     return () => {
@@ -468,27 +478,27 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
 
     const renderer = L.canvas({ padding: 0.4 });
     const distLayer = L.geoJSON(indiaDistricts as any, {
+      pane: 'districtsPane',
       style: {
         renderer,
         color: '#64748b',
-        weight: 0.7,
-        opacity: 0.55,
+        weight: 0.65,
+        opacity: 0.45,
         dashArray: '2, 2',
-        fillColor: '#e2e8f0',
-        fillOpacity: 0.03
+        fillColor: '#1a1e2b',
+        fillOpacity: 0.18
       },
       onEachFeature: (feature: any, layer: L.Layer) => {
         const p = feature?.properties;
         if (!p) return;
         layer.bindTooltip(`${p.district_name}, ${p.state_name}`, { sticky: true, direction: 'top', opacity: 0.92 });
         layer.on({
-          mouseover: (e: any) => e.target.setStyle({ weight: 1.6, color: '#e3c28d', fillOpacity: 0.16 }),
+          mouseover: (e: any) => e.target.setStyle({ weight: 1.4, color: '#e3c28d', fillOpacity: 0.25 }),
           mouseout: (e: any) => distLayer.resetStyle(e.target)
         });
       }
     });
     distLayer.addTo(map);
-    distLayer.bringToBack();
     districtsLayerRef.current = distLayer;
 
     return () => {
@@ -498,17 +508,42 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     };
   }, [indiaDistricts, showDistrictBorders]);
 
-  // Toggle OpenRailwayMap track tiles
+  // Render India-only railway network corridor links (18,288 segments strictly inside India)
   useEffect(() => {
     const map = mapInstanceRef.current;
-    const orm = railTilesRef.current;
-    if (!map || !orm) return;
-    if (showRailTiles) {
-      if (!map.hasLayer(orm)) orm.addTo(map);
-    } else {
-      if (map.hasLayer(orm)) map.removeLayer(orm);
+    if (!map) return;
+
+    if (railNetworkLayerRef.current) {
+      if (map.hasLayer(railNetworkLayerRef.current)) map.removeLayer(railNetworkLayerRef.current);
+      railNetworkLayerRef.current = null;
     }
-  }, [showRailTiles]);
+
+    if (!showRailTiles || !indiaRailNetwork?.features?.length) return;
+
+    const renderer = L.canvas({ pane: 'railNetPane', padding: 0.4 });
+    const railLayer = L.geoJSON(indiaRailNetwork as any, {
+      pane: 'railNetPane',
+      interactive: false,
+      style: (feature: any) => {
+        const trains = Number(feature?.properties?.combined_trains || 0);
+        const isTrunk = trains >= 45;
+        return {
+          renderer,
+          color: '#e3c28d',
+          weight: isTrunk ? 1.15 : 0.65,
+          opacity: isTrunk ? 0.36 : 0.16
+        };
+      }
+    });
+    railLayer.addTo(map);
+    railNetworkLayerRef.current = railLayer;
+
+    return () => {
+      if (railNetworkLayerRef.current && map.hasLayer(railNetworkLayerRef.current)) {
+        map.removeLayer(railNetworkLayerRef.current);
+      }
+    };
+  }, [indiaRailNetwork, showRailTiles]);
 
   // Render corridor, completed/remaining track segments, stops, passing nodes, and train marker
   useEffect(() => {
@@ -527,7 +562,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     const allLatLngs: L.LatLngExpression[] = [];
 
     if (coords.length >= 2) {
-      // Crisp white casing for contrast over OpenRailwayMap
+      // Crisp white casing for contrast over India rail network lines
       L.polyline(coords, {
         color: '#ffffff',
         weight: 6.5,
@@ -809,7 +844,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                 type="text"
                 value={inputTrain}
                 onChange={(e) => setInputTrain(e.target.value)}
-                placeholder="Enter train number (e.g. 12951, 22436, 20901, 27575, 90011)"
+                placeholder="Enter 5-digit train number"
                 className="w-full pl-9 pr-3 py-2 text-sm font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
               />
             </div>
@@ -883,6 +918,14 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
 
       {error && (
         <div className="hg-glass-flat rounded-2xl border-[#f08a6b]/35 p-4 text-sm text-[#f08a6b]">{error}</div>
+      )}
+
+      {!activeTrainNumber.trim() && !loading && (
+        <div className="hg-glass-flat rounded-2xl p-5 text-xs text-[#f5f3ef]/62 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Enter a train number above or pick a corridor train below to trace its real-time IST progress across India&apos;s rail network.
+          </span>
+        </div>
       )}
 
       {liveData && (
@@ -1281,7 +1324,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              Rail Tracks
+              India Rail Network
             </button>
             <button
               type="button"

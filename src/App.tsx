@@ -18,6 +18,7 @@ import { LiveTrackerView } from './components/LiveTrackerView';
 import { QualityAuditView } from './components/QualityAuditView';
 import { SchemaExportsView } from './components/SchemaExportsView';
 import { DeveloperDocsView } from './components/DeveloperDocsView';
+import { ContactLegalView, type LegalSubTab } from './components/ContactLegalView';
 import {
   PageTransitionView,
   RG_EASE_SHEET,
@@ -27,7 +28,17 @@ import {
 } from './components/MotionPrimitives';
 import type { GeoPointTuple, OverviewResponse } from './types/railway';
 
-type NavTab = 'home' | 'planner' | 'trains' | 'live' | 'stations' | 'overview' | 'quality' | 'exports' | 'docs';
+type NavTab =
+  | 'home'
+  | 'planner'
+  | 'trains'
+  | 'live'
+  | 'stations'
+  | 'overview'
+  | 'quality'
+  | 'exports'
+  | 'docs'
+  | 'contact';
 
 const TAB_ORDER: NavTab[] = [
   'home',
@@ -38,7 +49,8 @@ const TAB_ORDER: NavTab[] = [
   'overview',
   'quality',
   'exports',
-  'docs'
+  'docs',
+  'contact'
 ];
 
 const TOP_NAV_LINKS: Array<{ id: NavTab; label: string; matches: NavTab[] }> = [
@@ -46,7 +58,8 @@ const TOP_NAV_LINKS: Array<{ id: NavTab; label: string; matches: NavTab[] }> = [
   { id: 'trains', label: 'Trains', matches: ['trains'] },
   { id: 'live', label: 'Live', matches: ['live'] },
   { id: 'stations', label: 'Stations', matches: ['stations'] },
-  { id: 'overview', label: 'Open Data', matches: ['overview', 'quality', 'exports', 'docs'] }
+  { id: 'overview', label: 'Open Data', matches: ['overview', 'quality', 'exports', 'docs'] },
+  { id: 'contact', label: 'Contact', matches: ['contact'] }
 ];
 
 const DATA_SUBTABS: Array<{
@@ -74,6 +87,7 @@ export default function App() {
   const [targetTrainNumber, setTargetTrainNumber] = useState<string | null>(null);
   const [targetTrackTrainNumber, setTargetTrackTrainNumber] = useState<string | null>(null);
   const [targetJourney, setTargetJourney] = useState<(JourneyLaunchParams & { nonce: number }) | null>(null);
+  const [targetLegalTab, setTargetLegalTab] = useState<LegalSubTab>('contact');
 
   const navigateTo = useCallback(
     (nextTab: NavTab) => {
@@ -144,6 +158,11 @@ export default function App() {
     navigateTo('planner');
   };
 
+  const navigateToLegal = (subTab: LegalSubTab) => {
+    setTargetLegalTab(subTab);
+    navigateTo('contact');
+  };
+
   const isDataSection =
     activeTab === 'overview' ||
     activeTab === 'quality' ||
@@ -202,11 +221,11 @@ export default function App() {
                   <button
                     key={link.id}
                     type="button"
-                    onClick={() => navigateTo(link.id)}
+                    onClick={() => (link.id === 'contact' ? navigateToLegal('contact') : navigateTo(link.id))}
                     onMouseEnter={() => setHoveredTopNav(link.id)}
                     onFocus={() => setHoveredTopNav(link.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                    className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'text-[#f5f3ef]'
                         : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
@@ -238,12 +257,13 @@ export default function App() {
             <div className="flex items-center gap-2.5 shrink-0">
               {isDataSection ? (
                 <a
-                  href="/api/export/indian_railways_dataset.zip"
-                  download
+                  href="https://github.com/134shubhamyadav/railgrid-india"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hg-paper-cta inline-flex items-center gap-2 h-9 px-4 text-xs sm:text-sm font-medium rounded-full whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Export ZIP</span>
+                  <span>Export Repo</span>
                 </a>
               ) : (
                 <button
@@ -311,9 +331,24 @@ export default function App() {
                       { id: 'overview', label: 'Zones & Sources' },
                       { id: 'quality', label: 'Data Quality' },
                       { id: 'exports', label: 'Exports & SQL' },
-                      { id: 'docs', label: 'Developer Docs' }
+                      { id: 'docs', label: 'Developer Docs' },
+                      { id: 'contact', label: 'Contact & Legal' }
                     ] as Array<{ id: NavTab; label: string }>
                   ).map((item) => {
+                    if (item.id === 'exports') {
+                      return (
+                        <a
+                          key={item.id}
+                          href="https://github.com/134shubhamyadav/railgrid-india"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-[#f5f3ef]/65 hover:text-[#f5f3ef] hover:bg-white/[0.05]"
+                        >
+                          {item.label}
+                        </a>
+                      );
+                    }
                     const active = activeTab === item.id;
                     return (
                       <button
@@ -347,6 +382,20 @@ export default function App() {
               <div className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full hg-glass-flat">
                 {DATA_SUBTABS.map((sub) => {
                   const Icon = sub.icon;
+                  if (sub.id === 'exports') {
+                    return (
+                      <a
+                        key={sub.id}
+                        href="https://github.com/134shubhamyadav/railgrid-india"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 text-[#f5f3ef]/65 hover:text-[#f5f3ef]"
+                      >
+                        <Icon className="relative z-10 w-3.5 h-3.5" />
+                        <span className="relative z-10">{sub.label}</span>
+                      </a>
+                    );
+                  }
                   const active = activeTab === sub.id;
                   return (
                     <button
@@ -457,6 +506,7 @@ export default function App() {
                 )}
                 {activeTab === 'exports' && <SchemaExportsView overview={overview} />}
                 {activeTab === 'docs' && <DeveloperDocsView overview={overview} />}
+                {activeTab === 'contact' && <ContactLegalView initialSubTab={targetLegalTab} />}
               </PageTransitionView>
             </AnimatePresence>
           )}
@@ -516,19 +566,56 @@ export default function App() {
               >
                 Zones &amp; Sources
               </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('exports')}
+              <a
+                href="https://github.com/134shubhamyadav/railgrid-india"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
               >
                 Exports
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => navigateTo('docs')}
                 className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
               >
                 API &amp; Docs
+              </button>
+              <span aria-hidden="true" className="text-white/15 hidden sm:inline">|</span>
+              <button
+                type="button"
+                onClick={() => navigateToLegal('contact')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              >
+                Contact
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToLegal('terms')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              >
+                Terms &amp; Conditions
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToLegal('privacy')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              >
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToLegal('accuracy')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              >
+                Data Accuracy
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToLegal('disclaimers')}
+                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+              >
+                Disclaimers
               </button>
             </div>
           </div>

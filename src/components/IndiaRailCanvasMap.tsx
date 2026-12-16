@@ -12,7 +12,11 @@ import {
   Globe
 } from 'lucide-react';
 import type { GeoPointTuple, RouteStopEnriched } from '../types/railway';
-import { useIndiaBoundaries, useIndiaDistricts } from '../hooks/useIndiaBoundaries';
+import {
+  useIndiaBoundaries,
+  useIndiaDistricts,
+  useIndiaRailNetwork
+} from '../hooks/useIndiaBoundaries';
 
 interface IndiaRailCanvasMapProps {
   points: GeoPointTuple[];
@@ -74,9 +78,8 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
   const mapRef = useRef<L.Map | null>(null);
   const stationRendererRef = useRef<L.Canvas | null>(null);
 
-  const lightTilesRef = useRef<L.TileLayer | null>(null);
   const osmTilesRef = useRef<L.TileLayer | null>(null);
-  const railTilesRef = useRef<L.TileLayer | null>(null);
+  const railNetworkLayerRef = useRef<L.GeoJSON | null>(null);
 
   const statesLayerRef = useRef<L.GeoJSON | null>(null);
   const districtsLayerRef = useRef<L.GeoJSON | null>(null);
@@ -95,13 +98,14 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
 
   const [showStateBorders, setShowStateBorders] = useState(true);
   const [showDistrictBorders, setShowDistrictBorders] = useState(true);
-  const [showRailTracks, setShowRailTracks] = useState(false);
-  const [basemap, setBasemap] = useState<'light' | 'osm'>('light');
+  const [showRailTracks, setShowRailTracks] = useState(true);
+  const [basemap, setBasemap] = useState<'india_vector' | 'osm'>('india_vector');
   const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [hoveredRegion, setHoveredRegion] = useState<{ district?: string; state: string } | null>(null);
 
   const indiaStates = useIndiaBoundaries();
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
+  const indiaRailNetwork = useIndiaRailNetwork(showRailTracks);
 
   // 1. Initialize interactive Leaflet map once (smooth pan/drag, scroll-wheel zoom, pinch zoom)
   useEffect(() => {
@@ -113,7 +117,9 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       zoom: 5,
       minZoom: 4,
       maxZoom: 18,
-      zoomControl: false, // We provide crisp custom ZoomIn / ZoomOut / Reset controls
+      maxBounds: L.latLngBounds([5.0, 65.8], [38.2, 99.0]),
+      maxBoundsViscosity: 0.9,
+      zoomControl: false,
       scrollWheelZoom: true,
       doubleClickZoom: true,
       dragging: true,
@@ -122,12 +128,13 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       wheelPxPerZoomLevel: 90
     });
 
-    // Dedicated z-index panes so layers always stack cleanly:
-    // districts (350) < states (370) < stations (420) < route & selected markers (460)
+    // Dedicated z-index panes strictly scoped to India cartography
     map.createPane('districtsPane');
     map.getPane('districtsPane')!.style.zIndex = '350';
     map.createPane('statesPane');
-    map.getPane('statesPane')!.style.zIndex = '370';
+    map.getPane('statesPane')!.style.zIndex = '340';
+    map.createPane('railNetPane');
+    map.getPane('railNetPane')!.style.zIndex = '385';
     map.createPane('stationsPane');
     map.getPane('stationsPane')!.style.zIndex = '420';
     map.createPane('routePane');
@@ -136,25 +143,11 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     const stationRenderer = L.canvas({ pane: 'stationsPane', padding: 0.5, tolerance: 6 });
     stationRendererRef.current = stationRenderer;
 
-    const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    });
     const osmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     });
-    const railTiles = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenRailwayMap',
-      maxZoom: 18,
-      opacity: 0.65
-    });
-
-    lightTiles.addTo(map);
-    lightTilesRef.current = lightTiles;
     osmTilesRef.current = osmTiles;
-    railTilesRef.current = railTiles;
 
     stationsLayerRef.current = L.layerGroup().addTo(map);
     selectedRingLayerRef.current = L.layerGroup().addTo(map);
@@ -174,7 +167,6 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       }
     });
 
-    // Fit full India nicely on initial load
     map.fitBounds(INDIA_BOUNDS, { padding: [14, 14], animate: false });
     setZoomLevel(map.getZoom());
 
@@ -197,6 +189,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
       stationRendererRef.current = null;
       statesLayerRef.current = null;
       districtsLayerRef.current = null;
+      railNetworkLayerRef.current = null;
       stationsLayerRef.current = null;
       selectedRingLayerRef.current = null;
       routeLayerRef.current = null;
@@ -204,31 +197,54 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
     };
   }, []);
 
-  // 2. Basemap & OpenRailwayMap track layer toggles
+  // 2. India Vector vs OpenStreetMap toggle (zero watermarked Carto tiles)
   useEffect(() => {
     const map = mapRef.current;
-    const light = lightTilesRef.current;
     const osm = osmTilesRef.current;
-    if (!map || !light || !osm) return;
-    if (basemap === 'light') {
-      if (map.hasLayer(osm)) map.removeLayer(osm);
-      if (!map.hasLayer(light)) light.addTo(map);
-    } else {
-      if (map.hasLayer(light)) map.removeLayer(light);
+    if (!map || !osm) return;
+    if (basemap === 'osm') {
       if (!map.hasLayer(osm)) osm.addTo(map);
+    } else {
+      if (map.hasLayer(osm)) map.removeLayer(osm);
     }
   }, [basemap]);
 
+  // 2b. India-only verified railway corridor links canvas layer (18,288 Indian segments)
   useEffect(() => {
     const map = mapRef.current;
-    const rail = railTilesRef.current;
-    if (!map || !rail) return;
-    if (showRailTracks) {
-      if (!map.hasLayer(rail)) rail.addTo(map);
-    } else {
-      if (map.hasLayer(rail)) map.removeLayer(rail);
+    if (!map) return;
+
+    if (railNetworkLayerRef.current) {
+      if (map.hasLayer(railNetworkLayerRef.current)) map.removeLayer(railNetworkLayerRef.current);
+      railNetworkLayerRef.current = null;
     }
-  }, [showRailTracks]);
+
+    if (!showRailTracks || !indiaRailNetwork?.features?.length) return;
+
+    const renderer = L.canvas({ pane: 'railNetPane', padding: 0.4 });
+    const railLayer = L.geoJSON(indiaRailNetwork as any, {
+      pane: 'railNetPane',
+      interactive: false,
+      style: (feature: any) => {
+        const trains = Number(feature?.properties?.combined_trains || 0);
+        const isTrunk = trains >= 45;
+        return {
+          renderer,
+          color: '#e3c28d',
+          weight: isTrunk ? 1.15 : 0.65,
+          opacity: isTrunk ? 0.36 : 0.16
+        };
+      }
+    });
+    railLayer.addTo(map);
+    railNetworkLayerRef.current = railLayer;
+
+    return () => {
+      if (railNetworkLayerRef.current && map.hasLayer(railNetworkLayerRef.current)) {
+        map.removeLayer(railNetworkLayerRef.current);
+      }
+    };
+  }, [indiaRailNetwork, showRailTracks]);
 
   // 3. Render 737 Indian Districts GeoJSON borders (interactive hover + crisp vector canvas)
   useEffect(() => {
@@ -323,11 +339,11 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           normState &&
           (stName === normState || stName.includes(normState) || normState.includes(stName));
         return {
-          color: isMatched ? '#1d4ed8' : '#334155',
-          weight: isMatched ? 2.4 : 1.35,
-          opacity: isMatched ? 0.95 : 0.78,
-          fillColor: isMatched ? '#dbeafe' : '#f8fafc',
-          fillOpacity: isMatched ? (showDistrictBorders ? 0.08 : 0.2) : showDistrictBorders ? 0.0 : 0.05
+          color: isMatched ? '#e3c28d' : '#5a6175',
+          weight: isMatched ? 2.2 : 1.25,
+          opacity: isMatched ? 0.96 : 0.84,
+          fillColor: isMatched ? '#1b2030' : '#131620',
+          fillOpacity: isMatched ? 0.96 : showDistrictBorders ? 0.85 : 0.94
         };
       },
       onEachFeature: (feature: any, layer: L.Layer) => {
@@ -684,17 +700,17 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          Rail Tracks
+          India Rail Network
         </button>
 
         <button
           type="button"
-          onClick={() => setBasemap((b) => (b === 'light' ? 'osm' : 'light'))}
+          onClick={() => setBasemap((b) => (b === 'india_vector' ? 'osm' : 'india_vector'))}
           className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border border-white/[0.10] bg-[#131419]/95 text-[#f5f3ef]/78 hover:bg-white/[0.03] shadow-xs transition-colors whitespace-nowrap"
-          title="Switch between Clean Obsidian Map and OpenStreetMap Street Map"
+          title="Switch between India Vector Atlas and OpenStreetMap Street Map"
         >
           <Globe className="w-3.5 h-3.5" />
-          {basemap === 'light' ? 'Obsidian Map' : 'OSM Streets'}
+          {basemap === 'india_vector' ? 'India Vector' : 'OSM Streets'}
         </button>
 
         {proximityCenter && (
