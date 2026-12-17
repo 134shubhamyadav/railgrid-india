@@ -10,6 +10,6 @@ Before opening an issue, check:
 
 ## Where to Ask Questions
 
-- **Bug reports & feature requests:** [GitHub Issues](https://github.com/134shubhamyadav/railgrid-india-2/issues/new/choose)
+- **Bug reports & feature requests:** [GitHub Issues](https://github.com/134shubhamyadav/railgrid-india/issues/new/choose)
 - **Dataset corrections (station, coordinate, timetable):** Use the matching structured issue template so maintainers can verify your source quickly.
 - **Direct maintainer contact:** Shubham Yadav — `shubhamyadavcodes@gmail.com` · [LinkedIn](https://www.linkedin.com/in/shubham-yadav-dev)

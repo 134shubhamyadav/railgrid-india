@@ -834,7 +834,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                   rel="noopener noreferrer"
                   className="font-mono text-[#f5f3ef]/88 hover:text-[#e3c28d] transition-colors"
                 >
-                  railgrid-india-2
+                  railgrid-india
                 </a>
               </div>
               <div>

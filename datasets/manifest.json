@@ -2,7 +2,7 @@
   "name": "RailGrid India Open Dataset Distribution",
   "dataset_version": "2026.12.15",
   "generated_at": "2026-12-16T15:47:21.435Z",
-  "repository": "https://github.com/134shubhamyadav/railgrid-india-2",
+  "repository": "https://github.com/134shubhamyadav/railgrid-india",
   "live_api_base": "https://railgridindia.vercel.app/api/v1",
   "gtfs_status": "NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.",
   "artifact_count": 14,

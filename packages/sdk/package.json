@@ -32,10 +32,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/134shubhamyadav/railgrid-india-2.git",
+    "url": "git+https://github.com/134shubhamyadav/railgrid-india.git",
     "directory": "packages/sdk"
   },
-  "homepage": "https://github.com/134shubhamyadav/railgrid-india-2/tree/main/packages/sdk",
+  "homepage": "https://github.com/134shubhamyadav/railgrid-india/tree/main/packages/sdk",
   "engines": {
     "node": ">=18.0.0"
   }

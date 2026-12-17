@@ -368,7 +368,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <h3 className="text-sm font-semibold text-[#f5f3ef] pt-2">Option 3: Build local SQLite release &amp; verify data locally</h3>
                 {renderCodeBlock(
                   'gs-local',
-                  `git clone ${REPO_GIT_CLONE_URL}\ncd railgrid-india-2 && npm install\nnpm run validate:data\nnpm run build:release-artifacts   # Creates dist-releases/railgrid-india.sqlite + checksums.txt`
+                  `git clone ${REPO_GIT_CLONE_URL}\ncd railgrid-india && npm install\nnpm run validate:data\nnpm run build:release-artifacts   # Creates dist-releases/railgrid-india.sqlite + checksums.txt`
                 )}
               </div>
             </div>

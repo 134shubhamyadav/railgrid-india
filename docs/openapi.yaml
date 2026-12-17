@@ -12,10 +12,10 @@ info:
   contact:
     name: Shubham Yadav
     email: shubhamyadavcodes@gmail.com
-    url: https://github.com/134shubhamyadav/railgrid-india-2
+    url: https://github.com/134shubhamyadav/railgrid-india
   license:
     name: MIT (Software & API Code — see docs/LICENSE_AND_DATA_USAGE.md for dataset provenance)
-    url: https://github.com/134shubhamyadav/railgrid-india-2/blob/main/docs/LICENSE_AND_DATA_USAGE.md
+    url: https://github.com/134shubhamyadav/railgrid-india/blob/main/docs/LICENSE_AND_DATA_USAGE.md
 servers:
   - url: https://railgridindia.vercel.app
     description: Production deployment

@@ -205,7 +205,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   >
                     <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
                       <Github className="w-4 h-4 text-[#e3c28d]" />
-                      <span>GitHub · 134shubhamyadav/railgrid-india-2</span>
+                      <span>GitHub · 134shubhamyadav/railgrid-india</span>
                     </span>
                     <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
                   </a>

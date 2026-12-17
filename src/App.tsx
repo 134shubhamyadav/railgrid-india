@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -73,16 +73,15 @@ function RailGridShell() {
     urlState.journeyFrom && urlState.journeyTo ? 1 : 0
   );
 
-  // Global Cmd/Ctrl+K shortcut for instant Quick Jump
-  React.useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const {
@@ -312,20 +311,16 @@ function RailGridShell() {
               })}
             </nav>
 
-            {/* Zone 3: Quick Jump + Contextual Primary Action + Mobile Drawer Trigger */}
+            {/* Zone 3: Search, Contextual Primary Action + Mobile Drawer Trigger */}
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                aria-label="Open quick command search"
-                title="Quick jump (⌘K / Ctrl+K)"
-                className="inline-flex items-center gap-2 h-9 px-3 text-xs font-medium rounded-full bg-white/[0.05] border border-white/[0.12] text-[#f5f3ef]/75 hover:text-[#f5f3ef] hover:border-[#e3c28d]/45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label="Search trains, stations, and datasets"
+                className="inline-flex items-center gap-2 h-9 px-3.5 text-xs sm:text-sm font-medium text-[#f5f3ef]/80 hover:text-white rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.12] transition-colors cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5 text-[#e3c28d]" />
-                <span className="hidden lg:inline">Search</span>
-                <kbd className="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#f5f3ef]/55">
-                  ⌘K
-                </kbd>
+                <Search className="w-4 h-4 text-[#e3c28d]" />
+                <span className="hidden sm:inline">Search</span>
               </button>
 
               {isDataSection ? (
@@ -422,15 +417,7 @@ function RailGridShell() {
           </SheetContent>
         </Dialog>
 
-        {/* Global Cmd+K / Ctrl+K Quick Command Palette */}
-        <CommandPaletteModal
-          open={commandOpen}
-          onOpenChange={setCommandOpen}
-          onNavigateTab={navigateTo}
-          onInspectStation={handleInspectStation}
-          onInspectTrain={handleInspectTrain}
-          onLaunchJourney={handleLaunchJourney}
-        />
+
 
         {/* Main Viewport */}
         <main id="main-viewport" className="relative z-10 flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
@@ -607,7 +594,7 @@ function RailGridShell() {
                 rel="noopener noreferrer"
                 className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
               >
-                GitHub (railgrid-india-2)
+                GitHub (railgrid-india)
               </a>
               <span aria-hidden="true" className="text-white/20">·</span>
               <a
@@ -688,6 +675,15 @@ function RailGridShell() {
             </div>
           </div>
         </footer>
+
+        <CommandPaletteModal
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          onNavigateTab={navigateTo}
+          onInspectStation={handleInspectStation}
+          onInspectTrain={handleInspectTrain}
+          onLaunchJourney={handleLaunchJourney}
+        />
       </div>
     </MotionConfig>
   );
