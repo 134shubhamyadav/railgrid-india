@@ -7,8 +7,8 @@ import {
   OFFICIAL_RAILWAY_ZONES,
   OFFICIAL_RAILWAY_DIVISIONS,
   VERIFIED_STATION_RENAMINGS
-} from './src/data/verified_reference.ts';
-import { RAILWAY_SCHEMA_SQL } from './src/data/railway_schema_sql.ts';
+} from './src/data/verified_reference.js';
+import { RAILWAY_SCHEMA_SQL } from './src/data/railway_schema_sql.js';
 import {
   buildReadmeMd,
   buildSourceReportMd,
@@ -16,28 +16,28 @@ import {
   buildCorrectionReportMd,
   buildImplementationReportMd,
   buildDictionaryMd
-} from './src/data/documentation_generators.ts';
+} from './src/data/documentation_generators.js';
 import {
   runSuburbanIngestionScan,
   loadSavedSuburbanReport,
   type SuburbanIngestionReport
-} from './server/services/suburbanIngestionService.ts';
-import { NoticeVerificationService } from './server/services/noticeVerificationService.ts';
-import { sqliteRailStore, type SqliteEngineSummary } from './server/services/sqliteRailStore.ts';
+} from './server/services/suburbanIngestionService.js';
+import { NoticeVerificationService } from './server/services/noticeVerificationService.js';
+import { sqliteRailStore, type SqliteEngineSummary } from './server/services/sqliteRailStore.js';
 import {
   computeTrainFareForecast,
   type ForecastQuota
-} from './server/services/fareForecastService.ts';
-import { computeStationPlatformCongestion } from './server/services/stationCongestionService.ts';
-import { computeQuickFareEstimate } from './server/services/quickFareCalculatorService.ts';
-import { handleExportArtifact } from './server/services/exportService.ts';
+} from './server/services/fareForecastService.js';
+import { computeStationPlatformCongestion } from './server/services/stationCongestionService.js';
+import { computeQuickFareEstimate } from './server/services/quickFareCalculatorService.js';
+import { handleExportArtifact } from './server/services/exportService.js';
 import {
   createLogger,
   errorHandlerMiddleware,
   requestIdMiddleware,
   requestTimingMiddleware
-} from './server/utils/logger.ts';
-import { createApiV1Router } from './server/routes/apiV1Router.ts';
+} from './server/utils/logger.js';
+import { createApiV1Router } from './server/routes/apiV1Router.js';
 
 const serverLogger = createLogger('server');
 const STATION_CODE_PARAM_RE = /^[A-Z0-9-]{1,12}$/;

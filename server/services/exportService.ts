@@ -5,8 +5,8 @@ import {
   OFFICIAL_RAILWAY_ZONES,
   OFFICIAL_RAILWAY_DIVISIONS,
   VERIFIED_STATION_RENAMINGS
-} from '../../src/data/verified_reference.ts';
-import { RAILWAY_SCHEMA_SQL } from '../../src/data/railway_schema_sql.ts';
+} from '../../src/data/verified_reference.js';
+import { RAILWAY_SCHEMA_SQL } from '../../src/data/railway_schema_sql.js';
 import {
   buildReadmeMd,
   buildSourceReportMd,
@@ -14,7 +14,7 @@ import {
   buildCorrectionReportMd,
   buildImplementationReportMd,
   buildDictionaryMd
-} from '../../src/data/documentation_generators.ts';
+} from '../../src/data/documentation_generators.js';
 
 export function csvEscape(val: unknown): string {
   if (val === null || val === undefined) return '';

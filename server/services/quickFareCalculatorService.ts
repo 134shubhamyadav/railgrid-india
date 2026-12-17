@@ -1,4 +1,4 @@
-import { computeOfficialTatkalCharge, type ForecastQuota } from './fareForecastService.ts';
+import { computeOfficialTatkalCharge, type ForecastQuota } from './fareForecastService.js';
 
 export interface QuickFareStationRef {
   station_code: string;
