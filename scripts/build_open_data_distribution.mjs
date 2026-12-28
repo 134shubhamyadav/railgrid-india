@@ -18,7 +18,7 @@ const ROOT = process.cwd();
 const PROC_DIR = path.join(ROOT, 'data', 'processed');
 const DS_DIR = path.join(ROOT, 'datasets');
 const WITH_SQLITE = process.argv.includes('--with-sqlite');
-const DATASET_VERSION = '2026.12.15';
+const DATASET_VERSION = '2026.12.28';
 
 const DIRS = [
   'stations',

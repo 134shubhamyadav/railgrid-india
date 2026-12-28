@@ -765,7 +765,7 @@ function registerApiRoutes() {
     return res.json(indiaDistrictsGeoJson);
   });
 
-  // 1d. India-Only Verified Railway Corridor Links GeoJSON (18,288 station-to-station segments, pre-gzipped)
+  // 1d. India-Only Verified Railway Corridor Links GeoJSON (18,337 station-to-station segments, pre-gzipped)
   app.get('/api/geo/india-rail-network', (req, res) => {
     if (!indiaRailLinksGeoJson || !indiaRailLinksGzBuffer) {
       return res.status(404).json({ error: 'India rail network GeoJSON is not available on disk.' });

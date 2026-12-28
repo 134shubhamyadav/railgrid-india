@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T15:56:09.174Z",
+  "generated_at": "2026-12-28T13:53:33.923Z",
   "stations": {
     "raw_count": 8990,
     "normalized_count": 9915,
@@ -43,13 +43,13 @@
   },
   "trains": {
     "raw_count": 5208,
-    "normalized_count": 17551,
+    "normalized_count": 17617,
     "duplicate_train_numbers": 0,
     "leading_zero_train_numbers": 1885,
     "missing_distance": 29,
     "missing_route_in_schedules": 0,
     "special_number_pattern_trains": 1885,
-    "missing_operating_days_in_baseline": 839,
+    "missing_operating_days_in_baseline": 837,
     "modern_verified_overlay": 15213,
     "type_distribution": {
       "Special": 1549,
@@ -81,7 +81,7 @@
       "LOCAL_SUBURBAN": 8639,
       "REGULAR": 7113
     },
-    "verified_operating_days_count": 16712,
+    "verified_operating_days_count": 16780,
     "web_verified_operating_days_added": 122,
     "frequency_hint_only_count": 102,
     "question_mark_zones_cleaned": 275,
@@ -108,12 +108,12 @@
       "7": 10477
     },
     "active_partial_timed_count": 2,
-    "active_2026_count": 15318,
+    "active_2026_count": 15384,
     "historical_archived_count": 2233
   },
   "schedules": {
     "raw_row_count": 417080,
-    "normalized_stop_count": 338070,
+    "normalized_stop_count": 338271,
     "distinct_trains_in_schedules": 17446,
     "orphan_station_codes": 0,
     "missing_day_rows": 22561,
@@ -139,7 +139,7 @@
       "TIMETABLE_CONNECTIVITY_UNGEOCODED": 135
     },
     "total_corridor_inferred_passing_nodes": 699840,
-    "reconstructed_sections_count": 18423
+    "reconstructed_sections_count": 18472
   },
   "halt_audit": {
     "audit_date": "2026-11-22",

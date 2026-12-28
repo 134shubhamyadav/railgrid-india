@@ -71,7 +71,7 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
           </p>
         </div>
         <div className="text-xs text-[#f5f3ef]/62 font-mono tabular-nums shrink-0 space-y-0.5 md:text-right">
-          <div>Snapshot: 2026.12.15 · Synced: {String(overview.verification_reference_date || '').slice(0, 10)}</div>
+          <div>Snapshot: 2026.12.28 · Synced: {String(overview.verification_reference_date || '').slice(0, 10)}</div>
           <div className="text-[#f5f3ef]/45">IST (UTC+05:30) · WGS84 (EPSG:4326)</div>
         </div>
       </div>

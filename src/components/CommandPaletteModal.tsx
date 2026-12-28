@@ -168,7 +168,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'view-trains',
         group: 'Views',
         title: 'Trains & Routes Directory',
-        subtitle: 'Browse 17,551 trains, timetables, skipped nodes & forecasts',
+        subtitle: 'Browse 17,617 trains, timetables, skipped nodes & forecasts',
         icon: TrainFront,
         onSelect: closeAnd(() => onNavigateTab('trains'))
       },
@@ -334,7 +334,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           >
             {loading && debouncedQuery.length >= 2 && items.length === 0 ? (
               <div className="py-10 text-center text-xs text-[#f5f3ef]/55">
-                Searching 9,915 stations &amp; 17,551 trains...
+                Searching 9,915 stations &amp; 17,617 trains...
               </div>
             ) : items.length === 0 ? (
               <div className="py-10 text-center space-y-2">

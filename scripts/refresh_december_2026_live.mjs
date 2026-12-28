@@ -368,7 +368,7 @@ async function main() {
         train_name: displayName,
         source_classification: item.fare_cat || item.erail_type || null,
         train_type: tType,
-        service_type: tType === 'Suburban' ? 'SUBURBAN' : 'MAINLINE',
+        service_type: tType === 'Suburban' ? 'LOCAL_SUBURBAN' : tType === 'Special' ? 'SPECIAL' : 'REGULAR',
         suburban_network: null,
         train_status: 'ACTIVE',
         origin_code: first.code,
@@ -385,10 +385,10 @@ async function main() {
         passing_station_count: 0,
         return_train: null,
         classes: item.classes,
-        operating_days: item.operating_days.length > 0 ? item.operating_days : DAYS,
-        operating_days_status: 'VERIFIED_ACTIVE_2026',
-        operating_days_source: 'LIVE_ERAIL_DEC_2026',
-        frequency_hint: `${item.operating_days.length || 7}_DAYS_PER_WEEK`,
+        operating_days: item.operating_days.length > 0 ? item.operating_days : [],
+        operating_days_status: item.operating_days.length > 0 ? 'VERIFIED_ACTIVE_2026' : 'UNVERIFIED',
+        operating_days_source: item.operating_days.length > 0 ? 'LIVE_ERAIL_DEC_2026' : 'NOT_AVAILABLE',
+        frequency_hint: item.operating_days.length > 0 ? `${item.operating_days.length}_DAYS_PER_WEEK` : null,
         schedule_completeness: 'FULL_TIMED',
         schedule_verification_note: `Synced from live Indian Railways December 2026 catalog (${TODAY}).`,
         verification_period: '2026-12',
@@ -412,9 +412,9 @@ async function main() {
         day: st.day,
         dep_day: st.dep_day,
         halt: st.halt,
-        stop_type: st.type,
-        node_type: 'SCHEDULED_STOP',
-        evidence: 'OFFICIAL_TIMETABLE_2026'
+        status: st.type,
+        passage_evidence_tier: 'SCHEDULED_STOP',
+        boarding_allowed: true
       }));
       addedNewCount++;
     }

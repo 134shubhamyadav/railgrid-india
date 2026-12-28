@@ -324,7 +324,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <div className="p-3 bg-white/[0.03] border border-white/[0.10] rounded-md">
                   <div className="text-xs text-[#f5f3ef]/50">Trains (Active 2026)</div>
                   <div className="text-lg font-bold font-mono text-[#f5f3ef] mt-0.5">
-                    {(overview.runtime_architecture?.active_2026_trains_count ?? 15318).toLocaleString()}
+                    {(overview.runtime_architecture?.active_2026_trains_count ?? 15384).toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 bg-white/[0.03] border border-white/[0.10] rounded-md">
@@ -379,7 +379,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-[#f5f3ef]">Standalone Dataset Catalog</h2>
                 <span className="text-xs font-mono text-[#f5f3ef]/50">
-                  Snapshot: {manifest?.dataset_version || '2026.12.15'}
+                  Snapshot: {manifest?.dataset_version || '2026.12.28'}
                 </span>
               </div>
               <p className="text-sm text-[#f5f3ef]/62">
@@ -479,7 +479,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-[#f5f3ef]">Train Dataset Schema</h2>
               <p className="text-sm text-[#f5f3ef]/62">
                 Available in <code className="font-mono text-xs">datasets/trains/trains.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/trains.json.gz</code> (17,551 trains: 15,318 ACTIVE 2026 + 2,233 ARCHIVED).
+                <code className="font-mono text-xs">data/processed/trains.json.gz</code> (17,617 trains: 15,384 ACTIVE 2026 + 2,233 ARCHIVED).
               </p>
               <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -498,7 +498,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                       ['service_type', 'enum', 'LONG_DISTANCE_INTERCITY, REGIONAL_PASSENGER, or LOCAL_SUBURBAN.'],
                       ['train_status', 'enum', 'ACTIVE (2026 live-verified roster) or ARCHIVED (historical reference).'],
                       ['origin_code / destination_code', 'string', 'Origin and terminating station codes.'],
-                      ['operating_days', 'string[]', 'Weekly run days (100% populated across all 15,318 active 2026 trains).'],
+                      ['operating_days', 'string[]', 'Weekly run days (100% populated across all 15,384 active 2026 trains).'],
                       ['classes', 'string[]', 'Available coach classes (1A, 2A, 3A, 3E, SL, CC, EC, 2S, GN).'],
                       ['total_distance_km / total_travel_mins', 'number | null', 'Total timetable distance (km) and scheduled journey duration (minutes).'],
                       ['schedule_completeness', 'enum', 'FULL_TIMED (all intermediate stops) or ENDPOINT_TIMED_ONLY.']
@@ -520,7 +520,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-[#f5f3ef]">Timetable &amp; Route Schema</h2>
               <p className="text-sm text-[#f5f3ef]/62">
                 Each train in <code className="font-mono text-xs">data/processed/routes.json.gz</code> (or{' '}
-                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops (338,070 stops total, 100% of trains have ≥2 stops).
+                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops (338,271 stops total, 100% of trains have ≥2 stops).
               </p>
               {renderCodeBlock(
                 'schema-stop',
@@ -557,12 +557,12 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 </div>
                 <div className="p-3 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
                   <div className="font-semibold text-[#f5f3ef]">2. Ordered Train Route Sequences</div>
-                  <p className="text-[#f5f3ef]/62 mt-0.5">338,070 ordered scheduled halts keyed by train number.</p>
+                  <p className="text-[#f5f3ef]/62 mt-0.5">338,271 ordered scheduled halts keyed by train number.</p>
                 </div>
                 <div className="p-3 border border-[#e3c28d]/30 bg-[#e3c28d]/10 rounded-md">
                   <div className="font-semibold text-[#f5f3ef]">3. Timetable-Reconstructed Network Links (physical_track_verified: false)</div>
                   <p className="text-[#e3c28d] mt-0.5">
-                    18,288 geocoded undirected station-to-station links in <code className="font-mono">datasets/railway-tracks/railway-network-links.geojson.gz</code>. Derived from consecutive scheduled halts — <strong>not</strong> surveyed railway track centerlines or OpenStreetMap track polylines.
+                    18,337 geocoded undirected station-to-station links in <code className="font-mono">datasets/railway-tracks/railway-network-links.geojson.gz</code>. Derived from consecutive scheduled halts — <strong>not</strong> surveyed railway track centerlines or OpenStreetMap track polylines.
                   </p>
                 </div>
                 <div className="p-3 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
@@ -852,6 +852,12 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
               </p>
               <div className="divide-y divide-white/[0.09] bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-lg overflow-hidden text-xs">
                 <div className="p-3.5 bg-white/[0.025]">
+                  <div className="font-semibold text-[#f5f3ef]">Dataset 2026.12.28 — Late-December Live Sync &amp; Verification</div>
+                  <p className="text-[#f5f3ef]/62 mt-1 leading-relaxed">
+                    Scanned 61 major national hubs live (6,361 active trains observed), synced 6,282 existing services (182 run-day updates, 948 time updates, 83 class updates), added 66 newly discovered December 2026 trains (17,617 total / 15,384 active, 338,271 stops), rebuilt 18,472 timetable sections, and repaired 9 drifted routes across 118 live stratified route checks (100% operating-day parity across 25 hubs).
+                  </p>
+                </div>
+                <div className="p-3.5">
                   <div className="font-semibold text-[#f5f3ef]">Dataset 2026.12.15 — Mid-December Live Sync &amp; Corridor Graph Rebuild</div>
                   <p className="text-[#f5f3ef]/62 mt-1 leading-relaxed">
                     Scanned 61 major national hubs live (6,765 active trains observed), synced 6,705 existing services (34 run-day fixes, 114 time fixes, 3,333 class updates), added 45 newly launched December 2026 trains (17,551 total / 15,318 active, 338,070 stops), rebuilt 18,423 timetable sections &amp; 699,840 corridor-inferred passing nodes, and re-verified against Wikidata CC0 + 118 live stratified routes.
