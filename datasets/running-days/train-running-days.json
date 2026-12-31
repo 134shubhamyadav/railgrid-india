@@ -1,8 +1,8 @@
 {
-  "dataset_version": "2026.12.29",
-  "generated_at": "2026-12-29T10:37:13.294Z",
-  "total_trains": 17624,
-  "trains_with_operating_days": 16787,
+  "dataset_version": "2026.12.31",
+  "generated_at": "2026-12-31T15:21:09.868Z",
+  "total_trains": 17632,
+  "trains_with_operating_days": 16795,
   "records": {
     "10001": {
       "train_name": "Satpura Express",
@@ -40745,6 +40745,22 @@
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
       "source": "Live 2026-11-25 Indian Railways / eRail Schedule Feed"
+    },
+    "18431": {
+      "train_name": "PURI BMPR EXP",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "7_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
     },
     "18447": {
       "train_name": "Bhubaneswar Jagdalpur HIRAKHAND EXPRESS",
@@ -225618,8 +225634,7 @@
       "train_name": "AYC CSMT SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday",
-        "Sunday"
+        "Thursday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -226287,9 +226302,9 @@
       "train_name": "LTT UBL SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
-        "Thursday",
-        "Saturday"
+        "Wednesday",
+        "Friday",
+        "Sunday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -226299,9 +226314,9 @@
       "train_name": "SWV CSMT SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
-        "Thursday",
-        "Saturday"
+        "Wednesday",
+        "Friday",
+        "Sunday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "7_DAYS_PER_WEEK",
@@ -236173,7 +236188,7 @@
       "train_name": "MAS PTJ SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Monday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -236183,7 +236198,7 @@
       "train_name": "PTJ MAS SPECIAL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday"
+        "Sunday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -236213,8 +236228,6 @@
       "train_name": "TBM VM MEMU EXP SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Monday",
-        "Wednesday",
         "Thursday",
         "Friday",
         "Sunday"
@@ -248697,6 +248710,83 @@
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "2_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04472": {
+      "train_name": "PNP-GZB MEMU MEX SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "7_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06035": {
+      "train_name": "TBM TEN SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07676": {
+      "train_name": "VSKP VKB SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08245": {
+      "train_name": "BSP RJT TOD SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Friday",
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "2_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08417": {
+      "train_name": "PURI PNC SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Sunday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08418": {
+      "train_name": "PNC PURI SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07674": {
+      "train_name": "VSKP NED SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
       "source": "LIVE_ERAIL_DEC_2026"
     }
   }

@@ -1,6 +1,6 @@
 # RailGrid India — Automated Internal Consistency & Quality Report
 
-**Validation Timestamp:** `2026-12-29T10:37:10.344Z`  
+**Validation Timestamp:** `2026-12-31T15:20:48.512Z`  
 **Validation Scope:** Internal consistency, schema, provenance, and GeoJSON structural/bounds checks (*not* independent live NTES verification)  
 **Overall Hard-Gate Status:** **PASSED** (19/19 automated checks passed)  
 **Machine-Readable Report:** [`datasets/quality-reports/dataset-quality.json`](../../datasets/quality-reports/dataset-quality.json)
@@ -23,7 +23,7 @@
 | `trains_active_5digit_numbers` | All active 2026 trains have strict 5-digit numbers | PASS | `0` |
 | `trains_valid_identifier_format` | All catalog trains match 4–5 digit or historical slip-coach identifier format | PASS | `0` |
 | `trains_valid_days` | All populated operating-day values valid (Monday–Sunday) | PASS | `0` |
-| `trains_active_days_coverage` | 100% of active 2026 trains have populated operating-day arrays (coverage check) | PASS | `15391/15391` |
+| `trains_active_days_coverage` | 100% of active 2026 trains have populated operating-day arrays (coverage check) | PASS | `15399/15399` |
 | `timetables_zero_blank_routes` | Zero trains with blank or <2-stop routes | PASS | `0` |
 | `timetables_monotonic_sequence` | Strictly increasing stop sequences | PASS | `0` |
 | `timetables_valid_hhmm` | All populated arrival/departure timestamps valid 24h HH:MM | PASS | `0` |
@@ -40,7 +40,7 @@
 - **[`INFO`] `untimed_intermediate_stops` (28):** 28 intermediate stops across 4 trains (15595, 15596, 64011, 90005) lack upstream clock timings; times are preserved as null rather than fabricated.
 - **[`INFO`] `extended_tourist_halts_gt_480m` (36):** 36 stops exceed 480 minutes — verified multi-hour/overnight sightseeing halts on tourist/charter specials (Deccan Odyssey, Maharajas' Express, Palace on Wheels, Bharat Gaurav).
 - **[`INFO`] `historical_slip_coach_routes` (69):** 69 archived historical records use legacy Indian Railways slip-coach identifiers (e.g. 11039-Slip); 0 active 2026 trains use non-5-digit identifiers.
-- **[`LIMITATION`] `independent_official_ntes_audit` (0):** Internal consistency validation does NOT independently compare all 15,391 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes).
+- **[`LIMITATION`] `independent_official_ntes_audit` (0):** Internal consistency validation does NOT independently compare all 15,399 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes).
 
 ---
 
@@ -57,8 +57,8 @@
 
 ## 4. Trains Master Audit
 
-- **Total Records / Unique Train Numbers:** 17,624 / 17,624 (0 duplicates)
-- **Active 2026 Services:** 15,391 (**100%** have populated weekly operating days; **0** non-5-digit identifiers)
+- **Total Records / Unique Train Numbers:** 17,632 / 17,632 (0 duplicates)
+- **Active 2026 Services:** 15,399 (**100%** have populated weekly operating days; **0** non-5-digit identifiers)
 - **Historical / Archived Services:** 2,233 (includes 69 legacy slip-coach identifiers)
 - **Invalid Catalog Identifiers / Invalid Weekday Values:** 0 / 0
 
@@ -66,9 +66,9 @@
 
 ## 5. Timetables & Scheduled Stops Audit
 
-- **Trains with Complete Routes (≥2 stops):** 17,624 (0 missing)
-- **Total Scheduled Passenger Stops:** 338,285
-- **Overnight / Midnight-Crossing Trains:** 1,212
+- **Trains with Complete Routes (≥2 stops):** 17,632 (0 missing)
+- **Total Scheduled Passenger Stops:** 3,38,303
+- **Overnight / Midnight-Crossing Trains:** 1,214
 - **Negative Halt Durations:** 0
 - **Extended Tourist/Charter Halts (>480m):** 36
 - **Untimed Intermediate Stops:** 28 (across 4 trains: 15595, 15596, 64011, 90005)
@@ -90,7 +90,7 @@
 
 - **India States/UT Polygons:** 36 features · 0 errors (PASS)
 - **India District Polygons:** 737 features · 0 errors (PASS)
-- **Timetable Network Links GeoJSON:** 18,391 features · 0 errors (PASS; all flagged `physical_track_verified: false`)
+- **Timetable Network Links GeoJSON:** 18,396 features · 0 errors (PASS; all flagged `physical_track_verified: false`)
 
 ---
 

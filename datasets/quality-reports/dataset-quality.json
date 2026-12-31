@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "validation_scope": "INTERNAL_CONSISTENCY_SCHEMA_AND_GEOSPATIAL_VALIDATION",
   "independent_ntes_verification": false,
-  "validated_at": "2026-12-29T10:37:10.344Z",
+  "validated_at": "2026-12-31T15:20:48.512Z",
   "overall_status": "PASSED",
   "checks_passed": 19,
   "checks_total": 19,
@@ -71,7 +71,7 @@
       "id": "trains_active_days_coverage",
       "label": "100% of active 2026 trains have populated operating-day arrays (coverage check)",
       "passed": true,
-      "value": "15391/15391"
+      "value": "15399/15399"
     },
     {
       "id": "timetables_zero_blank_routes",
@@ -145,7 +145,7 @@
       "id": "independent_official_ntes_audit",
       "severity": "LIMITATION",
       "count": 0,
-      "detail": "Internal consistency validation does NOT independently compare all 15,391 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes)."
+      "detail": "Internal consistency validation does NOT independently compare all 15,399 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes)."
     }
   ],
   "source_priority_policy": [
@@ -155,7 +155,7 @@
     "4. Community-maintained open baseline (DataMeet Railways 2016–2017 archive)"
   ],
   "stations": {
-    "validated_at": "2026-12-29T10:37:10.344Z",
+    "validated_at": "2026-12-31T15:20:48.512Z",
     "total_records": 9915,
     "unique_station_codes": 9915,
     "valid_primary_key_records": 9915,
@@ -185,16 +185,16 @@
     }
   },
   "trains": {
-    "validated_at": "2026-12-29T10:37:10.344Z",
-    "total_records": 17624,
-    "unique_train_numbers": 17624,
+    "validated_at": "2026-12-31T15:20:48.512Z",
+    "total_records": 17632,
+    "unique_train_numbers": 17632,
     "duplicate_train_numbers": 0,
     "missing_train_names": 0,
     "invalid_active_train_numbers": 0,
     "invalid_catalog_train_numbers": 0,
     "historical_slip_coach_routes": 69,
-    "active_2026_trains": 15391,
-    "active_2026_with_operating_days_populated": 15391,
+    "active_2026_trains": 15399,
+    "active_2026_with_operating_days_populated": 15399,
     "active_2026_operating_days_coverage_pct": 100,
     "historical_archived_trains": 2233,
     "missing_operating_days_total": 837,
@@ -203,17 +203,17 @@
     "origin_equals_destination_circular": 5,
     "invalid_origin_or_dest_station_refs": 0,
     "source_distribution": {
-      "SRC_ERAIL_LIVE_2026": 15389,
+      "SRC_ERAIL_LIVE_2026": 15397,
       "SRC_PIB_RAILWAYS": 2,
       "SRC_DATAMEET_RAILWAYS": 2231,
       "SRC_SUBURBAN_TIMETABLES": 2
     }
   },
   "timetables": {
-    "validated_at": "2026-12-29T10:37:10.344Z",
-    "trains_with_routes": 17624,
+    "validated_at": "2026-12-31T15:20:48.512Z",
+    "trains_with_routes": 17632,
     "trains_missing_routes_lt2": 0,
-    "total_scheduled_stops": 338285,
+    "total_scheduled_stops": 338303,
     "non_monotonic_sequence_errors": 0,
     "consecutive_duplicate_stops": 0,
     "invalid_time_formats": 0,
@@ -228,10 +228,10 @@
     "extended_tourist_halts_gt_480m": 36,
     "distance_inversions": 0,
     "missing_station_references": 0,
-    "overnight_midnight_crossing_trains": 1212
+    "overnight_midnight_crossing_trains": 1214
   },
   "fares": {
-    "validated_at": "2026-12-29T10:37:10.344Z",
+    "validated_at": "2026-12-31T15:20:48.512Z",
     "total_records": 24007,
     "negative_fares": 0,
     "missing_travel_classes": 0,
@@ -255,11 +255,11 @@
     }
   },
   "geospatial": {
-    "timetable_reconstructed_undirected_links": 18476,
+    "timetable_reconstructed_undirected_links": 18481,
     "verified_physical_track_centerlines": 0,
     "india_states_ut_polygons": 36,
     "india_district_polygons": 737,
-    "network_links_geojson_features": 18391,
+    "network_links_geojson_features": 18396,
     "geojson_validation": {
       "india_states": {
         "valid": true,
@@ -275,7 +275,7 @@
       },
       "railway_network_links": {
         "valid": true,
-        "feature_count": 18391,
+        "feature_count": 18396,
         "error_count": 0,
         "sample_errors": []
       }

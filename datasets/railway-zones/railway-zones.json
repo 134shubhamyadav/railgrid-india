@@ -1,6 +1,6 @@
 {
-  "dataset_version": "2026.12.29",
-  "generated_at": "2026-12-29T10:37:13.294Z",
+  "dataset_version": "2026.12.31",
+  "generated_at": "2026-12-31T15:21:09.868Z",
   "count": 19,
   "zones": [
     {
@@ -34,7 +34,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 5,
       "associated_stations": 759,
-      "associated_trains": 724,
+      "associated_trains": 726,
       "official_website": "https://ecr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -58,7 +58,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 5,
       "associated_stations": 1094,
-      "associated_trains": 1382,
+      "associated_trains": 1383,
       "official_website": "https://nr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -118,7 +118,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 6,
       "associated_stations": 741,
-      "associated_trains": 2325,
+      "associated_trains": 2326,
       "official_website": "https://sr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -130,7 +130,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 6,
       "associated_stations": 628,
-      "associated_trains": 929,
+      "associated_trains": 931,
       "official_website": "https://scr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"
@@ -154,7 +154,7 @@
       "entity_type": "ZONAL_RAILWAY",
       "division_count": 3,
       "associated_stations": 328,
-      "associated_trains": 266,
+      "associated_trains": 268,
       "official_website": "https://secr.indianrailways.gov.in/",
       "source": "Ministry of Railways / Indian Railways Official Roster",
       "verification_status": "VERIFIED_OFFICIAL"

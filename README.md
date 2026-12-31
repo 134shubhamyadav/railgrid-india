@@ -7,7 +7,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/Code%20License-Apache%202.0-0049ff.svg)](LICENSE)
 [![Data License: CC BY 4.0 / ODbL](https://img.shields.io/badge/Data%20License-CC%20BY%204.0%20%7C%20ODbL-2e7d32.svg)](DATA_LICENSE.md)
 [![Node.js 22.x](https://img.shields.io/badge/Node.js-22.x-2e7d32.svg)](package.json)
-[![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2026--12--29-ffb300.svg)](datasets/manifest.json)
+[![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2026--12--31-ffb300.svg)](datasets/manifest.json)
 [![India-Only OSM Tracks](https://img.shields.io/badge/OSM%20Tracks-45%2C354%20India--Only-0095ff.svg)](data/processed/osm_corridor_tracks.geojson.gz)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-8e24aa.svg)](docs/openapi.yaml)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-ec407a.svg)](vite.config.ts)
@@ -48,16 +48,16 @@
 
 ## 📊 Live Computed Dataset Metrics
 
-Computed directly from [`data/processed/quality_report.json`](data/processed/quality_report.json) (Snapshot `2026-12-29`):
+Computed directly from [`data/processed/quality_report.json`](data/processed/quality_report.json) (Snapshot `2026-12-31`):
 
 | Metric | Live Count | Details |
 | --- | ---: | --- |
 | **Total Stations** | **9,915** | `0` duplicate station codes; state & district mapped |
 | **Geocoded Stations (WGS84)** | **9,776** | Strictly inside India bounds (`6°–38°N, 68°–98°E`) |
-| **Total Trains** | **17,624** | Active 2026 + historical archived services |
-| **Active 2026 Trains** | **15,213** | 5-digit numbers with populated weekly run-day arrays |
-| **Scheduled Passenger Stops** | **338,285** | Ordered arrival/departure halts across India |
-| **Undirected Graph Sections** | **18,316** | Routing edges connecting consecutive stations |
+| **Total Trains** | **17,632** | Active 2026 + historical archived services (`+8` new Dec 31 trains) |
+| **Active 2026 Trains** | **15,399** | 5-digit numbers with verified weekly run-day arrays |
+| **Scheduled Passenger Stops** | **338,303** | Ordered arrival/departure halts across India |
+| **Undirected Graph Sections** | **18,481** | Routing edges connecting consecutive stations |
 | **OSM Physical Track Segments** | **45,354** | **Strictly clipped inside India's 36 State & UT polygons** (`13,306` foreign/sea bbox segments removed) |
 | **Admin Map Boundaries** | **36 States/UTs · 737 Districts** | Post-2019 `EPSG:4326` GeoJSON polygons |
 
