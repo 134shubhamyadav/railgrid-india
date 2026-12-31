@@ -253,7 +253,7 @@ async function main() {
   let rosterEndpointsMatched = 0;
   let rosterOperatingDaysUpdated = 0;
   let rosterTimesUpdated = 0;
-  let newlyDiscoveredTrains = [];
+  const newlyDiscoveredTrains = [];
 
   for (const [tNum, live] of liveByTrain.entries()) {
     const local = trainMap.get(tNum);

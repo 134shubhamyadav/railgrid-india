@@ -1,0 +1,61 @@
+name: Weekly Open-Source Timetable Sync & Enrichment
+
+on:
+  schedule:
+    # Runs every Monday at 03:00 UTC (08:30 IST) — free on public GitHub Actions
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  weekly-sync:
+    name: Sync Timetables, Enrich Geo & Rebuild Datasets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh latest public Indian Railways rosters & schedules
+        run: npm run sync:latest
+
+      - name: Enrich missing coordinates & OSM mainline track geometry
+        run: npm run enrich:osm
+
+      - name: Run independent Wikidata CC0 & PIP audit
+        run: npm run audit:independent
+
+      - name: Validate datasets (19 quality & geospatial checks)
+        run: npm run validate:data
+
+      - name: Rebuild open-data CSV/JSON/GeoJSON distribution & SHA-256 manifest
+        run: npm run build:datasets
+
+      - name: Verify manifest checksums & byte sizes
+        run: npm run verify:manifest
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Open Pull Request if datasets changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(data): weekly timetable & geospatial dataset sync'
+          branch: chore/weekly-data-sync
+          delete-branch: true
+          title: 'chore(data): weekly open-data timetable & OSM sync'
+          body: |
+            Automated weekly dataset refresh (`npm run sync:latest`), OpenStreetMap ODbL coordinate/track enrichment (`npm run enrich:osm`), independent Wikidata CC0 verification, 19-check data validation, and SHA-256 manifest rebuild.
+          labels: |
+            automated-data-sync

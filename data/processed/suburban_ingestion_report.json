@@ -1,0 +1,749 @@
+{
+  "run_id": "SUB_SCAN_20261229070202",
+  "executed_at": "2026-12-29T07:02:02.544Z",
+  "schema_service_type_flag": "LOCAL_SUBURBAN",
+  "trains_scanned": 17617,
+  "local_suburban_total": 8194,
+  "newly_reclassified_count": 1,
+  "long_distance_regular_total": 7433,
+  "special_services_total": 1990,
+  "operational_verification_coverage": {
+    "active_verified_count": 8140,
+    "historical_unverified_count": 54,
+    "active_verified_percent": 99.34,
+    "coverage_caveat": "8,140 of 8,194 LOCAL_SUBURBAN trains (99.34%) are live 2026 verified active services; 54 (0.66%) are preserved historical 2016–2017 snapshot records."
+  },
+  "separation_rule_summary": "Classifies verified Suburban/EMU/MMTS/MRTS services, official 3xxxx/4xxxx/9xxxx suburban series, and commuter MEMU/DEMU (<=220 km) as service_type=LOCAL_SUBURBAN while isolating all Express, Superfast, Mail, Rajdhani, Shatabdi, Vande Bharat, Amrit Bharat, and 0xxxx Special services.",
+  "networks": [
+    {
+      "network": "Kolkata Suburban — Eastern (ER)",
+      "zone_codes": [
+        "ER",
+        "NR"
+      ],
+      "train_count": 1491,
+      "active_verified_count": 1478,
+      "historical_unverified_count": 13,
+      "operational_verified_percent": 99.1,
+      "sample_trains": [
+        "03062",
+        "03064",
+        "03070",
+        "03080"
+      ]
+    },
+    {
+      "network": "Chennai Suburban (SR)",
+      "zone_codes": [
+        "SCR",
+        "SR"
+      ],
+      "train_count": 1252,
+      "active_verified_count": 1246,
+      "historical_unverified_count": 6,
+      "operational_verified_percent": 99.5,
+      "sample_trains": [
+        "16085",
+        "16086",
+        "17237",
+        "17238"
+      ]
+    },
+    {
+      "network": "Mumbai Suburban — Western Line (WR)",
+      "zone_codes": [
+        "WCR",
+        "WR"
+      ],
+      "train_count": 1174,
+      "active_verified_count": 1173,
+      "historical_unverified_count": 1,
+      "operational_verified_percent": 99.9,
+      "sample_trains": [
+        "59039",
+        "69139",
+        "69140",
+        "69141"
+      ]
+    },
+    {
+      "network": "Mumbai Suburban — Central Line (CR)",
+      "zone_codes": [
+        "CR"
+      ],
+      "train_count": 963,
+      "active_verified_count": 963,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "61017",
+        "61018",
+        "91392",
+        "91393"
+      ]
+    },
+    {
+      "network": "Mumbai Suburban — Harbour / Trans-Harbour (CR)",
+      "zone_codes": [
+        "CR"
+      ],
+      "train_count": 799,
+      "active_verified_count": 799,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "95901",
+        "95902",
+        "95903",
+        "95904"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (Unmapped Zone)",
+      "zone_codes": [],
+      "train_count": 352,
+      "active_verified_count": 352,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "61023",
+        "61024",
+        "61025",
+        "61026"
+      ]
+    },
+    {
+      "network": "Chennai MRTS Suburban (SR)",
+      "zone_codes": [
+        "SR"
+      ],
+      "train_count": 263,
+      "active_verified_count": 253,
+      "historical_unverified_count": 10,
+      "operational_verified_percent": 96.2,
+      "sample_trains": [
+        "41002",
+        "41004",
+        "41005",
+        "41007"
+      ]
+    },
+    {
+      "network": "Kolkata Suburban — South Eastern (SER)",
+      "zone_codes": [
+        "ER",
+        "SER"
+      ],
+      "train_count": 231,
+      "active_verified_count": 227,
+      "historical_unverified_count": 4,
+      "operational_verified_percent": 98.3,
+      "sample_trains": [
+        "08021",
+        "08022",
+        "18027",
+        "18028"
+      ]
+    },
+    {
+      "network": "Hyderabad MMTS Suburban (SCR)",
+      "zone_codes": [
+        "SCR"
+      ],
+      "train_count": 179,
+      "active_verified_count": 178,
+      "historical_unverified_count": 1,
+      "operational_verified_percent": 99.4,
+      "sample_trains": [
+        "47100",
+        "47101",
+        "47102",
+        "47103"
+      ]
+    },
+    {
+      "network": "Delhi NCR EMU/MEMU Commuter (NR)",
+      "zone_codes": [
+        "CR",
+        "NCR",
+        "NR"
+      ],
+      "train_count": 163,
+      "active_verified_count": 159,
+      "historical_unverified_count": 4,
+      "operational_verified_percent": 97.5,
+      "sample_trains": [
+        "01483",
+        "01484",
+        "54086",
+        "64001"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (NR)",
+      "zone_codes": [
+        "NR"
+      ],
+      "train_count": 135,
+      "active_verified_count": 135,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "74031",
+        "74032",
+        "74033",
+        "74036"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (ECR)",
+      "zone_codes": [
+        "ECR"
+      ],
+      "train_count": 124,
+      "active_verified_count": 118,
+      "historical_unverified_count": 6,
+      "operational_verified_percent": 95.2,
+      "sample_trains": [
+        "63201",
+        "63202",
+        "63203",
+        "63204"
+      ]
+    },
+    {
+      "network": "Bengaluru Commuter MEMU/Local (SWR)",
+      "zone_codes": [
+        "SWR"
+      ],
+      "train_count": 90,
+      "active_verified_count": 90,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "16519",
+        "16520",
+        "16521",
+        "16522"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (SER)",
+      "zone_codes": [
+        "SER"
+      ],
+      "train_count": 89,
+      "active_verified_count": 89,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "63591",
+        "63592",
+        "63593",
+        "63594"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (ER)",
+      "zone_codes": [
+        "ER"
+      ],
+      "train_count": 77,
+      "active_verified_count": 70,
+      "historical_unverified_count": 7,
+      "operational_verified_percent": 90.9,
+      "sample_trains": [
+        "63007",
+        "63010",
+        "63019",
+        "63020"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (WR)",
+      "zone_codes": [
+        "WR"
+      ],
+      "train_count": 67,
+      "active_verified_count": 67,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "61001",
+        "69101",
+        "69102",
+        "69104"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (SR)",
+      "zone_codes": [
+        "SR"
+      ],
+      "train_count": 61,
+      "active_verified_count": 61,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "16309",
+        "16310",
+        "56111",
+        "56112"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (SCR)",
+      "zone_codes": [
+        "SCR"
+      ],
+      "train_count": 60,
+      "active_verified_count": 60,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "67205",
+        "67206",
+        "67207",
+        "67213"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (ECR)",
+      "zone_codes": [
+        "ECR"
+      ],
+      "train_count": 58,
+      "active_verified_count": 58,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "73401",
+        "73402",
+        "73451",
+        "73452"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (SECR)",
+      "zone_codes": [
+        "SECR"
+      ],
+      "train_count": 53,
+      "active_verified_count": 53,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "68701",
+        "68702",
+        "68703",
+        "68704"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (NR)",
+      "zone_codes": [
+        "NR"
+      ],
+      "train_count": 49,
+      "active_verified_count": 49,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "64071",
+        "64109",
+        "64111",
+        "64112"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (NFR)",
+      "zone_codes": [
+        "NFR"
+      ],
+      "train_count": 47,
+      "active_verified_count": 47,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "75681",
+        "75682",
+        "75683",
+        "75684"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (Unmapped Zone)",
+      "zone_codes": [],
+      "train_count": 44,
+      "active_verified_count": 44,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "56815",
+        "56816",
+        "71406",
+        "71412"
+      ]
+    },
+    {
+      "network": "Pune–Lonavala Suburban (CR)",
+      "zone_codes": [
+        "CR"
+      ],
+      "train_count": 42,
+      "active_verified_count": 42,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "99801",
+        "99802",
+        "99803",
+        "99804"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (CR)",
+      "zone_codes": [
+        "CR"
+      ],
+      "train_count": 37,
+      "active_verified_count": 37,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "61002",
+        "61003",
+        "61004",
+        "61005"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (SR)",
+      "zone_codes": [
+        "SR"
+      ],
+      "train_count": 36,
+      "active_verified_count": 36,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "56745",
+        "56805",
+        "56806",
+        "56827"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (ER)",
+      "zone_codes": [
+        "ER"
+      ],
+      "train_count": 30,
+      "active_verified_count": 30,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "73411",
+        "73412",
+        "73421",
+        "73422"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (SCR)",
+      "zone_codes": [
+        "SCR"
+      ],
+      "train_count": 30,
+      "active_verified_count": 30,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "77201",
+        "77202",
+        "77203",
+        "77204"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (WR)",
+      "zone_codes": [
+        "WR"
+      ],
+      "train_count": 29,
+      "active_verified_count": 29,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "59301",
+        "59302",
+        "79303",
+        "79304"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (CR)",
+      "zone_codes": [
+        "CR"
+      ],
+      "train_count": 29,
+      "active_verified_count": 29,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "71401",
+        "71402",
+        "71404",
+        "71405"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (NWR)",
+      "zone_codes": [
+        "NWR"
+      ],
+      "train_count": 26,
+      "active_verified_count": 26,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "74801",
+        "74802",
+        "74811",
+        "74812"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (ECOR)",
+      "zone_codes": [
+        "ECOR"
+      ],
+      "train_count": 20,
+      "active_verified_count": 20,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "67281",
+        "67282",
+        "68401",
+        "68402"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (NER)",
+      "zone_codes": [
+        "NER"
+      ],
+      "train_count": 18,
+      "active_verified_count": 18,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "75103",
+        "75104",
+        "75105",
+        "75106"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (SECR)",
+      "zone_codes": [
+        "SECR"
+      ],
+      "train_count": 17,
+      "active_verified_count": 17,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "78803",
+        "78804",
+        "78805",
+        "78806"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (NER)",
+      "zone_codes": [
+        "NER"
+      ],
+      "train_count": 16,
+      "active_verified_count": 16,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "63313",
+        "63314",
+        "65101",
+        "65102"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (NCR)",
+      "zone_codes": [
+        "NCR"
+      ],
+      "train_count": 13,
+      "active_verified_count": 13,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "11605",
+        "11606",
+        "63237",
+        "63238"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (SWR)",
+      "zone_codes": [
+        "SWR"
+      ],
+      "train_count": 10,
+      "active_verified_count": 10,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "56961",
+        "56962",
+        "56963",
+        "56964"
+      ]
+    },
+    {
+      "network": "Regional Suburban / Local (SCR)",
+      "zone_codes": [
+        "SCR"
+      ],
+      "train_count": 5,
+      "active_verified_count": 5,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "47154",
+        "47159",
+        "47165",
+        "47178"
+      ]
+    },
+    {
+      "network": "Regional Suburban / Local (Unmapped Zone)",
+      "zone_codes": [],
+      "train_count": 4,
+      "active_verified_count": 2,
+      "historical_unverified_count": 2,
+      "operational_verified_percent": 50,
+      "sample_trains": [
+        "47253",
+        "47254",
+        "52301",
+        "52302"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (WCR)",
+      "zone_codes": [
+        "WCR"
+      ],
+      "train_count": 2,
+      "active_verified_count": 2,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "61631",
+        "61632"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (KR)",
+      "zone_codes": [
+        "KR"
+      ],
+      "train_count": 2,
+      "active_verified_count": 2,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "70101",
+        "70102"
+      ]
+    },
+    {
+      "network": "Regional MEMU Commuter (NFR)",
+      "zone_codes": [
+        "NFR"
+      ],
+      "train_count": 2,
+      "active_verified_count": 2,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "75679",
+        "75680"
+      ]
+    },
+    {
+      "network": "Regional DEMU Commuter (SER)",
+      "zone_codes": [
+        "SER"
+      ],
+      "train_count": 2,
+      "active_verified_count": 2,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "78817",
+        "78818"
+      ]
+    },
+    {
+      "network": "Regional Suburban / Local (ER)",
+      "zone_codes": [
+        "ER"
+      ],
+      "train_count": 1,
+      "active_verified_count": 1,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "03153"
+      ]
+    },
+    {
+      "network": "Regional Suburban / Local (SECR)",
+      "zone_codes": [
+        "SECR"
+      ],
+      "train_count": 1,
+      "active_verified_count": 1,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "08117"
+      ]
+    },
+    {
+      "network": "Regional Suburban / Local (SER)",
+      "zone_codes": [
+        "SER"
+      ],
+      "train_count": 1,
+      "active_verified_count": 1,
+      "historical_unverified_count": 0,
+      "operational_verified_percent": 100,
+      "sample_trains": [
+        "08118"
+      ]
+    }
+  ],
+  "recent_reclassifications": [
+    {
+      "train_number": "65123",
+      "train_name": "BNRS-PRRB MEMU",
+      "train_type": "MEMU",
+      "previous_service_type": "MAINLINE",
+      "new_service_type": "LOCAL_SUBURBAN",
+      "suburban_network": "Regional MEMU Commuter (CR)",
+      "rule_matched": "COMMUTER_MEMU_DEMU_CLASSIFICATION"
+    }
+  ]
+}

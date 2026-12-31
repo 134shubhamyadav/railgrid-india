@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-28T13:53:33.923Z",
+  "generated_at": "2026-12-29T10:37:09.921Z",
   "stations": {
     "raw_count": 8990,
     "normalized_count": 9915,
-    "valid_coordinates": 9742,
-    "missing_coordinates": 173,
+    "valid_coordinates": 9776,
+    "missing_coordinates": 139,
     "out_of_india_coordinates": 0,
     "duplicate_station_codes": 0,
     "duplicate_coordinate_groups": 4,
     "duplicate_coordinate_stations": 11,
-    "missing_zone": 706,
-    "missing_state": 5473,
+    "missing_zone": 705,
+    "missing_state": 109,
     "operational_cabin_codes": 23,
     "renamed_legacy_codes_flagged": 8,
     "modern_verified_additions": 779,
@@ -36,14 +36,14 @@
         "detail": "Shared point 29.91998,74.02989"
       }
     ],
-    "missing_division": 1309,
+    "missing_division": 1056,
     "question_mark_zones_cleaned": 106,
-    "verified_coordinates_count": 9742,
-    "missing_coordinates_count": 173
+    "verified_coordinates_count": 9776,
+    "missing_coordinates_count": 139
   },
   "trains": {
     "raw_count": 5208,
-    "normalized_count": 17617,
+    "normalized_count": 17624,
     "duplicate_train_numbers": 0,
     "leading_zero_train_numbers": 1885,
     "missing_distance": 29,
@@ -77,11 +77,11 @@
       "Other": 4
     },
     "service_type_distribution": {
-      "SPECIAL": 1694,
-      "LOCAL_SUBURBAN": 8639,
-      "REGULAR": 7113
+      "REGULAR": 7433,
+      "LOCAL_SUBURBAN": 8194,
+      "SPECIAL": 1990
     },
-    "verified_operating_days_count": 16780,
+    "verified_operating_days_count": 16787,
     "web_verified_operating_days_added": 122,
     "frequency_hint_only_count": 102,
     "question_mark_zones_cleaned": 275,
@@ -108,12 +108,12 @@
       "7": 10477
     },
     "active_partial_timed_count": 2,
-    "active_2026_count": 15384,
+    "active_2026_count": 15391,
     "historical_archived_count": 2233
   },
   "schedules": {
     "raw_row_count": 417080,
-    "normalized_stop_count": 338271,
+    "normalized_stop_count": 338285,
     "distinct_trains_in_schedules": 17446,
     "orphan_station_codes": 0,
     "missing_day_rows": 22561,
@@ -139,7 +139,7 @@
       "TIMETABLE_CONNECTIVITY_UNGEOCODED": 135
     },
     "total_corridor_inferred_passing_nodes": 699840,
-    "reconstructed_sections_count": 18472
+    "reconstructed_sections_count": 18476
   },
   "halt_audit": {
     "audit_date": "2026-11-22",
@@ -171,11 +171,11 @@
     "suburban_mainline_formula_exclusions": 1
   },
   "suburban_ingestion": {
-    "last_run_id": "SUB_SCAN_20261125122712",
-    "last_run_at": "2026-11-25T12:27:12.182Z",
-    "local_suburban_total": 8193,
-    "long_distance_regular_total": 7305,
-    "special_services_total": 1948,
+    "last_run_id": "SUB_SCAN_20261229070202",
+    "last_run_at": "2026-12-29T07:02:02.544Z",
+    "local_suburban_total": 8194,
+    "long_distance_regular_total": 7433,
+    "special_services_total": 1990,
     "network_count": 46
   }
 }

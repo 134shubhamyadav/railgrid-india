@@ -7,52 +7,57 @@ export interface RailCinemaScene {
   id: string;
   label: string;
   corridor: string;
+  credit: string;
   src: string;
   alt: string;
 }
 
 export const RAIL_CINEMA_SCENES: RailCinemaScene[] = [
   {
-    id: 'vandebharat-dusk',
-    label: '01 Konkan Dusk',
-    corridor: 'Vande Bharat · Western Ghats',
-    src: '/src/assets/images/rail_hero_vandebharat_dusk_1797395349440.jpg',
-    alt: 'Vande Bharat Express curving along monsoon coastal rails at dusk'
+    id: 'vandebharat-express',
+    label: '01 Vande Bharat',
+    corridor: '22223 CSMT – Sainagar Shirdi Express',
+    credit: 'Photo: Heyranjeet (CC0 · Wikimedia Commons)',
+    src: '/images/rail/vande_bharat_express.jpg',
+    alt: '22223 Mumbai CSMT–Sainagar Shirdi Vande Bharat Express curving along electrified broad-gauge track'
   },
   {
     id: 'csmt-night',
-    label: '02 CSMT Trails',
-    corridor: 'Mumbai CSMT · Golden Express',
-    src: '/src/assets/images/rail_hero_csmt_night_1797395348962.jpg',
-    alt: 'Mumbai Chhatrapati Shivaji Terminus illuminated at night with train light trails'
+    label: '02 CSMT Terminus',
+    corridor: 'Mumbai Chhatrapati Shivaji Maharaj Terminus',
+    credit: 'Photo: Avinash Anand (CC BY 2.0 · Wikimedia Commons)',
+    src: '/images/rail/csmt_night.jpg',
+    alt: 'Chhatrapati Shivaji Maharaj Terminus in Mumbai illuminated at night'
   },
   {
-    id: 'viaduct-mist',
-    label: '03 Gorge Viaduct',
-    corridor: 'Konkan Railway · Stone Arch Bridge',
-    src: '/src/assets/images/rail_hero_viaduct_mist_1797395350240.jpg',
-    alt: 'Express passenger train crossing a misty arch viaduct at twilight'
+    id: 'pamban-sunset',
+    label: '03 Pamban Sea Bridge',
+    corridor: 'Pamban Railway Bridge · Southern Railway',
+    credit: 'Photo: Suryaprakash.REIT19 (CC BY-SA 4.0 · Wikimedia Commons)',
+    src: '/images/rail/pamban_bridge_sunset.jpg',
+    alt: 'Boat Mail Express crossing the Pamban Railway Bridge Scherzer lift span at sunset'
   },
   {
-    id: 'sleeper-ribbon',
-    label: '04 Night Ribbon',
-    corridor: 'Deccan Overnight Corridor',
-    src: '/src/assets/images/rail_hero_sleeper_ribbon_1797395350590.jpg',
-    alt: 'Illuminated overnight express coaches curving through twilight countryside'
+    id: 'rajdhani-corridor',
+    label: '04 Rajdhani Express',
+    corridor: '22222 CSMT – Hazrat Nizamuddin Rajdhani',
+    credit: 'Photo: Heyranjeet (CC0 · Wikimedia Commons)',
+    src: '/images/rail/rajdhani_express.jpg',
+    alt: 'WAP-7 electric locomotive hauling the 22222 Rajdhani Express LHB rake'
   }
 ];
 
 const SCENE_DURATION_MS = 8400;
 
-interface HiggsfieldRailBackdropProps {
+interface RailHeroBackdropProps {
   children: React.ReactNode;
 }
 
 /**
- * Calm four-scene Indian Railways cinematic backdrop designed to keep
- * foreground typography and the journey search command dock prominent.
+ * Four-scene Indian Railways photographic backdrop sourced from Wikimedia Commons
+ * with verified attribution, keeping foreground typography and search dock prominent.
  */
-export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ children }) => {
+export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) => {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -79,12 +84,11 @@ export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ 
     return () => window.clearInterval(timer);
   }, [isPlaying, prefersReducedMotion]);
 
-  // Preload all hero scenes quietly after mount so transitions are zero-flash
+  // Preload hero scenes quietly after mount for smooth transitions
   useEffect(() => {
     if (typeof window === 'undefined' || typeof Image === 'undefined') return;
     RAIL_CINEMA_SCENES.forEach((scene) => {
       const img = new Image();
-      img.referrerPolicy = 'no-referrer';
       img.src = scene.src;
     });
   }, []);
@@ -93,7 +97,6 @@ export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ 
 
   return (
     <section className="relative -mx-5 sm:-mx-8 lg:-mx-12 -mt-8 sm:-mt-10 overflow-hidden bg-[#08080a] border-b border-white/[0.08]">
-      {/* Four-scene crossfading backdrop without distracting particle sparks or scroll zoom */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0"
@@ -116,7 +119,6 @@ export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ 
               <img
                 src={activeScene.src}
                 alt={activeScene.alt}
-                referrerPolicy="no-referrer"
                 onError={() =>
                   setFailedImages((prev) => ({ ...prev, [activeScene.id]: true }))
                 }
@@ -147,7 +149,7 @@ export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ 
       <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 sm:pb-12">
         {children}
 
-        {/* Subtle Bottom Reel Scene Controls */}
+        {/* Subtle Bottom Reel Scene Controls & Photo Credit */}
         <div className="mt-7 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs text-[#f5f3ef]/58">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {RAIL_CINEMA_SCENES.map((scene, i) => {
@@ -176,8 +178,8 @@ export const HiggsfieldRailBackdrop: React.FC<HiggsfieldRailBackdropProps> = ({ 
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs font-mono text-[#f5f3ef]/48">
-              {activeScene.corridor}
+            <span className="hidden md:inline text-xs font-mono text-[#f5f3ef]/48">
+              {activeScene.corridor} · {activeScene.credit}
             </span>
             <button
               type="button"

@@ -526,7 +526,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   Data Accuracy &amp; Verification Methodology
                 </h2>
                 <p className="text-xs text-[#f5f3ef]/50 mt-1 font-mono">
-                  Dataset Snapshot: 2026.12.28 · Transparent Coverage vs. Independent Verification
+                  Dataset Snapshot: 2026.12.29 · Transparent Coverage vs. Independent Verification
                 </p>
               </div>
 
@@ -534,13 +534,13 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#f5f3ef]">1. Coverage Is Not Independent NTES Certification</h3>
                   <p>
-                    As of December 28, 2026, RailGrid India indexes <strong>9,915 stations</strong> across{' '}
+                    As of December 29, 2026, RailGrid India indexes <strong>9,915 stations</strong> across{' '}
                     <strong>18 Indian Railways zones plus Konkan Railway Corporation Ltd. (19 entities)</strong>,{' '}
-                    <strong>17,617 trains</strong> (15,384 active 2026 + 2,233 archived), and{' '}
-                    <strong>338,271 scheduled passenger stops</strong>. Automated validation checks internal schema
+                    <strong>17,624 trains</strong> (15,391 active 2026 + 2,233 archived), and{' '}
+                    <strong>338,285 scheduled passenger stops</strong>. Automated validation checks internal schema
                     consistency (19 hard gates), while periodic spot audits verify samples against Wikidata CC0
                     coordinates, GeoJSON Point-in-Polygon boundaries, and 61 live hub / 118 stratified routes. Having
-                    complete operating-day or schedule coverage does not certify real-time parity across all 15,384
+                    complete operating-day or schedule coverage does not certify real-time parity across all 15,391
                     active trains at every instant.
                   </p>
                 </section>

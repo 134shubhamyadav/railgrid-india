@@ -569,7 +569,7 @@ for (const tNum of trainsToAnalyze) {
     const baseB = aliasForBaseline(bCode);
 
     // Find trains in baseline that stop at both baseA and baseB in order, with the richest intermediate stopping list
-    let supportingTrains = [];
+    const supportingTrains = [];
     for (const [otherNum, otherStops] of routeStopsByTrain.entries()) {
       if (otherNum === tNum) continue;
       const idxA = otherStops.findIndex(s => s.code === baseA || s.code === aCode);

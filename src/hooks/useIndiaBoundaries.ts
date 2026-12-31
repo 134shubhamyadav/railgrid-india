@@ -72,6 +72,32 @@ export interface IndiaRailNetworkGeoJson {
   features: IndiaRailLinkFeature[];
 }
 
+export interface OsmTrackFeature {
+  type: 'Feature';
+  properties: {
+    osm_id: number;
+    name?: string | null;
+    electrified?: string | null;
+    gauge?: string | null;
+    usage?: string;
+    physical_track_verified?: boolean;
+    source?: string;
+  };
+  geometry: {
+    type: 'LineString';
+    coordinates: Array<[number, number]>;
+  };
+}
+
+export interface OsmTracksGeoJson {
+  type: 'FeatureCollection';
+  name?: string;
+  attribution?: string;
+  physical_track_verified?: boolean;
+  feature_count?: number;
+  features: OsmTrackFeature[];
+}
+
 let cachedBoundaries: IndiaBoundariesGeoJson | null = null;
 let inflightBoundariesPromise: Promise<IndiaBoundariesGeoJson | null> | null = null;
 
@@ -80,6 +106,9 @@ let inflightDistrictsPromise: Promise<IndiaDistrictsGeoJson | null> | null = nul
 
 let cachedRailNetwork: IndiaRailNetworkGeoJson | null = null;
 let inflightRailNetworkPromise: Promise<IndiaRailNetworkGeoJson | null> | null = null;
+
+let cachedOsmTracks: OsmTracksGeoJson | null = null;
+let inflightOsmTracksPromise: Promise<OsmTracksGeoJson | null> | null = null;
 
 export function fetchIndiaBoundaries(): Promise<IndiaBoundariesGeoJson | null> {
   if (cachedBoundaries) return Promise.resolve(cachedBoundaries);
@@ -193,6 +222,47 @@ export function useIndiaRailNetwork(enabled = true): IndiaRailNetworkGeoJson | n
     }
     let cancelled = false;
     fetchIndiaRailNetwork().then((geo) => {
+      if (!cancelled && geo) setData(geo);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return data;
+}
+
+export function fetchOsmTracks(): Promise<OsmTracksGeoJson | null> {
+  if (cachedOsmTracks) return Promise.resolve(cachedOsmTracks);
+  if (inflightOsmTracksPromise) return inflightOsmTracksPromise;
+
+  inflightOsmTracksPromise = fetch('/api/geo/osm-tracks')
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json: OsmTracksGeoJson | null) => {
+      if (json && Array.isArray(json.features)) {
+        cachedOsmTracks = json;
+      }
+      return cachedOsmTracks;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inflightOsmTracksPromise = null;
+    });
+
+  return inflightOsmTracksPromise;
+}
+
+export function useOsmTracks(enabled = false): OsmTracksGeoJson | null {
+  const [data, setData] = useState<OsmTracksGeoJson | null>(cachedOsmTracks);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (cachedOsmTracks) {
+      setData(cachedOsmTracks);
+      return;
+    }
+    let cancelled = false;
+    fetchOsmTracks().then((geo) => {
       if (!cancelled && geo) setData(geo);
     });
     return () => {

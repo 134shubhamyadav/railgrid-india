@@ -1,11 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Search, ChevronLeft, ChevronRight, ArrowRight, Radio, AlertTriangle, ExternalLink, Copy, Check, SlidersHorizontal } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, ArrowRight, ArrowLeftRight, Radio, AlertTriangle, ExternalLink, Copy, Check, SlidersHorizontal, Bookmark } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { RG_SPRING_LENS } from './MotionPrimitives';
 import { IndiaRailCanvasMap } from './IndiaRailCanvasMap';
 import { OperatingDaysStrip } from './OperatingDaysStrip';
 import { FareForecastPanel } from './FareForecastPanel';
+import { CoachCompositionGuide } from './CoachCompositionGuide';
+import { useBookmarks } from '../hooks/useBookmarks';
 import { SurfaceSecondary } from './ui/card';
 import { StatusBanner } from './ui/status-banner';
 import {
@@ -62,6 +64,7 @@ export const TrainsRoutesView: React.FC<TrainsRoutesViewProps> = ({
   const [copiedTrain, setCopiedTrain] = useState<string | null>(null);
   const [hoveredStationCode, setHoveredStationCode] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<'timetable' | 'traversal' | 'skipped' | 'fares' | 'map'>('timetable');
+  const { isTrainSaved, toggleTrain } = useBookmarks();
 
   const activeFilterCount =
     (typeFilter ? 1 : 0) +
@@ -471,10 +474,52 @@ export const TrainsRoutesView: React.FC<TrainsRoutesViewProps> = ({
                       {trainDetail.train.train_status} ({trainDetail.train.verification_status})
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-mono text-xs text-[#f5f3ef]/55">
                       Zone: {trainDetail.train.zone_code || 'Unmapped'} · Source: {trainDetail.train.source_id}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const added = toggleTrain({
+                          number: trainDetail.train.train_number,
+                          name: trainDetail.train.train_name,
+                          route: `${trainDetail.train.origin_code} → ${trainDetail.train.destination_code}`,
+                          type: trainDetail.train.train_type
+                        });
+                        toast.success(
+                          added
+                            ? `Saved train ${trainDetail.train.train_number}`
+                            : `Removed ${trainDetail.train.train_number} from saved`
+                        );
+                      }}
+                      aria-pressed={isTrainSaved(trainDetail.train.train_number)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                        isTrainSaved(trainDetail.train.train_number)
+                          ? 'bg-[#e3c28d]/15 border-[#e3c28d]/45 text-[#e3c28d]'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#f5f3ef]/75 hover:text-[#f5f3ef]'
+                      }`}
+                    >
+                      <Bookmark
+                        className={`w-3.5 h-3.5 ${isTrainSaved(trainDetail.train.train_number) ? 'fill-current' : ''}`}
+                      />
+                      <span>{isTrainSaved(trainDetail.train.train_number) ? 'Saved' : 'Save'}</span>
+                    </button>
+                    {trainDetail.train.return_train && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ret = trainDetail.train.return_train!;
+                          setSelectedTrainNumber(ret);
+                          onTrainChange?.(ret);
+                        }}
+                        title={`Switch to return pair train ${trainDetail.train.return_train}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] text-xs font-mono text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3 h-3" />
+                        <span>Return {trainDetail.train.return_train}</span>
+                      </button>
+                    )}
                     {onTrackTrain && (
                       <button
                         type="button"
@@ -620,6 +665,7 @@ export const TrainsRoutesView: React.FC<TrainsRoutesViewProps> = ({
               </div>
 
               {detailTab === 'timetable' && (
+                <div className="space-y-3">
                 <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md max-h-[480px]">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
@@ -662,6 +708,8 @@ export const TrainsRoutesView: React.FC<TrainsRoutesViewProps> = ({
                       ))}
                     </tbody>
                   </table>
+                </div>
+                  <CoachCompositionGuide train={trainDetail.train} />
                 </div>
               )}
 

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Check, Copy, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { RG_EASE_SETTLE, RG_SPRING_LENS, ShimmerSkeleton } from './MotionPrimitives';
 import { StationCongestionCard, type PlatformCongestionMetrics } from './StationCongestionCard';
+import { useBookmarks } from '../hooks/useBookmarks';
 import type { StationRecord, StationRenamingItem } from '../types/railway';
 
 export interface StationDossier {
@@ -75,6 +76,8 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
   onInspectTrain
 }) => {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const { isStationSaved, toggleStation } = useBookmarks();
+  const saved = isStationSaved(selectedCode);
 
   const handleCopyStation = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -117,14 +120,38 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
               </div>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close station dossier"
-            className="p-1 text-[#f5f3ef]/45 hover:text-[#f5f3ef] rounded hover:bg-white/[0.06] rg-cta cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const added = toggleStation({
+                  code: selectedCode,
+                  name: dossier?.station.station_name || selectedCode,
+                  zone: dossier?.station.railway_zone_code ?? null
+                });
+                toast.success(added ? `Saved station ${selectedCode}` : `Removed ${selectedCode} from saved`);
+              }}
+              aria-pressed={saved}
+              aria-label={saved ? `Remove ${selectedCode} from saved stations` : `Save station ${selectedCode}`}
+              title={saved ? 'Remove from saved stations' : 'Save station to browser'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                saved
+                  ? 'bg-[#e3c28d]/15 border-[#e3c28d]/45 text-[#e3c28d]'
+                  : 'bg-white/[0.04] border-white/[0.10] text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+              }`}
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+              <span>{saved ? 'Saved' : 'Save'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close station dossier"
+              className="p-1 text-[#f5f3ef]/45 hover:text-[#f5f3ef] rounded hover:bg-white/[0.06] rg-cta cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

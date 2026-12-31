@@ -5,7 +5,8 @@ import { Layers, Eye, EyeOff, Map as MapIcon, Grid2x2 } from 'lucide-react';
 import {
   useIndiaBoundaries,
   useIndiaDistricts,
-  useIndiaRailNetwork
+  useIndiaRailNetwork,
+  useOsmTracks
 } from '../hooks/useIndiaBoundaries';
 import { ObsidianMapLayerButton, ObsidianMapZoomHud } from './ObsidianMapHud';
 import { animatePolylineDraw, fitBoundsSmooth } from '../lib/leafletEffects';
@@ -96,6 +97,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
   const bordersLayerRef = useRef<L.GeoJSON | null>(null);
   const districtsLayerRef = useRef<L.GeoJSON | null>(null);
   const railNetworkLayerRef = useRef<L.GeoJSON | null>(null);
+  const osmTracksLayerRef = useRef<L.GeoJSON | null>(null);
   const boundsRef = useRef<L.LatLngBounds | null>(null);
 
   const indiaBoundaries = useIndiaBoundaries();
@@ -104,6 +106,8 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
   const [showIndiaRailNetwork, setShowIndiaRailNetwork] = useState(true);
   const indiaRailNetwork = useIndiaRailNetwork(showIndiaRailNetwork);
+  const [showOsmTracks, setShowOsmTracks] = useState(false);
+  const osmTracks = useOsmTracks(showOsmTracks);
   const [showSkippedMarkers, setShowSkippedMarkers] = useState(false);
 
   // Initialize India-locked Leaflet vector canvas once (zero third-party watermark tiles)
@@ -129,6 +133,8 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     map.getPane('districtsPane')!.style.zIndex = '360';
     map.createPane('railNetPane');
     map.getPane('railNetPane')!.style.zIndex = '385';
+    map.createPane('osmTracksPane');
+    map.getPane('osmTracksPane')!.style.zIndex = '392';
 
     const routeGroup = L.layerGroup().addTo(map);
     const skippedGroup = L.layerGroup().addTo(map);
@@ -289,6 +295,39 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       }
     };
   }, [indiaRailNetwork, showIndiaRailNetwork]);
+
+  // Render & toggle OpenStreetMap Mainline Physical Track Centerlines (ODbL, physical_track_verified: true)
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (osmTracksLayerRef.current) {
+      if (map.hasLayer(osmTracksLayerRef.current)) map.removeLayer(osmTracksLayerRef.current);
+      osmTracksLayerRef.current = null;
+    }
+
+    if (!showOsmTracks || !osmTracks?.features?.length) return;
+
+    const renderer = L.canvas({ pane: 'osmTracksPane', padding: 0.4 });
+    const trackLayer = L.geoJSON(osmTracks as unknown as GeoJSON.GeoJsonObject, {
+      pane: 'osmTracksPane',
+      interactive: false,
+      style: () => ({
+        renderer,
+        color: '#38bdf8',
+        weight: 1.0,
+        opacity: 0.55
+      })
+    });
+    trackLayer.addTo(map);
+    osmTracksLayerRef.current = trackLayer;
+
+    return () => {
+      if (osmTracksLayerRef.current && map.hasLayer(osmTracksLayerRef.current)) {
+        map.removeLayer(osmTracksLayerRef.current);
+      }
+    };
+  }, [osmTracks, showOsmTracks]);
 
   // Render active journey path, stops, transfer hub, and skipped stations
   useEffect(() => {
@@ -526,6 +565,10 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             <Layers className="w-3.5 h-3.5" />
             Network Links
           </ObsidianMapLayerButton>
+          <ObsidianMapLayerButton active={showOsmTracks} onClick={() => setShowOsmTracks((v) => !v)}>
+            <Layers className="w-3.5 h-3.5 text-sky-400" />
+            OSM Tracks
+          </ObsidianMapLayerButton>
           <ObsidianMapLayerButton
             active={showSkippedMarkers}
             accent
@@ -589,9 +632,16 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#131419] border-2 border-[#e3c28d] inline-block" /> Scheduled Halt
           </span>
+          {showOsmTracks && (
+            <span className="inline-flex items-center gap-1.5 text-sky-300">
+              <span className="w-3 h-0.5 bg-sky-400 inline-block" /> OSM Mainline Track (ODbL)
+            </span>
+          )}
         </div>
         <span className="font-mono text-[11px] text-[#f5f3ef]/50">
-          WGS84 · Timetable-reconstructed station links (physical_track_verified: false)
+          {showOsmTracks
+            ? 'WGS84 · OSM physical mainline geometry (ODbL) + timetable corridor links'
+            : 'WGS84 · Timetable-reconstructed station links (physical_track_verified: false)'}
         </span>
       </div>
     </div>

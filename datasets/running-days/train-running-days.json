@@ -1,8 +1,8 @@
 {
-  "dataset_version": "2026.12.28",
-  "generated_at": "2026-12-28T13:53:47.416Z",
-  "total_trains": 17617,
-  "trains_with_operating_days": 16780,
+  "dataset_version": "2026.12.29",
+  "generated_at": "2026-12-29T10:37:13.294Z",
+  "total_trains": 17624,
+  "trains_with_operating_days": 16787,
   "records": {
     "10001": {
       "train_name": "Satpura Express",
@@ -238650,7 +238650,7 @@
       "train_name": "NZM CHZ SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Thursday"
+        "Wednesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -240941,7 +240941,7 @@
       "train_name": "SRC ULB EMU SPL",
       "train_status": "ACTIVE",
       "operating_days": [
-        "Friday"
+        "Tuesday"
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
@@ -248625,6 +248625,78 @@
       ],
       "operating_days_status": "VERIFIED_ACTIVE_2026",
       "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "04693": {
+      "train_name": "NDLS SVDK SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08019": {
+      "train_name": "HWH HLZ SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "08015": {
+      "train_name": "HWH PRR SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06106": {
+      "train_name": "SC MS SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Tuesday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "07672": {
+      "train_name": "VSKP NED SPL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "1_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06033": {
+      "train_name": "CGL PTJ SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Thursday",
+        "Saturday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "2_DAYS_PER_WEEK",
+      "source": "LIVE_ERAIL_DEC_2026"
+    },
+    "06034": {
+      "train_name": "PTJ CGL SPECIAL",
+      "train_status": "ACTIVE",
+      "operating_days": [
+        "Wednesday",
+        "Friday"
+      ],
+      "operating_days_status": "VERIFIED_ACTIVE_2026",
+      "frequency_hint": "2_DAYS_PER_WEEK",
       "source": "LIVE_ERAIL_DEC_2026"
     }
   }

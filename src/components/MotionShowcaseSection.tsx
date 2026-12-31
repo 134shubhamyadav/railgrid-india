@@ -18,6 +18,7 @@ export interface ShowcaseChapter {
   image: string;
   imageAlt: string;
   caption: string;
+  credit: string;
   metrics: Array<{ label: string; value: string }>;
   ctaLabel: string;
   targetTab: string;
@@ -47,9 +48,10 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
       subtitle: 'Graph shortest-path across 18 zones + Konkan Railway',
       description:
         'Compute direct corridors and realistic timed junction transfers across every passenger station in India, filtered by weekday operating calendars.',
-      image: '/src/assets/images/rail_hero_csmt_night_1797395348962.jpg',
-      imageAlt: 'Mumbai CSMT platforms illuminated with express train light trails at night',
+      image: '/images/rail/csmt_night.jpg',
+      imageAlt: 'Chhatrapati Shivaji Maharaj Terminus illuminated at night in Mumbai',
       caption: 'Mumbai CSMT Terminus · Multi-hop junction graph',
+      credit: 'Avinash Anand · CC BY 2.0 (Wikimedia Commons)',
       metrics: [
         { label: 'Active Services', value: activeTrainsCount.toLocaleString() },
         { label: 'Scheduled Stops', value: normalizedStopsCount.toLocaleString() }
@@ -64,9 +66,10 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
       subtitle: 'Transparent base tariff, reservation & 5% AC GST math',
       description:
         'Compare modeled estimates from First AC cabin comfort down to Sleeper across Rajdhani, Shatabdi, Vande Bharat Sleeper, Amrit Bharat, and Mail Express.',
-      image: '/src/assets/images/rail_showcase_cabin_window_1797395351362.jpg',
-      imageAlt: 'View from inside an Indian Railways First AC cabin at twilight',
+      image: '/images/rail/vande_bharat_interior.jpg',
+      imageAlt: 'Interior of a 2nd Generation Vande Bharat Express Executive Chair Car coach',
       caption: 'Tariff Modeling Engine · 60d Advance to Tatkal',
+      credit: 'Sameer2905 · CC BY-SA 4.0 (Wikimedia Commons)',
       metrics: [
         { label: 'Ticket Classes', value: '1A · 2A · 3A · 3E · CC · SL' },
         { label: 'Model Scope', value: 'IRCA Telescopic Slabs' }
@@ -81,9 +84,10 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
       subtitle: 'Hourly halting volume, dwell load & turnaround windows',
       description:
         'Inspect hour-by-hour IST arrivals, scheduled dwell load scores, and quieter off-peak windows computed from published timetables.',
-      image: '/src/assets/images/rail_showcase_concourse_night_1797395352222.jpg',
-      imageAlt: 'Architectural railway concourse illuminated in warm light at night',
-      caption: 'Terminal Concourse · Timetable dwell profile',
+      image: '/images/rail/ndls_platform_rajdhani.jpg',
+      imageAlt: '12423 Dibrugarh Rajdhani Express standing on Platform 16 of New Delhi railway station',
+      caption: 'New Delhi Junction (NDLS) · Timetable dwell profile',
+      credit: 'Ravi Dwivedi · CC BY-SA 4.0 (Wikimedia Commons)',
       metrics: [
         { label: 'Geocoded Atlas', value: `${geocodedStationsCount.toLocaleString()} stations` },
         { label: 'Resolution', value: '24-Hour IST Bins' }
@@ -98,9 +102,10 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
       subtitle: 'SQLite 3, GeoJSON boundaries & OpenAPI 3.1',
       description:
         'Download SHA-256 verified dataset exports, 36 State & UT polygons, 737 district boundaries, and production PostGIS DDL schemas under MIT.',
-      image: '/src/assets/images/rail_hero_viaduct_mist_1797395350240.jpg',
-      imageAlt: 'Express train crossing misty stone viaduct at twilight',
+      image: '/images/rail/pamban_bridge_sunset.jpg',
+      imageAlt: 'Boat Mail Express crossing the Pamban Railway Bridge at sunset',
       caption: 'Open Data Repository · SHA-256 Verified Artifacts',
+      credit: 'Suryaprakash.REIT19 · CC BY-SA 4.0 (Wikimedia Commons)',
       metrics: [
         { label: 'Admin Polygons', value: '36 States · 737 Districts' },
         { label: 'License', value: 'MIT Open Data' }
@@ -228,7 +233,6 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
                     <img
                       src={activeChapter.image}
                       alt={activeChapter.imageAlt}
-                      referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedSrc((prev) => ({ ...prev, [activeChapter.id]: true }))
                       }
@@ -244,8 +248,13 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
               />
 
               <div className="relative z-10 p-5 sm:p-7 space-y-4">
-                <div className="text-xs font-mono text-[#e3c28d]">
-                  {activeChapter.caption}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-mono text-[#e3c28d]">
+                    {activeChapter.caption}
+                  </div>
+                  <div className="text-[11px] font-mono text-[#f5f3ef]/48">
+                    {activeChapter.credit}
+                  </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

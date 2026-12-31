@@ -253,30 +253,25 @@ async function main() {
   for (const [num, item] of discoveredLive.entries()) {
     const existing = trainByNum.get(num);
     if (!existing) continue;
-    let changed = false;
     if (item.operating_days.length > 0) {
       const localDays = [...(existing.operating_days || [])].sort().join(',');
       const liveDays = [...item.operating_days].sort().join(',');
       if (localDays !== liveDays) {
         existing.operating_days = item.operating_days;
         existingDaysSynced++;
-        changed = true;
       }
     }
     if (item.departure_time && existing.departure_time !== item.departure_time) {
       existing.departure_time = item.departure_time;
       existingTimesSynced++;
-      changed = true;
     }
     if (item.arrival_time && existing.arrival_time !== item.arrival_time) {
       existing.arrival_time = item.arrival_time;
       existingTimesSynced++;
-      changed = true;
     }
     if (item.classes.length > 0 && JSON.stringify(existing.classes || []) !== JSON.stringify(item.classes)) {
       existing.classes = item.classes;
       existingClassesSynced++;
-      changed = true;
     }
     if (item.erail_train_id && !existing.erail_train_id) {
       existing.erail_train_id = item.erail_train_id;

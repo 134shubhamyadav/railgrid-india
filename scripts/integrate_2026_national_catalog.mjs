@@ -681,7 +681,6 @@ function main() {
   }
 
   // 2. Preserve pinned manual 2026 launches (15595/15596) & retired HISTORICAL trains cleanly
-  let preservedHistorical = 0;
   let preservedManualActive = 0;
   for (const oldTr of existingTrains) {
     const tn = oldTr.train_number;
@@ -802,7 +801,6 @@ function main() {
     mergedRoutes[tn] = oldStops;
     mergedTraversal[tn] = oldTrav;
     if (PINNED_MANUAL.has(tn)) preservedManualActive++;
-    else preservedHistorical++;
   }
 
   // 3. Auto-link return_train pairs

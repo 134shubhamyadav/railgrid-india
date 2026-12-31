@@ -3,7 +3,6 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 const ROOT = process.cwd();
-const RAW_DIR = path.join(ROOT, 'data', 'raw');
 const PROC_DIR = path.join(ROOT, 'data', 'processed');
 
 const AUDIT_DATE = '2026-11-22';
@@ -450,7 +449,6 @@ async function main() {
   console.log('[4/8] Auditing & remediating trains.json (5,252 trains) + applying verified weekly operating days...');
   let trainQuestionMarkZonesFixed = 0;
   let webVerifiedOpDaysApplied = 0;
-  let sourceNameDailyApplied = 0;
   let frequencyHintsExtracted = 0;
   let activeFullTimedCount = 0;
   let activeEndpointOnlyCount = 0;
@@ -556,7 +554,6 @@ async function main() {
       tr.operating_days_status = 'SOURCE_NAME_DAILY_DECLARATION';
       tr.operating_days_source = 'Declared "(Daily)" in official source train title (2016–2017 DataMeet archive)';
       tr.frequency_hint = 'DAILY';
-      sourceNameDailyApplied++;
     } else {
       // Check if name contains an explicit frequency hint without days of week — DO NOT fabricate specific days
       tr.operating_days = [];

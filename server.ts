@@ -267,6 +267,13 @@ const indiaRailLinksGzBuffer: Buffer | null = fs.existsSync(indiaRailLinksGzPath
 const indiaRailLinksGeoJson: any = indiaRailLinksGzBuffer
   ? JSON.parse(zlib.gunzipSync(indiaRailLinksGzBuffer).toString('utf8'))
   : null;
+const osmTracksGzPath = path.join(PROCESSED_DIR, 'osm_corridor_tracks.geojson.gz');
+const osmTracksGzBuffer: Buffer | null = fs.existsSync(osmTracksGzPath)
+  ? fs.readFileSync(osmTracksGzPath)
+  : null;
+const osmTracksGeoJson: any = osmTracksGzBuffer
+  ? JSON.parse(zlib.gunzipSync(osmTracksGzBuffer).toString('utf8'))
+  : null;
 
 // Multi-vertex GeoJSON LineString rail geometries (hydrated asynchronously right after server listen)
 const trainLineStringByNumber = new Map<string, Array<[number, number]>>();
@@ -779,6 +786,22 @@ function registerApiRoutes() {
       return res.send(indiaRailLinksGzBuffer);
     }
     return res.json(indiaRailLinksGeoJson);
+  });
+
+  // 1e. Simplified OpenStreetMap India Mainline Physical Track Centerlines (ODbL, pre-gzipped)
+  app.get('/api/geo/osm-tracks', (req, res) => {
+    if (!osmTracksGeoJson || !osmTracksGzBuffer) {
+      return res.status(404).json({ error: 'OSM mainline track geometry is not available on disk.' });
+    }
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Type', 'application/geo+json; charset=utf-8');
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    if (acceptEnc.includes('gzip')) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      return res.send(osmTracksGzBuffer);
+    }
+    return res.json(osmTracksGeoJson);
   });
 
   // 2. Paginated & Filterable Station Master
@@ -2791,6 +2814,276 @@ function registerApiRoutes() {
       });
       res.status(500).json({ error: 'Failed to execute automated suburban schedule ingestion.' });
     }
+  });
+
+  // 13. Travel-Time Destination Explorer ("Explore by Hours from Station")
+  app.get('/api/explore/reachable', (req, res) => {
+    const fromCode = String(req.query.from || '').toUpperCase().trim();
+    if (!fromCode) {
+      return res.status(400).json({ error: 'Query parameter "from" (station code) is required.' });
+    }
+    const originStation = stationByCode.get(fromCode);
+    if (!originStation) {
+      return res.status(404).json({ error: `Station code "${fromCode}" was not found.` });
+    }
+
+    const maxHours = Math.min(48, Math.max(1, Number(req.query.maxHours) || 8));
+    const maxMins = Math.round(maxHours * 60);
+    const windowFilter = String(req.query.window || 'any').toLowerCase().trim();
+    const dayFilter = String(req.query.day || 'all').trim();
+    const limit = Math.min(120, Math.max(5, parseInt(String(req.query.limit || '48'), 10) || 48));
+
+    const fromAliases = expandStationAliases(fromCode);
+    const seenFromTrains = new Map<string, number>();
+    for (const al of fromAliases) {
+      for (const entry of trainsAtStation.get(al) || []) {
+        if (!seenFromTrains.has(entry.train_number)) {
+          seenFromTrains.set(entry.train_number, entry.stopIndex);
+        }
+      }
+    }
+
+    const matchesWindow = (depMins: number | null): boolean => {
+      if (windowFilter === 'any' || windowFilter === 'all') return true;
+      if (depMins === null) return false;
+      if (windowFilter === 'morning') return depMins >= 300 && depMins < 720;
+      if (windowFilter === 'afternoon') return depMins >= 720 && depMins < 1020;
+      if (windowFilter === 'evening') return depMins >= 1020 && depMins < 1320;
+      if (windowFilter === 'overnight') return depMins >= 1320 || depMins < 300;
+      return true;
+    };
+
+    const destMap = new Map<
+      string,
+      {
+        station_code: string;
+        station_name: string;
+        state: string | null;
+        railway_zone_code: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        scheduled_train_count: number;
+        fastest_mins: number;
+        service_count: number;
+        sample_train: {
+          train_number: string;
+          train_name: string;
+          train_type: string;
+          departure_time: string | null;
+          arrival_time: string | null;
+          stops_between: number;
+          classes: string[];
+        };
+      }
+    >();
+
+    for (const [tNum, fromIdx] of seenFromTrains.entries()) {
+      const tr = trainByNumber.get(tNum);
+      if (!tr || tr.train_status !== 'ACTIVE' || tr.service_type === 'LOCAL_SUBURBAN') continue;
+      if (dayFilter && dayFilter.toLowerCase() !== 'all') {
+        if (
+          tr.operating_days &&
+          tr.operating_days.length > 0 &&
+          !tr.operating_days.some((d) => d.toLowerCase() === dayFilter.toLowerCase())
+        ) {
+          continue;
+        }
+      }
+
+      const stops = routesByTrain[tNum];
+      if (!stops || fromIdx < 0 || fromIdx >= stops.length - 1) continue;
+      const boardStop = stops[fromIdx];
+      const depM = timeToMinutes(boardStop.dep || boardStop.arr);
+      if (!matchesWindow(depM)) continue;
+
+      for (let idx = fromIdx + 1; idx < stops.length; idx++) {
+        const alightStop = stops[idx];
+        const destCode = alightStop.code.toUpperCase();
+        if (fromAliases.includes(destCode)) continue;
+        if (!isPassengerBoardingStation(destCode)) continue;
+
+        const arrM = timeToMinutes(alightStop.arr || alightStop.dep);
+        if (depM === null || arrM === null) continue;
+        const dayDiff =
+          alightStop.day !== null && boardStop.dep_day !== null
+            ? Math.max(0, alightStop.day - boardStop.dep_day)
+            : 0;
+        let travelMins = dayDiff * 1440 + (arrM - depM);
+        if (travelMins < 0) travelMins += 1440;
+        if (travelMins < 15 || travelMins > maxMins) continue;
+
+        const destStation = stationByCode.get(destCode);
+        if (!destStation) continue;
+
+        const existing = destMap.get(destCode);
+        if (!existing) {
+          destMap.set(destCode, {
+            station_code: destStation.station_code,
+            station_name: destStation.station_name,
+            state: destStation.state,
+            railway_zone_code: destStation.railway_zone_code,
+            latitude: destStation.latitude,
+            longitude: destStation.longitude,
+            scheduled_train_count: destStation.scheduled_train_count,
+            fastest_mins: travelMins,
+            service_count: 1,
+            sample_train: {
+              train_number: tr.train_number,
+              train_name: tr.train_name,
+              train_type: tr.train_type,
+              departure_time: boardStop.dep,
+              arrival_time: alightStop.arr,
+              stops_between: idx - fromIdx - 1,
+              classes: tr.classes
+            }
+          });
+        } else {
+          existing.service_count += 1;
+          if (travelMins < existing.fastest_mins) {
+            existing.fastest_mins = travelMins;
+            existing.sample_train = {
+              train_number: tr.train_number,
+              train_name: tr.train_name,
+              train_type: tr.train_type,
+              departure_time: boardStop.dep,
+              arrival_time: alightStop.arr,
+              stops_between: idx - fromIdx - 1,
+              classes: tr.classes
+            };
+          }
+        }
+      }
+    }
+
+    const sorted = Array.from(destMap.values()).sort((a, b) => {
+      if (a.fastest_mins !== b.fastest_mins) return a.fastest_mins - b.fastest_mins;
+      return b.service_count - a.service_count;
+    });
+
+    res.json({
+      from: {
+        station_code: originStation.station_code,
+        station_name: originStation.station_name,
+        state: originStation.state,
+        latitude: originStation.latitude,
+        longitude: originStation.longitude
+      },
+      query: {
+        maxHours,
+        window: windowFilter,
+        day: dayFilter
+      },
+      total_reachable: sorted.length,
+      destinations: sorted.slice(0, limit)
+    });
+  });
+
+  // 14. Suburban & Commuter Corridors Directory
+  app.get('/api/suburban/corridors', (req, res) => {
+    const networkFilter = String(req.query.network || 'ALL').toUpperCase().trim();
+    const limit = Math.min(100, Math.max(10, parseInt(String(req.query.limit || '60'), 10) || 60));
+
+    const networkStatsMap = new Map<string, { network: string; train_count: number; corridors: Set<string> }>();
+    const corridorMap = new Map<
+      string,
+      {
+        network: string;
+        origin_code: string;
+        origin_name: string;
+        destination_code: string;
+        destination_name: string;
+        train_count: number;
+        departures: string[];
+        durations: number[];
+        sample_trains: Array<{
+          train_number: string;
+          train_name: string;
+          departure_time: string | null;
+          arrival_time: string | null;
+          total_travel_mins: number | null;
+        }>;
+      }
+    >();
+
+    for (const tr of trains) {
+      if (tr.service_type !== 'LOCAL_SUBURBAN' && !tr.suburban_network) continue;
+      const net = String(tr.suburban_network || 'REGIONAL_MEMU').toUpperCase();
+      const key = `${net}::${tr.origin_code}::${tr.destination_code}`;
+
+      if (!networkStatsMap.has(net)) {
+        networkStatsMap.set(net, { network: net, train_count: 0, corridors: new Set() });
+      }
+      const nStat = networkStatsMap.get(net)!;
+      nStat.train_count += 1;
+      nStat.corridors.add(`${tr.origin_code}->${tr.destination_code}`);
+
+      if (networkFilter !== 'ALL' && !net.includes(networkFilter)) continue;
+
+      if (!corridorMap.has(key)) {
+        corridorMap.set(key, {
+          network: net,
+          origin_code: tr.origin_code,
+          origin_name: tr.origin_name,
+          destination_code: tr.destination_code,
+          destination_name: tr.destination_name,
+          train_count: 0,
+          departures: [],
+          durations: [],
+          sample_trains: []
+        });
+      }
+      const c = corridorMap.get(key)!;
+      c.train_count += 1;
+      if (tr.departure_time) c.departures.push(tr.departure_time);
+      if (tr.total_travel_mins !== null && tr.total_travel_mins > 0) c.durations.push(tr.total_travel_mins);
+      if (c.sample_trains.length < 8) {
+        c.sample_trains.push({
+          train_number: tr.train_number,
+          train_name: tr.train_name,
+          departure_time: tr.departure_time,
+          arrival_time: tr.arrival_time,
+          total_travel_mins: tr.total_travel_mins
+        });
+      }
+    }
+
+    const networks = Array.from(networkStatsMap.values())
+      .map((n) => ({
+        network: n.network,
+        train_count: n.train_count,
+        corridor_count: n.corridors.size
+      }))
+      .sort((a, b) => b.train_count - a.train_count);
+
+    const corridors = Array.from(corridorMap.values())
+      .map((c) => {
+        const sortedDeps = [...c.departures].sort();
+        const avgMins =
+          c.durations.length > 0
+            ? Math.round(c.durations.reduce((a, b) => a + b, 0) / c.durations.length)
+            : null;
+        return {
+          network: c.network,
+          origin_code: c.origin_code,
+          origin_name: c.origin_name,
+          destination_code: c.destination_code,
+          destination_name: c.destination_name,
+          train_count: c.train_count,
+          first_departure: sortedDeps[0] || null,
+          last_departure: sortedDeps[sortedDeps.length - 1] || null,
+          avg_duration_mins: avgMins,
+          sample_trains: c.sample_trains
+        };
+      })
+      .sort((a, b) => b.train_count - a.train_count)
+      .slice(0, limit);
+
+    res.json({
+      network_filter: networkFilter,
+      total_corridors_matched: corridorMap.size,
+      networks,
+      corridors
+    });
   });
 
   app.use(errorHandlerMiddleware);

@@ -10,9 +10,14 @@ import {
   ChevronUp,
   Map as MapIcon,
   List,
-  Layers
+  Layers,
+  Bookmark,
+  Printer,
+  Compass,
+  TrainFront
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { toast } from 'sonner';
 import {
   formatMinutes,
   type AverageFareClassSummary,
@@ -29,6 +34,10 @@ import { OperatingDaysStrip } from './OperatingDaysStrip';
 import { PlannerCorridorSection, type PlannerCorridorPayload } from './PlannerCorridorSection';
 import { StationAutocompleteInput } from './StationAutocompleteInput';
 import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
+import { PrintableItineraryModal, type PrintableItineraryPayload } from './PrintableItineraryModal';
+import { TravelTimeExplorerPanel } from './TravelTimeExplorerPanel';
+import { SuburbanCorridorsPanel } from './SuburbanCorridorsPanel';
+import { useBookmarks } from '../hooks/useBookmarks';
 import { SurfacePrimary, SurfaceSecondary } from './ui/card';
 import { StatusBanner } from './ui/status-banner';
 import { MethodologyHint } from './ui/tooltip';
@@ -196,6 +205,9 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
   const [showPassingTrains, setShowPassingTrains] = useState(false);
   const [hoveredStationCode, setHoveredStationCode] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<'all' | 'map' | 'list'>('all');
+  const [plannerMode, setPlannerMode] = useState<'search' | 'explore' | 'suburban'>('search');
+  const [printableItinerary, setPrintableItinerary] = useState<PrintableItineraryPayload | null>(null);
+  const { isTripSaved, toggleTrip } = useBookmarks();
 
   const activeAdvancedCount =
     (trainType ? 1 : 0) +
@@ -357,16 +369,77 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b border-white/[0.10]">
-        <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef] text-balance">
-          Journey Planner, Route Map &amp; Fare Estimator
-        </h1>
-        <p className="mt-1.5 text-sm sm:text-[15px] text-[#f5f3ef]/68 max-w-3xl leading-relaxed">
-          Compare direct trains and 1-transfer interchanges between any two Indian stations, inspect timetable-reconstructed route paths,
-          and compare modeled IRCA advance vs. Tatkal fares.
-        </p>
+      <div className="pb-4 border-b border-white/[0.10] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef] text-balance">
+            Journey Planner, Route Map &amp; Fare Estimator
+          </h1>
+          <p className="mt-1.5 text-sm sm:text-[15px] text-[#f5f3ef]/68 max-w-3xl leading-relaxed">
+            Compare direct trains and 1-transfer interchanges between any two Indian stations, explore destinations by travel hours,
+            and browse city suburban commuter corridors.
+          </p>
+        </div>
+
+        <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.10] self-start lg:self-auto overflow-x-auto max-w-full">
+          {(
+            [
+              { id: 'search', label: 'Route Search', icon: Search },
+              { id: 'explore', label: 'Travel-Time Explorer', icon: Compass },
+              { id: 'suburban', label: 'Suburban Commuter', icon: TrainFront }
+            ] as const
+          ).map((mode) => {
+            const Icon = mode.icon;
+            const active = plannerMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setPlannerMode(mode.id)}
+                className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="planner-mode-lens"
+                    transition={RG_SPRING_LENS}
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[#f3f0e8] rounded-full"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" />
+                <span className="relative z-10">{mode.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
+      {plannerMode === 'explore' ? (
+        <TravelTimeExplorerPanel
+          defaultOrigin={fromCode || 'NDLS'}
+          onLaunchRoute={(from, to) => {
+            setPlannerMode('search');
+            setFromCode(from);
+            setToCode(to);
+            runSearch(from, to);
+          }}
+          onInspectStation={onInspectStation}
+          onInspectTrain={onInspectTrain}
+        />
+      ) : plannerMode === 'suburban' ? (
+        <SuburbanCorridorsPanel
+          onLaunchRoute={(from, to) => {
+            setPlannerMode('search');
+            setFromCode(from);
+            setToCode(to);
+            runSearch(from, to);
+          }}
+          onInspectTrain={onInspectTrain}
+          onInspectStation={onInspectStation}
+        />
+      ) : (
+      <>
       {/* Primary Journey Search Controls + Progressive Advanced Filters */}
       <SurfacePrimary
         as="form"
@@ -782,9 +855,42 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                   )}
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
-                {result.direct_count} valid direct service(s)
-              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const added = toggleTrip({
+                      fromCode: result.from.station_code,
+                      fromName: result.from.station_name,
+                      toCode: result.to.station_code,
+                      toName: result.to.station_name
+                    });
+                    toast.success(
+                      added
+                        ? `Saved route ${result.from.station_code} → ${result.to.station_code}`
+                        : `Removed route ${result.from.station_code} → ${result.to.station_code}`
+                    );
+                  }}
+                  aria-pressed={isTripSaved(result.from.station_code, result.to.station_code)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                    isTripSaved(result.from.station_code, result.to.station_code)
+                      ? 'bg-[#e3c28d]/15 border-[#e3c28d]/45 text-[#e3c28d]'
+                      : 'bg-white/[0.04] border-white/[0.12] text-[#f5f3ef]/75 hover:text-[#f5f3ef]'
+                  }`}
+                >
+                  <Bookmark
+                    className={`w-3.5 h-3.5 ${
+                      isTripSaved(result.from.station_code, result.to.station_code) ? 'fill-current' : ''
+                    }`}
+                  />
+                  <span>
+                    {isTripSaved(result.from.station_code, result.to.station_code) ? 'Route Saved' : 'Save Route'}
+                  </span>
+                </button>
+                <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
+                  {result.direct_count} valid direct service(s)
+                </span>
+              </div>
             </div>
 
             <SurfaceSecondary className="rounded-2xl overflow-x-auto">
@@ -935,6 +1041,38 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                                 Track
                               </button>
                             )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPrintableItinerary({
+                                  kind: 'DIRECT',
+                                  fromCode: result.from.station_code,
+                                  fromName: result.from.station_name,
+                                  toCode: result.to.station_code,
+                                  toName: result.to.station_name,
+                                  trainNumber: tr.train_number,
+                                  trainName: tr.train_name,
+                                  trainType: tr.train_type,
+                                  departureTime: tr.departure_time,
+                                  arrivalTime: tr.arrival_time,
+                                  dayDiff: tr.day_diff,
+                                  durationMins: tr.leg_travel_mins,
+                                  intermediateStops: tr.intermediate_stops,
+                                  operatingDays: tr.operating_days || [],
+                                  classes: tr.classes || [],
+                                  fareSamples: (tr.booking_forecast?.classes || []).slice(0, 4).map((c) => ({
+                                    class_code: c.class_code,
+                                    estimated_total_fare: c.estimated_total_fare
+                                  }))
+                                });
+                              }}
+                              aria-label={`Print or share itinerary for ${tr.train_number} ${tr.train_name}`}
+                              title="Share or Print Journey Slip"
+                              className="inline-flex items-center justify-center p-1 text-[#f5f3ef]/62 hover:text-[#e3c28d] rounded transition-colors cursor-pointer"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -1124,17 +1262,43 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
                             : 'bg-[#131419] border-white/[0.12] hover:border-white/25'
                         }`}
                       >
-                        <div className="flex items-center justify-between pb-2 border-b border-white/[0.07]">
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className={`w-3.5 h-3.5 ${isMapped ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/45'}`} />
-                            <span className="font-medium text-[#f5f3ef]">
+                        <div className="flex items-center justify-between pb-2 border-b border-white/[0.07] gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <MapPin className={`w-3.5 h-3.5 shrink-0 ${isMapped ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/45'}`} />
+                            <span className="font-medium text-[#f5f3ef] truncate">
                               Via <span className="font-mono font-semibold text-[#e3c28d]">{tf.transfer_station_code}</span>{' '}
                               {tf.transfer_station_name}
                             </span>
                           </div>
-                          <span className="font-mono tabular-nums text-[#f5f3ef]/85 font-semibold">
-                            Total {formatMinutes(tf.total_journey_mins)}
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono tabular-nums text-[#f5f3ef]/85 font-semibold">
+                              Total {formatMinutes(tf.total_journey_mins)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPrintableItinerary({
+                                  kind: 'TRANSFER',
+                                  fromCode: result.from.station_code,
+                                  fromName: result.from.station_name,
+                                  toCode: result.to.station_code,
+                                  toName: result.to.station_name,
+                                  transferCode: tf.transfer_station_code,
+                                  transferName: tf.transfer_station_name,
+                                  waitMins: tf.transfer_wait_mins,
+                                  totalMins: tf.total_journey_mins,
+                                  leg1: tf.leg1,
+                                  leg2: tf.leg2
+                                });
+                              }}
+                              aria-label={`Print transfer itinerary via ${tf.transfer_station_code}`}
+                              title="Share or Print Transfer Slip"
+                              className="p-1 text-[#f5f3ef]/62 hover:text-[#e3c28d] rounded cursor-pointer"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
 
                         <div className="space-y-1.5">
@@ -1249,6 +1413,13 @@ export const JourneyPlannerView: React.FC<JourneyPlannerViewProps> = ({
           </table>
         </SurfaceSecondary>
       </section>
+      </>
+      )}
+
+      <PrintableItineraryModal
+        itinerary={printableItinerary}
+        onClose={() => setPrintableItinerary(null)}
+      />
     </div>
   );
 };

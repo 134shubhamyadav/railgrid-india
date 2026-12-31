@@ -196,7 +196,7 @@ for (const [tNum, rows] of rawByTrain.entries()) {
       haltAuditSummary.total_corrections_applied++;
       logSampleCorrection(tNum, r.id, r.code, 'SCHEDULED_HALT', 'PASSING_THROUGH', `Zero-minute dwell (arr=dep=${r.arr}) indicates non-stopping passing time on corridor`);
     } else if (arrM !== null && depM !== null && arrM !== depM) {
-      let diff = depM >= arrM ? depM - arrM : 1440 - arrM + depM;
+      const diff = depM >= arrM ? depM - arrM : 1440 - arrM + depM;
       if (diff > 360) {
         status = 'UNKNOWN';
         haltMins = null;
@@ -374,13 +374,13 @@ for (const [tNum, verifiedStops] of Object.entries(MODERN_SCHEDULED_OVERLAY)) {
 // Recompute accurate scheduled_train_count on stations & update stop_count / passing_count on trains!
 const scheduledCountByStation = new Map();
 const passingCountByStation = new Map();
-for (const [tNum, stops] of Object.entries(scheduledStopsByTrain)) {
+for (const [_tNum, stops] of Object.entries(scheduledStopsByTrain)) {
   for (const s of stops) {
     const c = s.code.toUpperCase();
     scheduledCountByStation.set(c, (scheduledCountByStation.get(c) || 0) + 1);
   }
 }
-for (const [tNum, nodes] of Object.entries(traversalByTrain)) {
+for (const [_tNum, nodes] of Object.entries(traversalByTrain)) {
   for (const n of nodes) {
     if (n.status === 'PASSING_THROUGH') {
       const c = n.code.toUpperCase();

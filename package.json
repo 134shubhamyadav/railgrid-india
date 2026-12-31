@@ -47,6 +47,7 @@
     "build:datasets": "node scripts/build_open_data_distribution.mjs",
     "build:release-artifacts": "node scripts/build_open_data_distribution.mjs --with-sqlite",
     "enrich:stations": "node scripts/enrich_wikidata_and_pip.mjs",
+    "enrich:osm": "node scripts/enrich_osm_and_tracks.mjs",
     "audit:independent": "node scripts/independent_verification_audit.mjs",
     "smoke:prod": "node scripts/smoke_test_deployment.mjs",
     "test": "node --import tsx --test tests/*.test.mjs packages/sdk/test/*.test.mjs",
@@ -94,6 +95,7 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

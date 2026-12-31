@@ -95,6 +95,46 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1/datasets/:artifactId', desc: 'Direct allowlisted file download with X-Content-SHA256 header' }
 ];
 
+interface PlaygroundResult {
+  meta: {
+    status: number;
+    ok: boolean;
+    durationMs: number;
+    contentType: string;
+    rateLimit: string | null;
+  } | null;
+  body: string;
+}
+
+async function executePlaygroundRequest(safePath: string): Promise<PlaygroundResult> {
+  const t0 = performance.now();
+  const res = await fetch(safePath);
+  const durationMs = Math.round(performance.now() - t0);
+  const rlRemaining = res.headers.get('X-RateLimit-Remaining');
+  const rlLimit = res.headers.get('X-RateLimit-Limit');
+  const rlScope = res.headers.get('X-RateLimit-Scope');
+  const txt = await res.text();
+  let formatted = txt.slice(0, 4000);
+  try {
+    formatted = JSON.stringify(JSON.parse(txt), null, 2);
+  } catch {
+    // Keep raw text preview for YAML/CSV responses
+  }
+  return {
+    meta: {
+      status: res.status,
+      ok: res.ok,
+      durationMs,
+      contentType: res.headers.get('Content-Type') || 'application/json',
+      rateLimit:
+        rlRemaining && rlLimit
+          ? `${rlRemaining}/${rlLimit} (${rlScope || 'process-local'})`
+          : null
+    },
+    body: formatted
+  };
+}
+
 export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }) => {
   const [activeSection, setActiveSection] = useState<DocSectionId>('introduction');
   const [searchTerm, setSearchTerm] = useState('');
@@ -104,9 +144,16 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   const [sourcesRegistry, setSourcesRegistry] = useState<{ sources?: DataSourceItem[] } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exampleLang, setExampleLang] = useState<'js' | 'ts' | 'py' | 'curl'>('js');
-  const [tryPath, setTryPath] = useState('');
+  const [tryPath, setTryPath] = useState('/api/v1/stations/CSMT');
   const [tryResponse, setTryResponse] = useState<string | null>(null);
   const [tryLoading, setTryLoading] = useState(false);
+  const [tryMeta, setTryMeta] = useState<{
+    status: number;
+    ok: boolean;
+    durationMs: number;
+    contentType: string;
+    rateLimit: string | null;
+  } | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -139,23 +186,22 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
     setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
   };
 
-  const runLiveTry = async () => {
-    const trimmed = tryPath.trim();
+  const runLiveTry = async (overridePath?: string) => {
+    const trimmed = (overridePath ?? tryPath).trim();
     if (!trimmed) {
-      setTryResponse('Enter an API v1 path (starting with /api/v1) to send a live request.');
+      setTryResponse('Enter an API path (starting with /api/) to send a live request.');
+      setTryMeta(null);
       return;
     }
-    const safePath = trimmed.startsWith('/api/v1') ? trimmed : `/api/v1`;
+    const safePath = trimmed.startsWith('/api/') ? trimmed : '/api/v1';
+    if (overridePath) setTryPath(safePath);
     setTryLoading(true);
     try {
-      const res = await fetch(safePath);
-      const txt = await res.text();
-      try {
-        setTryResponse(JSON.stringify(JSON.parse(txt), null, 2));
-      } catch {
-        setTryResponse(txt.slice(0, 4000));
-      }
+      const outcome = await executePlaygroundRequest(safePath);
+      setTryMeta(outcome.meta);
+      setTryResponse(outcome.body);
     } catch (err) {
+      setTryMeta(null);
       setTryResponse(err instanceof Error ? err.message : 'Request failed');
     } finally {
       setTryLoading(false);
@@ -379,7 +425,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-[#f5f3ef]">Standalone Dataset Catalog</h2>
                 <span className="text-xs font-mono text-[#f5f3ef]/50">
-                  Snapshot: {manifest?.dataset_version || '2026.12.28'}
+                  Snapshot: {manifest?.dataset_version || '2026.12.29'}
                 </span>
               </div>
               <p className="text-sm text-[#f5f3ef]/62">
@@ -553,20 +599,31 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="space-y-2.5 text-xs">
                 <div className="p-3 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
                   <div className="font-semibold text-[#f5f3ef]">1. Station Point Coordinates (WGS84)</div>
-                  <p className="text-[#f5f3ef]/62 mt-0.5">9,742 individual station points verified inside India bounds (6°–38°N, 68°–98°E) with 0 centroid clusters. 173 stations without verified individual coordinates remain <code className="font-mono">null</code>.</p>
+                  <p className="text-[#f5f3ef]/62 mt-0.5">
+                    {overview.quality_report.stations.valid_coordinates.toLocaleString()} individual station points verified inside India bounds (6°–38°N, 68°–98°E) via Wikidata CC0 &amp; OpenStreetMap ODbL with 0 centroid clusters.{' '}
+                    {overview.quality_report.stations.missing_coordinates.toLocaleString()} stations without verified coordinates remain <code className="font-mono">null</code>.
+                  </p>
                 </div>
                 <div className="p-3 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
                   <div className="font-semibold text-[#f5f3ef]">2. Ordered Train Route Sequences</div>
-                  <p className="text-[#f5f3ef]/62 mt-0.5">338,271 ordered scheduled halts keyed by train number.</p>
+                  <p className="text-[#f5f3ef]/62 mt-0.5">
+                    {overview.quality_report.schedules.normalized_stop_count.toLocaleString()} ordered scheduled halts keyed by train number.
+                  </p>
                 </div>
                 <div className="p-3 border border-[#e3c28d]/30 bg-[#e3c28d]/10 rounded-md">
                   <div className="font-semibold text-[#f5f3ef]">3. Timetable-Reconstructed Network Links (physical_track_verified: false)</div>
                   <p className="text-[#e3c28d] mt-0.5">
-                    18,337 geocoded undirected station-to-station links in <code className="font-mono">datasets/railway-tracks/railway-network-links.geojson.gz</code>. Derived from consecutive scheduled halts — <strong>not</strong> surveyed railway track centerlines or OpenStreetMap track polylines.
+                    Undirected station-to-station corridor edges in <code className="font-mono">datasets/railway-tracks/railway-network-links.geojson.gz</code> derived from consecutive scheduled halts — visually &amp; schema-separated from physical track polylines.
+                  </p>
+                </div>
+                <div className="p-3 border border-sky-400/30 bg-sky-400/10 rounded-md">
+                  <div className="font-semibold text-[#f5f3ef]">4. OpenStreetMap Mainline Physical Track Centerlines (ODbL · physical_track_verified: true)</div>
+                  <p className="text-sky-200 mt-0.5">
+                    Simplified physical mainline rail centerlines (<code className="font-mono">GET /api/geo/osm-tracks</code>) sourced from OpenStreetMap Overpass (<code className="font-mono">way[railway=rail][usage=main]</code>) and toggleable independently in the Leaflet route map.
                   </p>
                 </div>
                 <div className="p-3 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
-                  <div className="font-semibold text-[#f5f3ef]">4. Administrative Boundaries</div>
+                  <div className="font-semibold text-[#f5f3ef]">5. Administrative Boundaries</div>
                   <p className="text-[#f5f3ef]/62 mt-0.5">Indicative 36 State/UT polygons and 737 District polygons for cartographic context.</p>
                 </div>
               </div>
@@ -619,32 +676,87 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 </table>
               </div>
 
-              {/* Interactive Live Endpoint Tester */}
-              <div className="p-4 bg-white/[0.03] border border-white/[0.10] rounded-lg space-y-3">
-                <div className="text-xs font-semibold text-[#f5f3ef] flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 text-[#e3c28d]" />
-                  Live API v1 Explorer
+              {/* Interactive Live API Explorer */}
+              <div className="p-4 sm:p-5 bg-white/[0.03] border border-white/[0.10] rounded-xl space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#f5f3ef] flex items-center gap-1.5">
+                    <Play className="w-3.5 h-3.5 text-[#e3c28d]" />
+                    Live Interactive API Playground
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://railgridindia.vercel.app';
+                      const safe = tryPath.trim().startsWith('/api/') ? tryPath.trim() : '/api/v1';
+                      copyText('try-curl', `curl -s "${origin}${safe}"`);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-mono text-[#f5f3ef]/80 cursor-pointer"
+                  >
+                    {copiedId === 'try-curl' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    <span>Copy cURL</span>
+                  </button>
                 </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-[#f5f3ef]/48 mr-1">Try presets:</span>
+                  {[
+                    '/api/v1/stations/CSMT',
+                    '/api/v1/trains/12951',
+                    '/api/v1/routes?from=CSMT&to=PUNE',
+                    '/api/explore/reachable?from=NDLS&maxHours=8',
+                    '/api/suburban/corridors?network=MUMBAI',
+                    '/api/v1/manifest',
+                    '/api/v1/quality'
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => runLiveTry(preset)}
+                      className={`px-2 py-0.5 rounded-full font-mono transition-colors cursor-pointer ${
+                        tryPath === preset
+                          ? 'bg-[#e3c28d]/20 border border-[#e3c28d]/50 text-[#e3c28d]'
+                          : 'bg-white/[0.05] border border-white/[0.10] text-[#f5f3ef]/72 hover:text-[#f5f3ef]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
-                    aria-label="API v1 endpoint path"
+                    aria-label="API endpoint path"
                     value={tryPath}
                     onChange={(e) => setTryPath(e.target.value)}
-                    placeholder="Enter /api/v1/... endpoint path"
+                    placeholder="Enter /api/v1/... or /api/... endpoint path"
                     className="flex-1 px-3 py-1.5 text-xs font-mono bg-[#131419] border border-white/20 rounded-md"
                   />
                   <button
                     type="button"
-                    onClick={runLiveTry}
+                    onClick={() => runLiveTry()}
                     disabled={tryLoading}
-                    className="px-4 py-1.5 text-xs font-medium rg-paper-cta rounded-full disabled:opacity-50"
+                    className="px-4 py-1.5 text-xs font-medium hg-paper-cta rounded-full disabled:opacity-50 cursor-pointer"
                   >
                     {tryLoading ? 'Fetching...' : 'Send GET'}
                   </button>
                 </div>
+
+                {tryMeta && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono px-3 py-1.5 rounded-lg bg-black/45 border border-white/[0.08]">
+                    <span className={tryMeta.ok ? 'text-emerald-400 font-semibold' : 'text-[#f08a6b] font-semibold'}>
+                      HTTP {tryMeta.status}
+                    </span>
+                    <span className="text-[#f5f3ef]/70">{tryMeta.durationMs} ms</span>
+                    <span className="text-[#f5f3ef]/55 truncate">{tryMeta.contentType}</span>
+                    {tryMeta.rateLimit && (
+                      <span className="text-[#e3c28d]">RateLimit: {tryMeta.rateLimit}</span>
+                    )}
+                  </div>
+                )}
+
                 {tryResponse && (
-                  <pre className="p-3 bg-black/70 text-[#f5f3ef] border border-white/10 rounded text-[11px] font-mono overflow-x-auto max-h-64">
+                  <pre className="p-3 bg-black/70 text-[#f5f3ef] border border-white/10 rounded text-[11px] font-mono overflow-x-auto max-h-72">
                     {tryResponse}
                   </pre>
                 )}
@@ -852,6 +964,12 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
               </p>
               <div className="divide-y divide-white/[0.09] bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-lg overflow-hidden text-xs">
                 <div className="p-3.5 bg-white/[0.025]">
+                  <div className="font-semibold text-[#f5f3ef]">Dataset 2026.12.29 — Daily Live Sync, Verified Wikimedia Media &amp; Code Cleanup</div>
+                  <p className="text-[#f5f3ef]/62 mt-1 leading-relaxed">
+                    Synced 61 national junctions live (6,372 active trains observed), updated 6,352 existing schedules, added 7 newly discovered late-December 2026 trains (17,624 total / 15,391 active, 338,285 stops), rebuilt 18,476 timetable sections, achieved 100% operating-day and stop-sequence parity across 25 hubs / 118 stratified routes, and replaced showcase imagery with verified Wikimedia Commons Indian Railways photographs.
+                  </p>
+                </div>
+                <div className="p-3.5">
                   <div className="font-semibold text-[#f5f3ef]">Dataset 2026.12.28 — Late-December Live Sync &amp; Verification</div>
                   <p className="text-[#f5f3ef]/62 mt-1 leading-relaxed">
                     Scanned 61 major national hubs live (6,361 active trains observed), synced 6,282 existing services (182 run-day updates, 948 time updates, 83 class updates), added 66 newly discovered December 2026 trains (17,617 total / 15,384 active, 338,271 stops), rebuilt 18,472 timetable sections, and repaired 9 drifted routes across 118 live stratified route checks (100% operating-day parity across 25 hubs).

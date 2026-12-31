@@ -1,8 +1,8 @@
 {
   "name": "RailGrid India Open Dataset Distribution",
-  "dataset_version": "2026.12.28",
-  "generated_at": "2026-12-28T13:53:47.416Z",
-  "repository": "https://github.com/134shubhamyadav/railgrid-india-2",
+  "dataset_version": "2026.12.29",
+  "generated_at": "2026-12-29T10:37:13.294Z",
+  "repository": "https://github.com/134shubhamyadav/railgrid-india",
   "live_api_base": "https://railgridindia.vercel.app/api/v1",
   "gtfs_status": "NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.",
   "artifact_count": 14,
@@ -15,8 +15,8 @@
       "api_endpoint": "/api/v1/stations",
       "description": "Normalized Indian Railways station master with WGS84 coordinates (98.3% geocoded), zones, divisions, and verification provenance.",
       "path": "datasets/stations/stations.csv",
-      "bytes": 1986495,
-      "sha256": "0a99ba60362d750816bc331df885d1124fbd40c801fc4175c98b7bc6f956e214"
+      "bytes": 1989087,
+      "sha256": "82b400a5dcf9f707eaca295c6a91259c97476f6ccfba960d4a4ea1f03752cdac"
     },
     {
       "id": "stations_json",
@@ -26,52 +26,52 @@
       "api_endpoint": "/api/v1/stations",
       "description": "Full structured JSON station master with coordinate quality flags and scheduled train counts.",
       "path": "data/processed/stations.json",
-      "bytes": 8702572,
-      "sha256": "b8c41d8569648bcd6500200c0ef29565b0aabaddbcb8c045380d313add8528cd"
+      "bytes": 8720777,
+      "sha256": "393e9a16e9593137e39da2ef55dde3f9cb056383d73e19beff12eedca53e028f"
     },
     {
       "id": "trains_csv",
       "category": "trains",
       "format": "CSV",
-      "record_count": 17617,
+      "record_count": 17624,
       "api_endpoint": "/api/v1/trains",
-      "description": "All 17,617 cataloged trains (15,384 active 2026 + 2,233 archived) with operating days, classes, and origin/destination.",
+      "description": "All 17,624 cataloged trains (15,391 active 2026 + 2,233 archived) with operating days, classes, and origin/destination.",
       "path": "datasets/trains/trains.csv",
-      "bytes": 3656103,
-      "sha256": "47d373e195990e619245fa492acf67121d94701e62ea69709fcddaaf4928932d"
+      "bytes": 3654102,
+      "sha256": "151d26f57580718c8b5a498ad57a061adb9fd88611897defc60bcff4f1e66f63"
     },
     {
       "id": "trains_json_gz",
       "category": "trains",
       "format": "JSON (gzip)",
-      "record_count": 17617,
+      "record_count": 17624,
       "api_endpoint": "/api/v1/trains",
       "description": "Compressed full JSON train catalog.",
       "path": "data/processed/trains.json.gz",
-      "bytes": 1024148,
-      "sha256": "98036b68bf2a77ed94040697e7c9fb43e928df2cf92d5b69d57567a45d2422c7"
+      "bytes": 1025204,
+      "sha256": "2824f1d8c7cbaa6c961ff002e7f61abe07155740ed6ecb30a232c74a74f337b8"
     },
     {
       "id": "train_routes_json_gz",
       "category": "train-routes",
       "format": "JSON (gzip)",
-      "record_count": 338271,
+      "record_count": 338285,
       "api_endpoint": "/api/v1/trains/:number/route",
-      "description": "Complete ordered stop sequences and 24-hour IST timetables for all 17,617 trains (338,271 scheduled passenger stops).",
+      "description": "Complete ordered stop sequences and 24-hour IST timetables for all 17,624 trains (338,285 scheduled passenger stops).",
       "path": "data/processed/routes.json.gz",
-      "bytes": 4285553,
-      "sha256": "fccd8bc595955f9cba32b8efc9e49faec4a1d8779eb3216df38795961ae5802b"
+      "bytes": 4285736,
+      "sha256": "eac5cea14f0cae51dab6a1ad87dbe7973e68f581f960bc99ce833b60685f1a47"
     },
     {
       "id": "running_days_json",
       "category": "running-days",
       "format": "JSON",
-      "record_count": 17617,
+      "record_count": 17624,
       "api_endpoint": "/api/v1/trains",
       "description": "Standalone weekly operating-day lookup table (100% populated for active 2026 services; not independently NTES-audited).",
       "path": "datasets/running-days/train-running-days.json",
-      "bytes": 7239260,
-      "sha256": "c50152e8b7e4fef07a6d7857134448de2cd44670bb1759a155d295bad281bd02"
+      "bytes": 7241259,
+      "sha256": "0101e3f2562344d994843bba77ebf353048d09c07993b9b2ef6c6b165c7c6817"
     },
     {
       "id": "railway_zones_json",
@@ -82,7 +82,7 @@
       "description": "Official 18 Indian Railway zones plus Konkan Railway Corporation Ltd (KRCL) PSU with headquarters and mapped counts.",
       "path": "datasets/railway-zones/railway-zones.json",
       "bytes": 8642,
-      "sha256": "31e4b315062071702a9db9d1dd6d8064b9cb70a513652b7e048420c0d1783329"
+      "sha256": "8b4c8e7ada904fd53d8186d2cda8dcd067b14997b289a12fe01bc10f52d90a43"
     },
     {
       "id": "railway_divisions_json",
@@ -93,7 +93,7 @@
       "description": "Official 68 Ministry of Railways divisions linked to parent zones.",
       "path": "datasets/railway-divisions/railway-divisions.json",
       "bytes": 19092,
-      "sha256": "d9b757693cf730209627b834d98301e4678f9dafc4459257d2217aca07f56bf0"
+      "sha256": "5c86bfd72e762ceb15137d2479b7784da3021867fcfed0acd5a3332dcfecc2de"
     },
     {
       "id": "train_fares_json_gz",
@@ -110,12 +110,12 @@
       "id": "network_links_geojson_gz",
       "category": "geospatial",
       "format": "GeoJSON (gzip)",
-      "record_count": 18337,
+      "record_count": 18391,
       "api_endpoint": "/api/graph/sections",
       "description": "Timetable-reconstructed station-to-station connectivity links (NOT verified physical track centerlines).",
       "path": "datasets/railway-tracks/railway-network-links.geojson.gz",
-      "bytes": 484981,
-      "sha256": "1679a4a12e0a15d6d685d81488b296c4027d20404ab2ae762fa6786156cfe5b2"
+      "bytes": 486148,
+      "sha256": "71546e493609b492146f63657d2d9fcc3e90affde2ce254eb0fa71e8dc1b5c40"
     },
     {
       "id": "india_states_geojson",
@@ -147,8 +147,8 @@
       "api_endpoint": "/api/v1/quality",
       "description": "Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.",
       "path": "datasets/quality-reports/dataset-quality.json",
-      "bytes": 10025,
-      "sha256": "f5de5f3a5bc9fb4596e082fc156332418b823862d1452770ad1788b3a7e27f4b"
+      "bytes": 10052,
+      "sha256": "39cc3ab6433917ef5a348f3d376166af178f309ec467e176164727bd848bed87"
     },
     {
       "id": "independent_verification_json",
@@ -158,8 +158,8 @@
       "api_endpoint": "/api/v1/verification",
       "description": "Empirical independent cross-verification audit against live Wikidata CC0 coordinates, GeoJSON PIP boundaries, and live 2026 eRail hub/route feeds.",
       "path": "datasets/quality-reports/independent-verification.json",
-      "bytes": 5701,
-      "sha256": "ea85d981db0aa9214dbb872e92e4966c5b61ad22dbdba5f692a5504319419fea"
+      "bytes": 3199,
+      "sha256": "2172c1fd9e976f9e9e824ace456aaf120d092f8facb8f2dc637612327dab3c15"
     }
   ]
 }

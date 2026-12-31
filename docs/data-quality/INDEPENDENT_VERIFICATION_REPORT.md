@@ -1,7 +1,7 @@
 # RailGrid India — Independent Cross-Verification Report
 
-**Audit Executed:** `2026-12-28T13:51:49.657Z`  
-**Observed Live Feed Timestamp:** `2026-12-28-9-40-45`  
+**Audit Executed:** `2026-12-29T10:12:49.670Z`  
+**Observed Live Feed Timestamp:** `2026-12-29-9-9-59`  
 **Machine-Readable Report:** [`datasets/quality-reports/independent-verification.json`](../../datasets/quality-reports/independent-verification.json)
 
 > **Honesty Scope Notice:** Independent cross-verification was executed against live public Wikidata CC0 (P5696/P625) and live eRail.in 2026 schedule feeds across sampled stations, 25 major national railway hubs, and 120 stratified trains across all zones. Official CRIS/NTES bulk timetable dumps and live IRCTC dynamic fare APIs are not publicly accessible without commercial credentials and therefore are NOT claimed as 100% independently verified.
@@ -29,19 +29,19 @@
 
 ## 3. Live 2026 Hub Roster Cross-Verification (25/25 Major National Hubs)
 
-- **Distinct Active Trains Observed Live:** **4,370** (compared against **4,370** catalog records)
-- **Pre-Repair Weekly Operating-Day Parity:** **100%** (4,370/4,370)
-- **Origin/Destination Code Parity:** **93.14%** (4,070/4,370)
+- **Distinct Active Trains Observed Live:** **4,378** (compared against **4,378** catalog records)
+- **Pre-Repair Weekly Operating-Day Parity:** **100%** (4,378/4,378)
+- **Origin/Destination Code Parity:** **93.12%** (4,077/4,378)
 - **Live Drift Repairs Applied:** 0 operating-day updates · 0 departure/arrival updates · 0 newly discovered 2026 trains hydrated with full stop timetables.
 
 ---
 
 ## 4. Stratified Live Stop-by-Stop Route Verification (118 Active Trains Across 18 Zones)
 
-- **Endpoint Match Rate:** **97.46%**
-- **Pre-Repair Exact Stop-Sequence Match Rate:** **93.22%**
-- **Pre-Repair Origin Departure Time Match Rate:** **94.07%**
-- **Drifted Routes Repaired Directly from Live Feed:** **9**
+- **Endpoint Match Rate:** **100%**
+- **Pre-Repair Exact Stop-Sequence Match Rate:** **100%**
+- **Pre-Repair Origin Departure Time Match Rate:** **100%**
+- **Drifted Routes Repaired Directly from Live Feed:** **0**
 
 ---
 

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
+
+const expectedDatasetVersion = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'datasets', 'manifest.json'), 'utf8')
+).dataset_version;
 
 // Ensure importing server.ts does NOT start port 3000 or attempt disk writes during unit tests
 process.env.VERCEL = '1';
@@ -41,7 +47,8 @@ test('GET /api/v1 returns discovery index with security and rate-limit headers',
 
   const body = await res.json();
   assert.equal(body.api_version, '1.0.0');
-  assert.equal(body.dataset_version, '2026.12.28');
+  assert.match(body.dataset_version, /^\d{4}\.\d{2}\.\d{2}$/);
+  assert.equal(body.dataset_version, expectedDatasetVersion);
   assert.ok(body.endpoints.stations);
 });
 
@@ -136,7 +143,7 @@ test('GET /api/v1/manifest, /quality, /data-sources, /openapi.yaml, and allowlis
   const manRes = await fetch(`${baseUrl}/api/v1/manifest`);
   assert.equal(manRes.status, 200);
   const manBody = await manRes.json();
-  assert.equal(manBody.data.dataset_version, '2026.12.28');
+  assert.equal(manBody.data.dataset_version, expectedDatasetVersion);
   assert.ok(manBody.data.artifact_count >= 10);
 
   const qualRes = await fetch(`${baseUrl}/api/v1/quality`);
@@ -218,6 +225,7 @@ test('Backward compatibility: legacy /api/overview and /api/stations/geo still r
   ]);
   assert.equal(ov.status, 200);
   assert.equal(geo.status, 200);
-  const geoBody = await geo.json();
-  assert.equal(geoBody.count, 9742);
+  const [ovBody, geoBody] = await Promise.all([ov.json(), geo.json()]);
+  assert.ok(geoBody.count >= 9742);
+  assert.equal(geoBody.count, ovBody.quality_report.stations.valid_coordinates);
 });

@@ -23,6 +23,7 @@ import { SchemaExportsView } from './components/SchemaExportsView';
 import { DeveloperDocsView } from './components/DeveloperDocsView';
 import { ContactLegalView, type LegalSubTab } from './components/ContactLegalView';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
 import {
   PageTransitionView,
   RG_SPRING_LENS,
@@ -233,14 +234,14 @@ function RailGridShell() {
         </a>
 
         {/* Fixed Atmospheric Vignette & Subtle Film-Grain Texture */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 print:hidden">
           <div className="absolute inset-0 hg-atmosphere-vignette" />
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="absolute inset-0 hg-grain-layer" />
         </div>
 
         {/* Sticky 3-Zone Editorial Header */}
-        <header className="sticky top-0 z-40 hg-glass-header">
+        <header className="sticky top-0 z-40 hg-glass-header print:hidden">
           <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-6">
             {/* Zone 1: Brand Wordmark */}
             <button
@@ -311,8 +312,11 @@ function RailGridShell() {
               })}
             </nav>
 
-            {/* Zone 3: Search, Contextual Primary Action + Mobile Drawer Trigger */}
+            {/* Zone 3: Search, Install, Contextual Primary Action + Mobile Drawer Trigger */}
             <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden sm:inline-flex">
+                <PWAInstallButton compact />
+              </div>
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
@@ -401,7 +405,10 @@ function RailGridShell() {
                   </button>
                 );
               })}
-              <div className="pt-3 mt-3 border-t border-white/[0.08]">
+              <div className="pt-3 mt-3 border-t border-white/[0.08] space-y-2">
+                <div className="px-2">
+                  <PWAInstallButton />
+                </div>
                 <a
                   href={REPO_URL}
                   target="_blank"
@@ -569,7 +576,7 @@ function RailGridShell() {
         </main>
 
         {/* Quiet Obsidian Editorial Footer */}
-        <footer className="relative z-10 border-t border-white/[0.08] bg-[#060608]/90 mt-14">
+        <footer className="relative z-10 border-t border-white/[0.08] bg-[#060608]/90 mt-14 print:hidden">
           <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-xs text-[#f5f3ef]/55">
             <div className="space-y-1">
               <div className="text-[#f5f3ef] font-medium">
@@ -684,6 +691,7 @@ function RailGridShell() {
           onInspectTrain={handleInspectTrain}
           onLaunchJourney={handleLaunchJourney}
         />
+        <OfflineIndicator />
       </div>
     </MotionConfig>
   );

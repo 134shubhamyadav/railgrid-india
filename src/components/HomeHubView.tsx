@@ -12,8 +12,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { StationAutocompleteInput } from './StationAutocompleteInput';
 import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
-import { HiggsfieldRailBackdrop } from './HiggsfieldRailBackdrop';
+import { RailHeroBackdrop } from './RailHeroBackdrop';
 import { MotionShowcaseSection } from './MotionShowcaseSection';
+import { SavedBookmarksStrip } from './SavedBookmarksStrip';
 import {
   CountUpMetric,
   MaskedEditorialHeadline,
@@ -160,7 +161,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   const q = overview.quality_report;
   const rt = overview.runtime_architecture;
   const activeCount = rt?.active_2026_trains_count ?? q.trains.modern_verified_overlay;
-  const refDate = String(overview.verification_reference_date || '').slice(0, 10) || '2026-12-15';
+  const refDate = String(overview.verification_reference_date || '').slice(0, 10) || '2026-12-29';
 
   const capabilityDeck = [
     {
@@ -204,7 +205,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   return (
     <div className="space-y-16 sm:space-y-20">
       {/* 1. Hero & Prominent Command Dock */}
-      <HiggsfieldRailBackdrop>
+      <RailHeroBackdrop>
         <div className="text-center flex flex-col items-center">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -552,7 +553,13 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             </AnimatePresence>
           </SurfacePrimary>
         </motion.div>
-      </HiggsfieldRailBackdrop>
+      </RailHeroBackdrop>
+
+      <SavedBookmarksStrip
+        onLaunchJourney={onLaunchJourney}
+        onInspectTrain={onInspectTrain}
+        onInspectStation={onInspectStation}
+      />
 
       {/* 2. API-Driven Featured Corridor Ticker (Zero hardcoded duplicate strings) */}
       <ScrollReveal>
