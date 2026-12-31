@@ -423,7 +423,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   <h3 className="text-base font-medium text-[#0f172a]">2. Software &amp; Open-Dataset Licensing</h3>
                   <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
                     <li>
-                      <strong>Application Code, API &amp; SDK:</strong> Licensed under the <strong>MIT License</strong>.
+                      <strong>Application Code, API &amp; SDK:</strong> Licensed under the <strong>Apache License 2.0</strong> (datasets under <strong>CC BY 4.0 / ODbL 1.0</strong> — see <code className="font-mono">DATA_LICENSE.md</code>).
                       You may copy, modify, merge, and redistribute the software with original copyright attribution.
                     </li>
                     <li>

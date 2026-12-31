@@ -587,7 +587,7 @@ function RailGridShell() {
                 RailGrid India · Developed by Shubham Yadav · Made in Mumbai, India
               </div>
               <div className="text-xs text-slate-500">
-                Open-source Indian Railways atlas (MIT License) · Not affiliated with IRCTC or Indian Railways
+                Open-source Indian Railways atlas (Apache-2.0 · Data CC BY 4.0 / ODbL) · Not affiliated with IRCTC or Indian Railways
               </div>
             </div>
 
