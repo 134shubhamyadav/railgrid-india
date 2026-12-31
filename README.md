@@ -4,7 +4,8 @@
 
 **Open-source Indian Railways Atlas, Journey Planner, Real-Time Schedule Engine & Versioned REST API v1**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-0049ff.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/Code%20License-Apache%202.0-0049ff.svg)](LICENSE)
+[![Data License: CC BY 4.0 / ODbL](https://img.shields.io/badge/Data%20License-CC%20BY%204.0%20%7C%20ODbL-2e7d32.svg)](DATA_LICENSE.md)
 [![Node.js 22.x](https://img.shields.io/badge/Node.js-22.x-2e7d32.svg)](package.json)
 [![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2026--12--29-ffb300.svg)](datasets/manifest.json)
 [![India-Only OSM Tracks](https://img.shields.io/badge/OSM%20Tracks-45%2C354%20India--Only-0095ff.svg)](data/processed/osm_corridor_tracks.geojson.gz)
@@ -181,5 +182,5 @@ railgrid-india/
 
 ## 📄 License
 
-- **Source Code:** [MIT License](LICENSE) — © 2026 Shubham Yadav.
-- **Map & Rail Track Data:** OpenStreetMap (`ODbL`), Wikimedia Commons (`CC BY 4.0` / `CC BY-SA 4.0`), and India administrative boundary GeoJSONs (`EPSG:4326`).
+- **Source Code:** [Apache License 2.0](LICENSE) — © 2026 Shubham Yadav.
+- **Datasets & Media:** [CC BY 4.0 / ODbL 1.0](DATA_LICENSE.md) — OpenStreetMap (`ODbL`), Wikimedia Commons (`CC BY 4.0` / `CC BY-SA 4.0`), and India administrative boundary GeoJSONs (`EPSG:4326`).
