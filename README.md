@@ -10,6 +10,8 @@
 [![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2026--12--31-ffb300.svg)](datasets/manifest.json)
 [![India-Only OSM Tracks](https://img.shields.io/badge/OSM%20Tracks-45%2C354%20India--Only-0095ff.svg)](data/processed/osm_corridor_tracks.geojson.gz)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-8e24aa.svg)](docs/openapi.yaml)
+[![Tests](https://img.shields.io/badge/Tests-41%2F41%20Passed-2e7d32.svg)](tests/)
+[![Validation](https://img.shields.io/badge/Data%20Checks-19%2F19%20Passed-0049ff.svg)](docs/data-quality/QUALITY_REPORT.md)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-ec407a.svg)](vite.config.ts)
 
 [**Live App**](https://railgridindia.vercel.app/) · [**REST API v1**](https://railgridindia.vercel.app/api/v1) · [**Primary Repo (`railgrid-india`)**](https://github.com/134shubhamyadav/railgrid-india) · [**Mirror Repo (`railgrid-india-2`)**](https://github.com/134shubhamyadav/railgrid-india-2)
@@ -86,6 +88,23 @@ All three interactive Leaflet maps (**Planner / Trains Route Map**, **Stations A
 | **Satellite (`Esri World Imagery`)** | Toggle | High-resolution satellite imagery with high-contrast yellow borders |
 | **OSM Mainline Tracks** | ✅ | **45,354** physical rail centerlines **strictly clipped inside India** (no lines across Pakistan, Nepal, China, Bangladesh, Myanmar, or Sri Lanka) |
 | **Timetable Links** | Off | Straight crow-flies station-to-station hops (optional toggle) |
+
+---
+
+## ⚡ Live Production Benchmark (`https://railgridindia.vercel.app`)
+
+Measured directly via `npm run bench:api -- --runs=3` on `2026-12-31` (`8 / 8` endpoints `HTTP 200`):
+
+| Endpoint | Size | Cold (ms) | Warm p50 (ms) |
+| --- | ---: | ---: | ---: |
+| `/api/overview` | `49.3 KB` | `264.3` | **`28.5`** |
+| `/api/v1/manifest` | `5.9 KB` | `292.8` | **`30.8`** |
+| `/api/v1/stations/search?q=CSMT` | `0.9 KB` | `381.9` | **`33.7`** |
+| `/api/v1/trains/12951/route` | `2.5 KB` | `455.7` | **`52.5`** |
+| `/api/geo/india-boundaries` | `468.4 KB` | `706.9` | **`64.0`** |
+| `/api/v1` | `0.8 KB` | `834.7` | `271.0` |
+| `/api/v1/health` | `0.2 KB` | `507.8` | `278.5` |
+| `/api/fares/quick-estimate?...` | `1.5 KB` | `240.0` | `306.2` |
 
 ---
 
