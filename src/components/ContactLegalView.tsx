@@ -107,12 +107,12 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="pb-4 border-b border-white/[0.10] flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+      <div className="pb-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#0f172a]">
             Contact, Governance &amp; Disclosures
           </h1>
-          <p className="mt-1 text-sm text-[#f5f3ef]/62 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
             Reach the RailGrid India project maintainer or review our Terms &amp; Conditions, Privacy Policy,
             Data Accuracy boundaries, and independent Disclaimers.
           </p>
@@ -122,7 +122,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
         <div
           role="tablist"
           aria-label="Contact and legal sections"
-          className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.10] self-start xl:self-auto max-w-full overflow-x-auto shrink-0"
+          className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-200 self-start xl:self-auto max-w-full overflow-x-auto shrink-0"
         >
           {SUBTABS.map((tab) => {
             const Icon = tab.icon;
@@ -138,7 +138,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   onSubTabChange?.(tab.id);
                 }}
                 className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+                  active ? 'text-white' : 'text-slate-600 hover:text-[#0f172a]'
                 }`}
               >
                 {active && (
@@ -146,7 +146,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                     layoutId="contact-legal-subtab-lens"
                     transition={RG_SPRING_LENS}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-[#f3f0e8]"
+                    className="absolute inset-0 rounded-full bg-[#0049ff]"
                   />
                 )}
                 <Icon className="relative z-10 w-3.5 h-3.5" />
@@ -169,18 +169,18 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left: Maintainer Profile & Channels */}
               <SurfaceSecondary className="lg:col-span-5 rounded-2xl p-6 space-y-5">
-                <div className="space-y-1.5 pb-4 border-b border-white/[0.08]">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e3c28d]">
+                <div className="space-y-1.5 pb-4 border-b border-slate-200/80">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0049ff]">
                     Project Maintainer
                   </div>
-                  <h2 className="font-serif text-2xl font-normal text-[#f5f3ef]">Shubham Yadav</h2>
-                  <p className="text-xs text-[#f5f3ef]/58 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#e3c28d]" />
+                  <h2 className="font-serif text-2xl font-normal text-[#0f172a]">Shubham Yadav</h2>
+                  <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#0049ff]" />
                     Mumbai, Maharashtra, India
                   </p>
                 </div>
 
-                <p className="text-sm text-[#f5f3ef]/68 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   Report schedule discrepancies, submit verified station WGS84 coordinate fixes, request SDK
                   clarifications, or discuss Indian Railways open-data research.
                 </p>
@@ -188,63 +188,63 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 <div className="space-y-2.5 text-xs">
                   <a
                     href="mailto:shubhamyadavcodes@gmail.com"
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-[#e3c28d]/50 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-blue-200 transition-colors"
                   >
-                    <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
-                      <Mail className="w-4 h-4 text-[#e3c28d]" />
+                    <span className="inline-flex items-center gap-2.5 text-[#0f172a]">
+                      <Mail className="w-4 h-4 text-[#0049ff]" />
                       <span className="font-mono">shubhamyadavcodes@gmail.com</span>
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                   </a>
 
                   <a
                     href={REPO_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-[#e3c28d]/50 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-blue-200 transition-colors"
                   >
-                    <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
-                      <Github className="w-4 h-4 text-[#e3c28d]" />
+                    <span className="inline-flex items-center gap-2.5 text-[#0f172a]">
+                      <Github className="w-4 h-4 text-[#0049ff]" />
                       <span>GitHub · 134shubhamyadav/railgrid-india</span>
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                   </a>
 
                   <a
                     href="https://www.linkedin.com/in/shubham-yadav-dev"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-[#e3c28d]/50 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-blue-200 transition-colors"
                   >
-                    <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
-                      <Linkedin className="w-4 h-4 text-[#e3c28d]" />
+                    <span className="inline-flex items-center gap-2.5 text-[#0f172a]">
+                      <Linkedin className="w-4 h-4 text-[#0049ff]" />
                       <span>LinkedIn · shubham-yadav-dev</span>
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                   </a>
 
                   <a
                     href="https://www.instagram.com/shubham.yadav.28"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-[#e3c28d]/50 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-blue-200 transition-colors"
                   >
-                    <span className="inline-flex items-center gap-2.5 text-[#f5f3ef]">
-                      <Instagram className="w-4 h-4 text-[#e3c28d]" />
+                    <span className="inline-flex items-center gap-2.5 text-[#0f172a]">
+                      <Instagram className="w-4 h-4 text-[#0049ff]" />
                       <span>Instagram · @shubham.yadav.28</span>
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                   </a>
                 </div>
 
                 {/* Quick links into Legal sub-pages */}
-                <div className="pt-3 border-t border-white/[0.08] flex flex-wrap gap-2 text-xs">
+                <div className="pt-3 border-t border-slate-200/80 flex flex-wrap gap-2 text-xs">
                   {SUBTABS.filter((s) => s.id !== 'contact').map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setActiveSubTab(s.id)}
-                      className="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.10] text-[#f5f3ef]/75 hover:text-[#e3c28d] hover:border-[#e3c28d]/40 transition-colors"
+                      className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:text-[#0049ff] hover:border-blue-200 transition-colors"
                     >
                       {s.label}
                     </button>
@@ -254,11 +254,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
 
               {/* Right: Blank-by-default Inquiry & Correction Form */}
               <SurfaceSecondary className="lg:col-span-7 rounded-2xl p-6 space-y-5">
-                <div className="pb-4 border-b border-white/[0.08]">
-                  <h2 className="font-serif text-2xl font-normal text-[#f5f3ef]">
+                <div className="pb-4 border-b border-slate-200/80">
+                  <h2 className="font-serif text-2xl font-normal text-[#0f172a]">
                     Send an inquiry or data correction
                   </h2>
-                  <p className="text-xs text-[#f5f3ef]/58 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Compose your note below to prepare a direct email draft to the maintainer without any account signup.
                   </p>
                 </div>
@@ -266,7 +266,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 <form onSubmit={handleSubmit(onValidSubmit)} noValidate className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="contact-name" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+                      <label htmlFor="contact-name" className="block text-xs font-medium text-slate-600 mb-1.5">
                         Your Name
                       </label>
                       <input
@@ -275,17 +275,17 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                         placeholder="Enter your full name"
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        className="rg-input w-full h-10 px-3 text-sm rounded-xl"
+                        className="hg-input w-full h-10 px-3 text-sm rounded-xl"
                         {...register('name')}
                       />
                       {errors.name && (
-                        <p id="contact-name-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                        <p id="contact-name-error" className="mt-1 text-xs text-red-600" role="alert">
                           {errors.name.message}
                         </p>
                       )}
                     </div>
                     <div>
-                      <label htmlFor="contact-email" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+                      <label htmlFor="contact-email" className="block text-xs font-medium text-slate-600 mb-1.5">
                         Email Address
                       </label>
                       <input
@@ -294,11 +294,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                         placeholder="Enter your email address"
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        className="rg-input w-full h-10 px-3 text-sm rounded-xl"
+                        className="hg-input w-full h-10 px-3 text-sm rounded-xl"
                         {...register('email')}
                       />
                       {errors.email && (
-                        <p id="contact-email-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                        <p id="contact-email-error" className="mt-1 text-xs text-red-600" role="alert">
                           {errors.email.message}
                         </p>
                       )}
@@ -306,12 +306,12 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="contact-topic" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+                    <label htmlFor="contact-topic" className="block text-xs font-medium text-slate-600 mb-1.5">
                       Topic
                     </label>
                     <select
                       id="contact-topic"
-                      className="rg-select w-full h-10 px-3 text-sm rounded-xl"
+                      className="hg-select w-full h-10 px-3 text-sm rounded-xl"
                       {...register('topic')}
                     >
                       {INQUIRY_TOPICS.map((t) => (
@@ -323,7 +323,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="contact-message" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+                    <label htmlFor="contact-message" className="block text-xs font-medium text-slate-600 mb-1.5">
                       Message
                     </label>
                     <textarea
@@ -332,32 +332,32 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                       placeholder="Describe your question, station code or train timetable correction, or API inquiry"
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                      className="rg-input w-full p-3 text-sm rounded-xl resize-y min-h-[120px]"
+                      className="hg-input w-full p-3 text-sm rounded-xl resize-y min-h-[120px]"
                       {...register('message')}
                     />
                     {errors.message && (
-                      <p id="contact-message-error" className="mt-1 text-xs text-[#f08a6b]" role="alert">
+                      <p id="contact-message-error" className="mt-1 text-xs text-red-600" role="alert">
                         {errors.message.message}
                       </p>
                     )}
                   </div>
 
                   {submittedDraft && (
-                    <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/35 p-4 space-y-2.5 text-xs">
-                      <div className="flex items-center gap-2 text-emerald-300 font-medium">
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5 text-xs">
+                      <div className="flex items-center gap-2 text-emerald-700 font-medium">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>
                           Inquiry prepared for {submittedDraft.name} ({submittedDraft.topic}).
                         </span>
                       </div>
-                      <p className="text-[#f5f3ef]/70">
+                      <p className="text-slate-700">
                         Click below to launch your default mail app addressed to{' '}
-                        <span className="font-mono text-[#e3c28d]">shubhamyadavcodes@gmail.com</span>.
+                        <span className="font-mono text-[#0049ff]">shubhamyadavcodes@gmail.com</span>.
                       </p>
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <a
                           href={submittedDraft.mailtoHref}
-                          className="rg-paper-cta inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full"
+                          className="hg-paper-cta inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           Open Email Draft
@@ -373,7 +373,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                             });
                             setSubmittedDraft(null);
                           }}
-                          className="px-3.5 py-2 text-xs text-[#f5f3ef]/70 hover:text-[#f5f3ef] rounded-full border border-white/[0.12]"
+                          className="px-3.5 py-2 text-xs text-slate-700 hover:text-[#0f172a] rounded-full border border-slate-200"
                         >
                           Clear Form
                         </button>
@@ -384,7 +384,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   <div className="flex items-center justify-end">
                     <button
                       type="submit"
-                      className="rg-paper-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full"
+                      className="hg-paper-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Prepare Email Inquiry</span>
@@ -397,31 +397,31 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
 
           {activeSubTab === 'terms' && (
             <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="pb-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+              <div className="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
-                    <Scale className="w-5 h-5 text-[#e3c28d]" />
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#0f172a] flex items-center gap-2.5">
+                    <Scale className="w-5 h-5 text-[#0049ff]" />
                     Terms &amp; Conditions
                   </h2>
-                  <p className="text-xs text-[#f5f3ef]/50 mt-1 font-mono">
+                  <p className="text-xs text-slate-500 mt-1 font-mono">
                     Effective Date: December 15, 2026 · RailGrid India Open Atlas
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">1. Acceptance of Terms</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">1. Acceptance of Terms</h3>
                   <p>
                     By accessing the RailGrid India web interface, REST API v1 endpoints, downloadable dataset archives,
-                    or <code className="font-mono text-xs text-[#e3c28d]">@railgrid-india/sdk</code>, you agree to abide
+                    or <code className="font-mono text-xs text-[#0049ff]">@railgrid-india/sdk</code>, you agree to abide
                     by these Terms &amp; Conditions and respect all upstream source licensing notices.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">2. Software &amp; Open-Dataset Licensing</h3>
-                  <ul className="list-disc pl-5 space-y-1.5 text-[#f5f3ef]/70">
+                  <h3 className="text-base font-medium text-[#0f172a]">2. Software &amp; Open-Dataset Licensing</h3>
+                  <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
                     <li>
                       <strong>Application Code, API &amp; SDK:</strong> Licensed under the <strong>MIT License</strong>.
                       You may copy, modify, merge, and redistribute the software with original copyright attribution.
@@ -442,11 +442,11 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">3. REST API Fair-Use &amp; Rate Limits</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">3. REST API Fair-Use &amp; Rate Limits</h3>
                   <p>
-                    Read-only <code className="font-mono text-xs text-[#e3c28d]">GET</code>,{' '}
-                    <code className="font-mono text-xs text-[#e3c28d]">HEAD</code>, and{' '}
-                    <code className="font-mono text-xs text-[#e3c28d]">OPTIONS</code> API access is rate-limited to{' '}
+                    Read-only <code className="font-mono text-xs text-[#0049ff]">GET</code>,{' '}
+                    <code className="font-mono text-xs text-[#0049ff]">HEAD</code>, and{' '}
+                    <code className="font-mono text-xs text-[#0049ff]">OPTIONS</code> API access is rate-limited to{' '}
                     <strong>120 requests per minute per client IP</strong> (process-local per serverless node unless
                     shared Redis is configured). Bulk consumers should download the compressed ZIP/CSV/JSON artifacts from{' '}
                     <strong>Exports &amp; SQL</strong> rather than polling individual train routes repeatedly.
@@ -454,7 +454,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">4. Prohibited Misrepresentation</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">4. Prohibited Misrepresentation</h3>
                   <p>
                     You may not present RailGrid India fare estimates, simulated IST train positions, or seat confirmation
                     probabilities as official Indian Railways or IRCTC ticketing confirmations.
@@ -466,19 +466,19 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
 
           {activeSubTab === 'privacy' && (
             <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="pb-4 border-b border-white/[0.08]">
-                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
-                  <Lock className="w-5 h-5 text-[#e3c28d]" />
+              <div className="pb-4 border-b border-slate-200/80">
+                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#0f172a] flex items-center gap-2.5">
+                  <Lock className="w-5 h-5 text-[#0049ff]" />
                   Privacy Policy
                 </h2>
-                <p className="text-xs text-[#f5f3ef]/50 mt-1 font-mono">
+                <p className="text-xs text-slate-500 mt-1 font-mono">
                   Zero Accounts · Zero Tracking Cookies · Ephemeral GPS Only
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">1. No User Accounts or Behavioral Tracking</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">1. No User Accounts or Behavioral Tracking</h3>
                   <p>
                     RailGrid India operates entirely without user registration, login walls, third-party ad networks,
                     behavioral analytics scripts, or cross-site tracking cookies. All timetable, station, fare
@@ -487,10 +487,10 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">2. Device GPS Location (Live Tracker Mode 2)</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">2. Device GPS Location (Live Tracker Mode 2)</h3>
                   <p>
                     If you explicitly enable on-board GPS tracking inside the <strong>Live IST Tracker</strong>, the
-                    browser&apos;s <code className="font-mono text-xs text-[#e3c28d]">navigator.geolocation</code> API
+                    browser&apos;s <code className="font-mono text-xs text-[#0049ff]">navigator.geolocation</code> API
                     reads your latitude, longitude, and speed solely to snap your position to the selected train&apos;s rail
                     corridor. GPS coordinates are processed ephemerally in memory and are{' '}
                     <strong>never written to databases, server disk logs, or analytics stores</strong>.
@@ -498,19 +498,19 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">3. Transient Server Request &amp; Rate-Limit Handling</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">3. Transient Server Request &amp; Rate-Limit Handling</h3>
                   <p>
-                    To protect public availability on <code className="font-mono text-xs text-[#e3c28d]">/api/v1/*</code>,
+                    To protect public availability on <code className="font-mono text-xs text-[#0049ff]">/api/v1/*</code>,
                     the server inspects trusted forwarded client IP headers inside an ephemeral 60-second in-memory rate
                     limiter window. These counters automatically expire every minute and are never persisted as user profiles.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">4. Inquiries Sent via Contact</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">4. Inquiries Sent via Contact</h3>
                   <p>
                     Submitting the inquiry form on the Contact tab formats a standard{' '}
-                    <code className="font-mono text-xs text-[#e3c28d]">mailto:</code> draft inside your own device&apos;s
+                    <code className="font-mono text-xs text-[#0049ff]">mailto:</code> draft inside your own device&apos;s
                     email application. No form inputs are stored on RailGrid servers.
                   </p>
                 </section>
@@ -520,19 +520,19 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
 
           {activeSubTab === 'accuracy' && (
             <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="pb-4 border-b border-white/[0.08]">
-                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-[#e3c28d]" />
+              <div className="pb-4 border-b border-slate-200/80">
+                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#0f172a] flex items-center gap-2.5">
+                  <ShieldCheck className="w-5 h-5 text-[#0049ff]" />
                   Data Accuracy &amp; Verification Methodology
                 </h2>
-                <p className="text-xs text-[#f5f3ef]/50 mt-1 font-mono">
+                <p className="text-xs text-slate-500 mt-1 font-mono">
                   Dataset Snapshot: 2026.12.29 · Transparent Coverage vs. Independent Verification
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">1. Coverage Is Not Independent NTES Certification</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">1. Coverage Is Not Independent NTES Certification</h3>
                   <p>
                     As of December 29, 2026, RailGrid India indexes <strong>9,915 stations</strong> across{' '}
                     <strong>18 Indian Railways zones plus Konkan Railway Corporation Ltd. (19 entities)</strong>,{' '}
@@ -546,18 +546,18 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">2. Geospatial &amp; India Rail Network Representation</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">2. Geospatial &amp; India Rail Network Representation</h3>
                   <p>
                     The interactive maps render India-only boundaries (36 States/UTs and 737 Districts) alongside{' '}
                     <strong>18,337 undirected India-only rail network links</strong> (
-                    <code className="font-mono text-xs text-[#e3c28d]">physical_track_verified: false</code>)
+                    <code className="font-mono text-xs text-[#0049ff]">physical_track_verified: false</code>)
                     reconstructed from consecutive scheduled passenger halts. Straight-line or corridor-inferred edges
                     show network connectivity within India and are not surveyed engineering track centerlines.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">3. Fare Estimation &amp; Seat Chance Modeling</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">3. Fare Estimation &amp; Seat Chance Modeling</h3>
                   <p>
                     The 24,007 stored fare records and the Quick Multi-Class Fare Calculator compute indicative Indian
                     Railway Conference Association (IRCA) 2026 telescopic base slabs, reservation charges, superfast
@@ -567,9 +567,9 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">4. Scheduled IST Position vs. Live GPS / NTES</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">4. Scheduled IST Position vs. Live GPS / NTES</h3>
                   <p>
-                    When <code className="font-mono text-xs text-[#e3c28d]">LIVE_RAIL_API_URL</code> is unconfigured, Mode
+                    When <code className="font-mono text-xs text-[#0049ff]">LIVE_RAIL_API_URL</code> is unconfigured, Mode
                     1 in the Live Tracker strictly interpolates a train&apos;s published 24-hour IST timetable position and
                     labels it as simulated telemetry rather than fabricating live delay figures.
                   </p>
@@ -580,17 +580,17 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
 
           {activeSubTab === 'disclaimers' && (
             <SurfaceSecondary className="rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="pb-4 border-b border-white/[0.08]">
-                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#f5f3ef] flex items-center gap-2.5">
-                  <AlertTriangle className="w-5 h-5 text-[#e3c28d]" />
+              <div className="pb-4 border-b border-slate-200/80">
+                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#0f172a] flex items-center gap-2.5">
+                  <AlertTriangle className="w-5 h-5 text-[#0049ff]" />
                   Important Disclaimers
                 </h2>
-                <p className="text-xs text-[#f5f3ef]/50 mt-1 font-mono">
+                <p className="text-xs text-slate-500 mt-1 font-mono">
                   Independent Open-Source Project · Non-Affiliation &amp; Liability Notice
                 </p>
               </div>
 
-              <div className="space-y-5 text-sm sm:text-[15px] text-[#f5f3ef]/78 leading-relaxed">
+              <div className="space-y-5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
                 <StatusBanner tone="warning" title="Non-Affiliation Notice">
                   RailGrid India is an independent, community open-source atlas and data engineering platform. It is{' '}
                   <strong>not</strong> affiliated with, endorsed by, sponsored by, or officially connected to{' '}
@@ -599,18 +599,18 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </StatusBanner>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">1. Travel &amp; Boarding Confirmation Advisory</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">1. Travel &amp; Boarding Confirmation Advisory</h3>
                   <p>
                     Railway timetables, rake compositions, temporary diversions, cancellations, platform assignments,
                     special train extensions, and ticket fares change frequently due to operational notices and weather
                     conditions. Always verify your final departure time, coach position, and running status on official
-                    NTES (<span className="font-mono text-xs text-[#e3c28d]">enquiry.indianrail.gov.in</span>) and IRCTC (
-                    <span className="font-mono text-xs text-[#e3c28d]">irctc.co.in</span>) before traveling or booking.
+                    NTES (<span className="font-mono text-xs text-[#0049ff]">enquiry.indianrail.gov.in</span>) and IRCTC (
+                    <span className="font-mono text-xs text-[#0049ff]">irctc.co.in</span>) before traveling or booking.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">2. No Warranty &amp; Limitation of Liability</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">2. No Warranty &amp; Limitation of Liability</h3>
                   <p>
                     All software, REST API responses, route suggestions, fare estimates, and geospatial files are provided
                     &ldquo;AS IS&rdquo; without warranty of any kind, express or implied, including fitness for navigation,
@@ -620,7 +620,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h3 className="text-base font-medium text-[#f5f3ef]">3. Cartographic Boundaries</h3>
+                  <h3 className="text-base font-medium text-[#0f172a]">3. Cartographic Boundaries</h3>
                   <p>
                     State, Union Territory, and District polygons displayed inside RailGrid India maps are derived from
                     community GeoJSON boundary layers strictly for railway station contextualization and do not represent

@@ -16,7 +16,7 @@ export const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 max-w-xs rounded-lg bg-[#131419] border border-white/[0.16] px-3 py-2 text-xs text-[#f5f3ef]/90 shadow-xl leading-relaxed',
+        'z-50 max-w-xs rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-slate-900 shadow-xl leading-relaxed',
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ export const MethodologyHint: React.FC<{
             type="button"
             aria-label={label}
             className={cn(
-              'inline-flex items-center justify-center w-5 h-5 rounded-full text-[#f5f3ef]/55 hover:text-[#e3c28d] hover:bg-white/[0.06] transition-colors cursor-help',
+              'inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-500 hover:text-[#0049ff] hover:bg-slate-100/80 transition-colors cursor-help',
               className
             )}
           >

@@ -71,14 +71,14 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
     <div className="space-y-5">
       <SurfacePrimary className="rounded-2xl p-4 sm:p-5 space-y-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#e3c28d]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#0049ff]">
             <TrainFront className="w-3.5 h-3.5" />
             <span>LOCAL_SUBURBAN &amp; MEMU Commuter Directory</span>
           </div>
-          <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#f5f3ef] mt-0.5">
+          <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#0f172a] mt-0.5">
             City Suburban Rail &amp; EMU Corridors
           </h2>
-          <p className="text-xs text-[#f5f3ef]/62 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Dedicated commuter rail timetable view separated from long-distance Express &amp; Superfast services.
           </p>
         </div>
@@ -89,8 +89,8 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
             onClick={() => setSelectedNetwork('ALL')}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedNetwork === 'ALL'
-                ? 'bg-[#f3f0e8] text-[#17161a]'
-                : 'bg-white/[0.06] text-[#f5f3ef]/75 hover:bg-white/[0.12]'
+                ? 'bg-[#0049ff] text-white'
+                : 'bg-slate-100/80 text-slate-700 hover:bg-slate-100'
             }`}
           >
             All Networks
@@ -104,8 +104,8 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
                 onClick={() => setSelectedNetwork(net.network)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#f3f0e8] text-[#17161a]'
-                    : 'bg-white/[0.06] text-[#f5f3ef]/75 hover:bg-white/[0.12]'
+                    ? 'bg-[#0049ff] text-white'
+                    : 'bg-slate-100/80 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 {net.network.replace(/_/g, ' ')}{' '}
@@ -127,28 +127,28 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
           {data.corridors.map((c) => (
             <SurfaceSecondary
               key={`${c.network}-${c.origin_code}-${c.destination_code}`}
-              className="rounded-2xl p-4 space-y-3 hover:border-[#e3c28d]/35 transition-colors"
+              className="rounded-2xl p-4 space-y-3 hover:border-blue-200 transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="font-mono text-[11px] text-[#e3c28d] uppercase">
+                  <span className="font-mono text-[11px] text-[#0049ff] uppercase">
                     {c.network.replace(/_/g, ' ')}
                   </span>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-sm font-medium text-[#f5f3ef]">
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-sm font-medium text-[#0f172a]">
                     <button
                       type="button"
                       onClick={() => onInspectStation(c.origin_code)}
-                      className="hover:text-[#e3c28d] cursor-pointer"
+                      className="hover:text-[#0049ff] cursor-pointer"
                     >
-                      <span className="font-mono text-[#e3c28d]">{c.origin_code}</span> {c.origin_name}
+                      <span className="font-mono text-[#0049ff]">{c.origin_code}</span> {c.origin_name}
                     </button>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#f5f3ef]/45" />
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
                     <button
                       type="button"
                       onClick={() => onInspectStation(c.destination_code)}
-                      className="hover:text-[#e3c28d] cursor-pointer"
+                      className="hover:text-[#0049ff] cursor-pointer"
                     >
-                      <span className="font-mono text-[#e3c28d]">{c.destination_code}</span> {c.destination_name}
+                      <span className="font-mono text-[#0049ff]">{c.destination_code}</span> {c.destination_name}
                     </button>
                   </div>
                 </div>
@@ -157,7 +157,7 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
                     {c.train_count} services
                   </div>
                   {c.avg_duration_mins && (
-                    <div className="font-mono text-[11px] text-[#f5f3ef]/55 inline-flex items-center gap-1">
+                    <div className="font-mono text-[11px] text-slate-500 inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       avg {formatMinutes(c.avg_duration_mins)}
                     </div>
@@ -165,7 +165,7 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/35 border border-white/[0.07] font-mono text-[11px] text-[#f5f3ef]/72">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 font-mono text-[11px] text-slate-700">
                 <span>First: {c.first_departure || '—'} IST</span>
                 <span>Last: {c.last_departure || '—'} IST</span>
               </div>
@@ -178,7 +178,7 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
                       type="button"
                       onClick={() => onInspectTrain(tr.train_number)}
                       title={`${tr.train_name} (${tr.departure_time || '--'})`}
-                      className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.10] text-[#f5f3ef]/80 hover:border-[#e3c28d]/50 hover:text-[#e3c28d] cursor-pointer"
+                      className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-800 hover:border-blue-200 hover:text-[#0049ff] cursor-pointer"
                     >
                       {tr.train_number} · {tr.departure_time || '--'}
                     </button>
@@ -187,7 +187,7 @@ export const SuburbanCorridorsPanel: React.FC<SuburbanCorridorsPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onLaunchRoute(c.origin_code, c.destination_code)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#e3c28d] hover:text-[#f5f3ef] whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0049ff] hover:text-[#0f172a] whitespace-nowrap cursor-pointer"
                 >
                   <span>Full timetable</span>
                   <ArrowRight className="w-3.5 h-3.5" />

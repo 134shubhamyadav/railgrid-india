@@ -24,6 +24,7 @@ import { DeveloperDocsView } from './components/DeveloperDocsView';
 import { ContactLegalView, type LegalSubTab } from './components/ContactLegalView';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
+import { LusionCursorTrail } from './components/LusionEffects';
 import {
   PageTransitionView,
   RG_SPRING_LENS,
@@ -225,10 +226,10 @@ function RailGridShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen flex flex-col bg-[#08080a] text-[#f5f3ef] overflow-x-clip">
+      <div className="relative min-h-screen flex flex-col bg-[#f4f6fb] text-[#0f172a] overflow-x-clip">
         <a
           href="#main-viewport"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#f3f0e8] focus:text-[#17161a] focus:text-sm focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0049ff] focus:text-white focus:text-sm focus:font-medium"
         >
           Skip to main content
         </a>
@@ -236,13 +237,13 @@ function RailGridShell() {
         {/* Fixed Atmospheric Vignette & Subtle Film-Grain Texture */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 print:hidden">
           <div className="absolute inset-0 hg-atmosphere-vignette" />
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/75 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-transparent" />
           <div className="absolute inset-0 hg-grain-layer" />
         </div>
 
         {/* Sticky 3-Zone Editorial Header */}
         <header className="sticky top-0 z-40 hg-glass-header print:hidden">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
             {/* Zone 1: Brand Wordmark */}
             <button
               type="button"
@@ -253,7 +254,7 @@ function RailGridShell() {
                 viewBox="0 0 36 36"
                 fill="none"
                 aria-hidden="true"
-                className="w-7 h-7 text-[#f5f3ef] transition-transform duration-300 group-hover:scale-105"
+                className="w-7 h-7 text-[#0f172a] transition-transform duration-300 group-hover:scale-105"
               >
                 <path
                   d="M7 9V27M7 18H18M28 9.5C21.5 9.5 18 13 18 18C18 23 21.5 26.5 28 26.5"
@@ -262,16 +263,16 @@ function RailGridShell() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="28" cy="18" r="2.2" fill="#e3c28d" />
+                <circle cx="28" cy="18" r="2.2" fill="#0049ff" />
               </svg>
-              <span className="text-lg font-semibold tracking-tight text-[#f5f3ef] whitespace-nowrap">
+              <span className="text-lg font-semibold tracking-tight text-[#0f172a] whitespace-nowrap">
                 railgrid
               </span>
             </button>
 
             {/* Zone 2: Desktop Primary Nav */}
             <nav
-              className="hidden md:flex items-center gap-1"
+              className="hidden lg:flex items-center gap-1"
               aria-label="Primary navigation"
               onMouseLeave={() => setHoveredTopNav(null)}
             >
@@ -286,8 +287,8 @@ function RailGridShell() {
                     onMouseEnter={() => setHoveredTopNav(link.id)}
                     onFocus={() => setHoveredTopNav(link.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive ? 'text-[#f5f3ef]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+                    className={`group relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive ? 'text-[#0f172a]' : 'text-slate-600 hover:text-[#0f172a]'
                     }`}
                   >
                     {isHovered && (
@@ -295,7 +296,7 @@ function RailGridShell() {
                         layoutId="top-nav-hover-lens"
                         transition={RG_SPRING_LENS}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.06] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-slate-100/80 pointer-events-none"
                       />
                     )}
                     {isActive && (
@@ -303,10 +304,13 @@ function RailGridShell() {
                         layoutId="top-nav-active-lens"
                         transition={RG_SPRING_LENS}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.10] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-slate-100 border border-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none"
                       />
                     )}
-                    <span className="relative z-10">{link.label}</span>
+                    <span className="relative z-10 lusion-nav-roll">
+                      <span>{link.label}</span>
+                      <span aria-hidden="true" className="text-[#0049ff] font-semibold">{link.label}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -321,9 +325,9 @@ function RailGridShell() {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Search trains, stations, and datasets"
-                className="inline-flex items-center gap-2 h-9 px-3.5 text-xs sm:text-sm font-medium text-[#f5f3ef]/80 hover:text-white rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.12] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 px-3.5 text-xs sm:text-sm font-medium text-slate-800 hover:text-[#0f172a] rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
               >
-                <Search className="w-4 h-4 text-[#e3c28d]" />
+                <Search className="w-4 h-4 text-[#0049ff]" />
                 <span className="hidden sm:inline">Search</span>
               </button>
 
@@ -353,7 +357,7 @@ function RailGridShell() {
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
                 aria-expanded={mobileMenuOpen}
-                className="md:hidden p-2 text-[#f5f3ef]/80 hover:text-white rounded-full bg-white/[0.06] border border-white/[0.12] rg-cta cursor-pointer"
+                className="lg:hidden p-2 text-slate-800 hover:text-[#0f172a] rounded-full bg-slate-100/80 border border-slate-200 rg-cta cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -397,24 +401,24 @@ function RailGridShell() {
                     aria-current={active ? 'page' : undefined}
                     className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-white/[0.11] text-[#f5f3ef] border border-white/[0.16]'
-                        : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef] hover:bg-white/[0.05]'
+                        ? 'bg-slate-100 text-[#0f172a] border border-slate-200'
+                        : 'text-slate-700 hover:text-[#0f172a] hover:bg-slate-50'
                     }`}
                   >
                     {item.label}
                   </button>
                 );
               })}
-              <div className="pt-3 mt-3 border-t border-white/[0.08] space-y-2">
+              <div className="pt-3 mt-3 border-t border-slate-200/80 space-y-2">
                 <div className="px-2">
-                  <PWAInstallButton />
+                  <div className="hidden lg:block"><PWAInstallButton /></div>
                 </div>
                 <a
                   href={REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#e3c28d] hover:bg-white/[0.05]"
+                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#0049ff] hover:bg-slate-50"
                 >
                   <span>GitHub Repository</span>
                   <ExternalLink className="w-4 h-4" />
@@ -427,7 +431,7 @@ function RailGridShell() {
 
 
         {/* Main Viewport */}
-        <main id="main-viewport" className="relative z-10 flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
+        <main id="main-viewport" className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
           {/* Open Data Sub-Navigation Strip */}
           {isDataSection && (
             <div className="mb-7 flex justify-center">
@@ -441,7 +445,7 @@ function RailGridShell() {
                       type="button"
                       onClick={() => navigateTo(sub.id)}
                       className={`relative inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+                        active ? 'text-white' : 'text-slate-600 hover:text-[#0f172a]'
                       }`}
                     >
                       {active && (
@@ -449,7 +453,7 @@ function RailGridShell() {
                           layoutId="open-data-subtab-lens"
                           transition={RG_SPRING_LENS}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-full bg-[#f3f0e8]"
+                          className="absolute inset-0 rounded-full bg-[#0049ff]"
                         />
                       )}
                       <Icon className="relative z-10 w-3.5 h-3.5" />
@@ -462,7 +466,7 @@ function RailGridShell() {
           )}
 
           {loadError ? (
-            <div role="alert" className="rg-surface-secondary rounded-2xl p-6 text-sm text-[#f08a6b] border border-[#f08a6b]/30">
+            <div role="alert" className="rg-surface-secondary rounded-2xl p-6 text-sm text-red-600 border border-red-200">
               Failed to load RailGrid India: {loadError}
             </div>
           ) : overviewLoading || !overview ? (
@@ -576,13 +580,13 @@ function RailGridShell() {
         </main>
 
         {/* Quiet Obsidian Editorial Footer */}
-        <footer className="relative z-10 border-t border-white/[0.08] bg-[#060608]/90 mt-14 print:hidden">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-xs text-[#f5f3ef]/55">
+        <footer className="relative z-10 border-t border-slate-200/80 bg-slate-50 mt-14 print:hidden">
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-xs text-slate-500">
             <div className="space-y-1">
-              <div className="text-[#f5f3ef] font-medium">
+              <div className="text-[#0f172a] font-medium">
                 RailGrid India · Developed by Shubham Yadav · Made in Mumbai, India
               </div>
-              <div className="text-xs text-[#f5f3ef]/45">
+              <div className="text-xs text-slate-500">
                 Open-source Indian Railways atlas (MIT License) · Not affiliated with IRCTC or Indian Railways
               </div>
             </div>
@@ -590,92 +594,92 @@ function RailGridShell() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
                 href="mailto:shubhamyadavcodes@gmail.com"
-                className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
+                className="hover:text-[#0f172a] transition-colors whitespace-nowrap"
               >
                 shubhamyadavcodes@gmail.com
               </a>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
               <a
                 href={REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
+                className="hover:text-[#0f172a] transition-colors whitespace-nowrap"
               >
                 GitHub (railgrid-india)
               </a>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
               <a
                 href="https://www.linkedin.com/in/shubham-yadav-dev"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
+                className="hover:text-[#0f172a] transition-colors whitespace-nowrap"
               >
                 LinkedIn
               </a>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
               <a
                 href="https://www.instagram.com/shubham.yadav.28"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-[#f5f3ef] transition-colors whitespace-nowrap"
+                className="hover:text-[#0f172a] transition-colors whitespace-nowrap"
               >
                 Instagram
               </a>
-              <span aria-hidden="true" className="text-white/15 hidden sm:inline">|</span>
+              <span aria-hidden="true" className="text-slate-300 hidden sm:inline">|</span>
               <button
                 type="button"
                 onClick={() => navigateTo('overview')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Zones &amp; Sources
               </button>
               <button
                 type="button"
                 onClick={() => navigateTo('exports')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Exports &amp; SQL
               </button>
               <button
                 type="button"
                 onClick={() => navigateTo('docs')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 API &amp; Docs
               </button>
-              <span aria-hidden="true" className="text-white/15 hidden sm:inline">|</span>
+              <span aria-hidden="true" className="text-slate-300 hidden sm:inline">|</span>
               <button
                 type="button"
                 onClick={() => navigateToLegal('contact')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Contact
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('terms')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Terms &amp; Conditions
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('privacy')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('accuracy')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Data Accuracy
               </button>
               <button
                 type="button"
                 onClick={() => navigateToLegal('disclaimers')}
-                className="hover:text-[#e3c28d] transition-colors whitespace-nowrap cursor-pointer"
+                className="hover:text-[#0049ff] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Disclaimers
               </button>
@@ -692,6 +696,7 @@ function RailGridShell() {
           onLaunchJourney={handleLaunchJourney}
         />
         <OfflineIndicator />
+        <LusionCursorTrail />
       </div>
     </MotionConfig>
   );
@@ -703,13 +708,13 @@ export default function App() {
       <TooltipProvider delayDuration={200}>
         <RailGridShell />
         <Toaster
-          theme="dark"
+          theme="light"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#131419',
-              border: '1px solid rgba(245, 243, 239, 0.16)',
-              color: '#F5F3EF'
+              background: '#ffffff',
+              border: '1px solid rgba(15, 23, 42, 0.12)',
+              color: '#0f172a'
             }
           }}
         />

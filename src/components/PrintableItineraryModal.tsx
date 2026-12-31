@@ -81,14 +81,14 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
           className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto focus:outline-none print:static print:p-0 print:block"
         >
           {itinerary && (
-            <div className="rg-print-sheet w-full max-w-2xl rounded-2xl bg-[#111217] border border-white/[0.16] p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="rg-print-sheet w-full max-w-2xl rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-7 shadow-2xl space-y-5">
               {/* Header */}
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.10]">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
                 <div>
-                  <div className="font-mono text-xs text-[#e3c28d] uppercase tracking-wider">
+                  <div className="font-mono text-xs text-[#0049ff] uppercase tracking-wider">
                     RailGrid India · Printable Journey Slip
                   </div>
-                  <DialogTitle className="font-serif text-2xl font-normal text-[#f5f3ef] mt-1">
+                  <DialogTitle className="font-serif text-2xl font-normal text-[#0f172a] mt-1">
                     {itinerary.fromCode} ({itinerary.fromName}) → {itinerary.toCode} ({itinerary.toName})
                   </DialogTitle>
                   <DialogDescription className="mt-1">
@@ -99,7 +99,7 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
                   type="button"
                   onClick={onClose}
                   aria-label="Close itinerary dialog"
-                  className="p-2 rounded-full bg-white/[0.06] border border-white/[0.12] text-[#f5f3ef]/75 hover:text-white cursor-pointer print:hidden"
+                  className="p-2 rounded-full bg-slate-100/80 border border-slate-200 text-slate-700 hover:text-[#0f172a] cursor-pointer print:hidden"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -108,48 +108,48 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
               {/* Itinerary Body */}
               {itinerary.kind === 'DIRECT' ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-black/35 border border-white/[0.10] p-4 space-y-3">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono text-sm font-semibold text-[#e3c28d] mr-2">
+                        <span className="font-mono text-sm font-semibold text-[#0049ff] mr-2">
                           {itinerary.trainNumber}
                         </span>
-                        <span className="text-base font-medium text-[#f5f3ef]">{itinerary.trainName}</span>
+                        <span className="text-base font-medium text-[#0f172a]">{itinerary.trainName}</span>
                       </div>
-                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-white/[0.07] text-[#f5f3ef]/80">
+                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-slate-100/80 text-slate-800">
                         {itinerary.trainType} · Direct Service
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3 pt-2 border-t border-white/[0.08] text-xs font-mono">
+                    <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200/80 text-xs font-mono">
                       <div>
-                        <div className="text-[#f5f3ef]/50">Board at {itinerary.fromCode}</div>
-                        <div className="text-base font-semibold text-[#f5f3ef] mt-0.5">
+                        <div className="text-slate-500">Board at {itinerary.fromCode}</div>
+                        <div className="text-base font-semibold text-[#0f172a] mt-0.5">
                           {itinerary.departureTime || '--'} IST
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#f5f3ef]/50">Travel Time</div>
-                        <div className="text-base font-semibold text-[#e3c28d] mt-0.5">
+                        <div className="text-slate-500">Travel Time</div>
+                        <div className="text-base font-semibold text-[#0049ff] mt-0.5">
                           {formatMinutes(itinerary.durationMins)}
                         </div>
-                        <div className="text-[11px] text-[#f5f3ef]/50">
+                        <div className="text-[11px] text-slate-500">
                           {itinerary.intermediateStops} intermediate halt(s)
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[#f5f3ef]/50">Arrive at {itinerary.toCode}</div>
-                        <div className="text-base font-semibold text-[#f5f3ef] mt-0.5">
+                        <div className="text-slate-500">Arrive at {itinerary.toCode}</div>
+                        <div className="text-base font-semibold text-[#0f172a] mt-0.5">
                           {itinerary.arrivalTime || '--'} IST
                           {itinerary.dayDiff > 0 ? ` (+${itinerary.dayDiff}d)` : ''}
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/70">
+                    <div className="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                       <span>
                         Runs:{' '}
-                        <span className="font-mono text-[#f5f3ef]">
+                        <span className="font-mono text-[#0f172a]">
                           {itinerary.operatingDays.length === 7
                             ? 'Daily (Mon–Sun)'
                             : itinerary.operatingDays.join(', ') || 'Check schedule'}
@@ -157,25 +157,25 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
                       </span>
                       {itinerary.classes.length > 0 && (
                         <span>
-                          Classes: <span className="font-mono text-[#f5f3ef]">{itinerary.classes.join(', ')}</span>
+                          Classes: <span className="font-mono text-[#0f172a]">{itinerary.classes.join(', ')}</span>
                         </span>
                       )}
                     </div>
                   </div>
 
                   {itinerary.fareSamples.length > 0 && (
-                    <div className="rounded-xl bg-black/35 border border-white/[0.10] p-4 space-y-2">
-                      <div className="text-xs font-medium text-[#f5f3ef]/80">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+                      <div className="text-xs font-medium text-slate-800">
                         Modeled IRCA Fare Estimates (Non-IRCTC Reference)
                       </div>
                       <div className="flex flex-wrap gap-3 font-mono text-xs">
                         {itinerary.fareSamples.map((f) => (
                           <div
                             key={f.class_code}
-                            className="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08]"
+                            className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80"
                           >
-                            <span className="text-[#f5f3ef]/60 mr-1.5">{f.class_code}</span>
-                            <span className="font-semibold text-[#f5f3ef]">
+                            <span className="text-slate-600 mr-1.5">{f.class_code}</span>
+                            <span className="font-semibold text-[#0f172a]">
                               ~₹{f.estimated_total_fare.toLocaleString('en-IN')}
                             </span>
                           </div>
@@ -186,35 +186,35 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="rounded-xl bg-black/35 border border-white/[0.10] p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#e3c28d]">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#0049ff]">
                       <span>LEG 1 · {itinerary.fromCode} → {itinerary.transferCode}</span>
                       <span>Total Journey: {formatMinutes(itinerary.totalMins)}</span>
                     </div>
-                    <div className="text-sm font-medium text-[#f5f3ef]">
-                      <span className="font-mono text-[#e3c28d] mr-2">{itinerary.leg1.train_number}</span>
+                    <div className="text-sm font-medium text-[#0f172a]">
+                      <span className="font-mono text-[#0049ff] mr-2">{itinerary.leg1.train_number}</span>
                       {itinerary.leg1.train_name}
                     </div>
-                    <div className="font-mono text-xs text-[#f5f3ef]/70">
+                    <div className="font-mono text-xs text-slate-700">
                       Departs {itinerary.fromCode}: {itinerary.leg1.departure || '--'} IST → Arrives{' '}
                       {itinerary.transferCode}: {itinerary.leg1.arrival || '--'} IST
                     </div>
                   </div>
 
-                  <div className="px-4 py-2 rounded-lg bg-[#e3c28d]/10 border border-[#e3c28d]/30 text-xs font-mono text-[#e3c28d]">
+                  <div className="px-4 py-2 rounded-lg bg-blue-50 border border-blue-200 text-xs font-mono text-[#0049ff]">
                     Interchange layover at {itinerary.transferCode} ({itinerary.transferName}):{' '}
                     {formatMinutes(itinerary.waitMins)}
                   </div>
 
-                  <div className="rounded-xl bg-black/35 border border-white/[0.10] p-4 space-y-2">
-                    <div className="text-xs font-mono text-[#e3c28d]">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+                    <div className="text-xs font-mono text-[#0049ff]">
                       LEG 2 · {itinerary.transferCode} → {itinerary.toCode}
                     </div>
-                    <div className="text-sm font-medium text-[#f5f3ef]">
-                      <span className="font-mono text-[#e3c28d] mr-2">{itinerary.leg2.train_number}</span>
+                    <div className="text-sm font-medium text-[#0f172a]">
+                      <span className="font-mono text-[#0049ff] mr-2">{itinerary.leg2.train_number}</span>
                       {itinerary.leg2.train_name}
                     </div>
-                    <div className="font-mono text-xs text-[#f5f3ef]/70">
+                    <div className="font-mono text-xs text-slate-700">
                       Departs {itinerary.transferCode}: {itinerary.leg2.departure || '--'} IST → Arrives{' '}
                       {itinerary.toCode}: {itinerary.leg2.arrival || '--'} IST
                     </div>
@@ -224,19 +224,19 @@ export const PrintableItineraryModal: React.FC<PrintableItineraryModalProps> = (
 
               {/* Share URL Preview */}
               {shareUrl && (
-                <div className="text-[11px] font-mono text-[#f5f3ef]/50 bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2 truncate">
+                <div className="text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 truncate">
                   {shareUrl}
                 </div>
               )}
 
               {/* Modal Actions (hidden in print) */}
-              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-white/[0.10] print:hidden">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-200 print:hidden">
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] text-xs font-medium text-[#f5f3ef] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-[#0f172a] transition-colors cursor-pointer"
                 >
-                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-[#e3c28d]" />}
+                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-[#0049ff]" />}
                   <span>{copiedUrl ? 'Link Copied' : 'Copy Share Link'}</span>
                 </button>
                 <button

@@ -288,15 +288,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         <DialogOverlay />
         <DialogPrimitive.Content
           aria-describedby="command-palette-desc"
-          className="fixed left-1/2 top-[12vh] z-50 w-[min(92vw,640px)] -translate-x-1/2 rounded-2xl bg-[#111217]/98 border border-white/[0.16] shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95)] backdrop-blur-2xl overflow-hidden focus:outline-none"
+          className="fixed left-1/2 top-[12vh] z-50 w-[min(92vw,640px)] -translate-x-1/2 rounded-2xl bg-slate-50 border border-slate-200 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95)] backdrop-blur-2xl overflow-hidden focus:outline-none"
         >
           <DialogTitle className="sr-only">Quick Command Search</DialogTitle>
           <DialogDescription id="command-palette-desc" className="sr-only">
             Search Indian Railways stations, train numbers, corridors, or jump to workspace views.
           </DialogDescription>
 
-          <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.10]">
-            <Search className="w-4 h-4 text-[#e3c28d] shrink-0" />
+          <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
+            <Search className="w-4 h-4 text-[#0049ff] shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -305,14 +305,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               onKeyDown={handleKeyDown}
               aria-activedescendant={items[activeIndex] ? `cmd-opt-${items[activeIndex].id}` : undefined}
               placeholder="Jump to station, train number, corridor, or view..."
-              className="flex-1 bg-transparent text-sm text-[#f5f3ef] placeholder:text-[#f5f3ef]/40 focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-[#0f172a] placeholder:text-slate-500 focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="text-xs text-[#f5f3ef]/55 hover:text-[#f5f3ef] px-1.5 py-0.5 rounded cursor-pointer"
+                className="text-xs text-slate-500 hover:text-[#0f172a] px-1.5 py-0.5 rounded cursor-pointer"
               >
                 Clear
               </button>
@@ -321,7 +321,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Close command search"
-              className="p-1.5 rounded-lg bg-white/[0.05] text-[#f5f3ef]/70 hover:text-white hover:bg-white/[0.10] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-50 text-slate-700 hover:text-[#0f172a] hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -333,15 +333,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             className="max-h-[54vh] overflow-y-auto p-2 space-y-1"
           >
             {loading && debouncedQuery.length >= 2 && items.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#f5f3ef]/55">
+              <div className="py-10 text-center text-xs text-slate-500">
                 Searching 9,915 stations &amp; 17,617 trains...
               </div>
             ) : items.length === 0 ? (
               <div className="py-10 text-center space-y-2">
-                <div className="text-sm text-[#f5f3ef]/75">
+                <div className="text-sm text-slate-700">
                   No stations, trains, or views match &ldquo;{query.trim()}&rdquo;
                 </div>
-                <div className="text-xs text-[#f5f3ef]/45">
+                <div className="text-xs text-slate-500">
                   Try a 3–4 letter code like CSMT, NDLS, or a train number like 12951.
                 </div>
               </div>
@@ -355,7 +355,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 return (
                   <React.Fragment key={item.id}>
                     {showHeader && (
-                      <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-[#f5f3ef]/45">
+                      <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-slate-500">
                         {item.group}
                       </div>
                     )}
@@ -368,27 +368,27 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       onClick={item.onSelect}
                       className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#e3c28d]/15 text-[#f5f3ef] border border-[#e3c28d]/30'
-                          : 'text-[#f5f3ef]/85 hover:bg-white/[0.05] border border-transparent'
+                          ? 'bg-blue-50 text-[#0f172a] border border-blue-200'
+                          : 'text-slate-800 hover:bg-slate-50 border border-transparent'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                             active
-                              ? 'bg-[#e3c28d]/20 text-[#e3c28d]'
-                              : 'bg-white/[0.05] text-[#f5f3ef]/60'
+                              ? 'bg-blue-100 text-[#0049ff]'
+                              : 'bg-slate-50 text-slate-600'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="min-w-0">
                           <div className="text-sm font-medium truncate">{item.title}</div>
-                          <div className="text-xs text-[#f5f3ef]/55 truncate">{item.subtitle}</div>
+                          <div className="text-xs text-slate-500 truncate">{item.subtitle}</div>
                         </div>
                       </div>
                       {item.badge && (
-                        <span className="font-mono text-[11px] tabular-nums text-[#e3c28d]/90 shrink-0">
+                        <span className="font-mono text-[11px] tabular-nums text-[#0049ff] shrink-0">
                           {item.badge}
                         </span>
                       )}
@@ -399,7 +399,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             )}
           </div>
 
-          <div className="px-4 py-2.5 border-t border-white/[0.08] bg-[#0b0c10] flex items-center justify-between text-[11px] text-[#f5f3ef]/45 font-mono">
+          <div className="px-4 py-2.5 border-t border-slate-200/80 bg-slate-50 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>↑↓ Navigate · Enter Open · Esc Close</span>
             <span>RailGrid Quick Jump</span>
           </div>

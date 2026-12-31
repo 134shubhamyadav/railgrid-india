@@ -31,14 +31,14 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
   if (!hasVerifiedDays) {
     if (operatingDaysStatus === 'NUMBER_REASSIGNED_IN_2026') {
       return (
-        <span className="font-mono text-[11px] text-[#e3c28d]">
+        <span className="font-mono text-[11px] text-[#0049ff]">
           {compact ? 'No. reassigned (2026)' : '2016 train number reassigned to another route in 2026'}
         </span>
       );
     }
     if (operatingDaysStatus === 'DISCONTINUED_OR_RENUMBERED_SINCE_2016') {
       return (
-        <span className="font-mono text-[11px] text-[#f5f3ef]/40">
+        <span className="font-mono text-[11px] text-slate-500">
           {compact ? 'Discontinued / renumbered (2016)' : 'Discontinued or renumbered since 2016 baseline'}
         </span>
       );
@@ -54,7 +54,7 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
               ? 'Days unverified'
               : 'Days unverified (2016 baseline — never assumed daily)';
     return (
-      <span className="font-mono text-[11px] text-[#f5f3ef]/42">
+      <span className="font-mono text-[11px] text-slate-500">
         {hintLabel}
       </span>
     );
@@ -78,8 +78,8 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
                 compact ? 'w-4 h-4 text-[10px]' : 'w-5 h-5 text-[11px]'
               } ${
                 runs
-                  ? 'bg-[#f3f0e8] text-[#17161a]'
-                  : 'bg-white/[0.06] text-[#f5f3ef]/30'
+                  ? 'bg-[#0049ff] text-white'
+                  : 'bg-slate-100/80 text-slate-400'
               }`}
             >
               {day.short}
@@ -88,7 +88,7 @@ export const OperatingDaysStrip: React.FC<OperatingDaysStripProps> = ({
         })}
       </div>
       {!compact && (
-        <span className="font-mono text-[11px] text-[#f5f3ef]/62">
+        <span className="font-mono text-[11px] text-slate-600">
           {isDaily ? 'Daily (7d/wk)' : `${activeSet.size}d/wk`}
         </span>
       )}

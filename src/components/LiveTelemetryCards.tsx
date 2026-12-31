@@ -69,8 +69,8 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
       {/* Mode 1: Scheduled Timetable Position (IST Simulation) */}
       <SurfaceSecondary as="section" className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
-            <h3 className="text-sm font-semibold text-[#f5f3ef] inline-flex items-center gap-1.5">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+            <h3 className="text-sm font-semibold text-[#0f172a] inline-flex items-center gap-1.5">
               <span>1. Scheduled IST Simulation</span>
               <MethodologyHint
                 label="Explain Mode 1 telemetry"
@@ -79,7 +79,7 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
             </h3>
             <span
               className={`font-mono text-[11px] font-medium ${
-                trackingMode === 'LIVE_API_TRACKING' ? 'text-emerald-400' : 'text-[#e3c28d]'
+                trackingMode === 'LIVE_API_TRACKING' ? 'text-emerald-400' : 'text-[#0049ff]'
               }`}
             >
               {trackingMode === 'LIVE_API_TRACKING' ? 'LIVE OFFSET' : 'SIMULATED IST'}
@@ -88,32 +88,32 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
 
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between gap-2">
-              <span className="text-[#f5f3ef]/55">Current Phase</span>
-              <span className="font-medium text-[#f5f3ef]">{formatPhaseLabel(position.phase)}</span>
+              <span className="text-slate-500">Current Phase</span>
+              <span className="font-medium text-[#0f172a]">{formatPhaseLabel(position.phase)}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#f5f3ef]/55">Schedule Progress</span>
-              <span className="font-mono tabular-nums font-semibold text-[#f5f3ef]">
+              <span className="text-slate-500">Schedule Progress</span>
+              <span className="font-mono tabular-nums font-semibold text-[#0f172a]">
                 {position.progress_percent}%
               </span>
             </div>
-            <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-slate-100/80 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-200 ${
-                  trackingMode === 'LIVE_API_TRACKING' ? 'bg-emerald-400' : 'bg-[#e3c28d]'
+                  trackingMode === 'LIVE_API_TRACKING' ? 'bg-emerald-400' : 'bg-[#0049ff]'
                 }`}
                 style={{ width: `${position.progress_percent}%` }}
               />
             </div>
             <div className="flex justify-between gap-2 pt-1">
-              <span className="text-[#f5f3ef]/55">Last → Next Halt</span>
-              <span className="font-mono text-[#f5f3ef]/90 text-right">
+              <span className="text-slate-500">Last → Next Halt</span>
+              <span className="font-mono text-slate-900 text-right">
                 {position.last_stop?.code || '--'} → {position.next_stop?.code || '--'}
               </span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#f5f3ef]/55">Next Scheduled Halt</span>
-              <span className="font-mono tabular-nums text-[#f5f3ef]/90 text-right">
+              <span className="text-slate-500">Next Scheduled Halt</span>
+              <span className="font-mono tabular-nums text-slate-900 text-right">
                 {position.next_stop
                   ? `${position.next_stop.name} (${position.eta_next_stop_mins !== null ? `in ${formatMinutes(position.eta_next_stop_mins)}` : '--'})`
                   : '--'}
@@ -121,8 +121,8 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
             </div>
             {position.nearest_passing_node && (
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Near Passing Node</span>
-                <span className="font-mono text-[#f5f3ef]/80 text-right">
+                <span className="text-slate-500">Near Passing Node</span>
+                <span className="font-mono text-slate-800 text-right">
                   {position.nearest_passing_node.code} · {position.nearest_passing_node.name}
                 </span>
               </div>
@@ -130,7 +130,7 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
           </div>
         </div>
 
-        <p className="text-[11px] text-[#f5f3ef]/55 pt-2 border-t border-white/[0.07]">
+        <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-200/80">
           Interpolated from IST timetable &amp; {vertexCount}-node corridor path. Refreshes every 20s.
         </p>
       </SurfaceSecondary>
@@ -138,9 +138,9 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
       {/* Mode 2: On-Board Device GPS Snap */}
       <SurfaceSecondary as="section" className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
-            <h3 className="text-sm font-semibold text-[#f5f3ef]">2. On-Board Device GPS Snap</h3>
-            <span className={`font-mono text-[11px] font-medium ${gpsActive ? 'text-sky-300' : 'text-[#f5f3ef]/55'}`}>
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+            <h3 className="text-sm font-semibold text-[#0f172a]">2. On-Board Device GPS Snap</h3>
+            <span className={`font-mono text-[11px] font-medium ${gpsActive ? 'text-blue-700' : 'text-slate-500'}`}>
               {gpsActive ? 'GPS ACTIVE' : 'STANDBY'}
             </span>
           </div>
@@ -159,19 +159,19 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
               <button
                 type="button"
                 onClick={onStopGps}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#f08a6b]/20 border border-[#f08a6b]/45 text-[#f08a6b] rounded-full hover:bg-[#f08a6b]/30 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#d50000]/20 border border-red-200 text-red-600 rounded-full hover:bg-[#d50000]/30 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Square className="w-3 h-3" />
                 Stop GPS
               </button>
             )}
             {gpsStatusText && (
-              <span className="text-[11px] font-mono text-[#f5f3ef]/62 truncate">{gpsStatusText}</span>
+              <span className="text-[11px] font-mono text-slate-600 truncate">{gpsStatusText}</span>
             )}
           </div>
 
           {gpsError && (
-            <p className="text-xs text-[#f08a6b] bg-[#f08a6b]/12 border border-[#f08a6b]/35 rounded px-2.5 py-1.5">
+            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2.5 py-1.5">
               {gpsError}
             </p>
           )}
@@ -179,49 +179,49 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
           {gpsData ? (
             <div className="space-y-1.5 text-xs">
               {gpsData.off_corridor_notice && (
-                <p className="text-[11px] text-[#e3c28d] bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded px-2.5 py-1.5">
+                <p className="text-[11px] text-[#0049ff] bg-blue-50 border border-blue-200 rounded px-2.5 py-1.5">
                   {gpsData.off_corridor_notice}
                 </p>
               )}
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Device GPS Speed</span>
-                <span className="font-mono tabular-nums font-semibold text-[#f5f3ef]">
+                <span className="text-slate-500">Device GPS Speed</span>
+                <span className="font-mono tabular-nums font-semibold text-[#0f172a]">
                   {gpsData.gps_speed_kmh !== null ? `${gpsData.gps_speed_kmh} km/h` : 'Unavailable'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Corridor Offset</span>
-                <span className="font-mono tabular-nums text-[#f5f3ef]/90">
+                <span className="text-slate-500">Corridor Offset</span>
+                <span className="font-mono tabular-nums text-slate-900">
                   {gpsData.off_track_km} km ({gpsData.on_corridor ? 'On Corridor' : 'Off Corridor'})
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Nearest Station</span>
-                <span className="font-mono text-[#f5f3ef]/90 text-right">
+                <span className="text-slate-500">Nearest Station</span>
+                <span className="font-mono text-slate-900 text-right">
                   {gpsData.nearest_corridor_station
                     ? `${gpsData.nearest_corridor_station.code} (${gpsData.nearest_corridor_station.distance_km} km · ${gpsData.nearest_corridor_station.status})`
                     : '--'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">To Next Halt</span>
-                <span className="font-mono tabular-nums text-[#f5f3ef]/90">
+                <span className="text-slate-500">To Next Halt</span>
+                <span className="font-mono tabular-nums text-slate-900">
                   {gpsData.next_scheduled_halt
                     ? `${gpsData.next_scheduled_halt.code} · ${gpsData.distance_to_next_halt_km ?? '--'} km`
                     : '--'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Schedule Variance</span>
+                <span className="text-slate-500">Schedule Variance</span>
                 <span
                   className={`font-mono tabular-nums font-semibold ${
                     gpsData.schedule_variance_mins === null
-                      ? 'text-[#f5f3ef]/55'
+                      ? 'text-slate-500'
                       : gpsData.schedule_variance_mins > 5
-                        ? 'text-[#e3c28d]'
+                        ? 'text-[#0049ff]'
                         : gpsData.schedule_variance_mins < -5
                           ? 'text-emerald-400'
-                          : 'text-[#f5f3ef]'
+                          : 'text-[#0f172a]'
                   }`}
                 >
                   {gpsData.schedule_variance_mins === null
@@ -235,13 +235,13 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#f5f3ef]/62 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               When aboard the train, device Geolocation snaps your GPS coordinates onto the timetable-reconstructed station path to compute speed, nearest node, distance to next halt, and actual schedule variance.
             </p>
           )}
         </div>
 
-        <p className="text-[11px] text-[#f5f3ef]/55 pt-2 border-t border-white/[0.07]">
+        <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-200/80">
           Ephemeral browser Geolocation API · Coordinates never stored.
         </p>
       </SurfaceSecondary>
@@ -249,15 +249,15 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
       {/* Mode 3: External Live Delay API Adapter */}
       <SurfaceSecondary as="section" className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
-            <h3 className="text-sm font-semibold text-[#f5f3ef]">3. External Live API Proxy</h3>
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+            <h3 className="text-sm font-semibold text-[#0f172a]">3. External Live API Proxy</h3>
             <span
               className={`font-mono text-[11px] font-medium ${
                 liveApi.provider_live
                   ? 'text-emerald-400'
                   : liveApi.provider_configured
-                    ? 'text-[#e3c28d]'
-                    : 'text-[#f5f3ef]/55'
+                    ? 'text-[#0049ff]'
+                    : 'text-slate-500'
               }`}
             >
               {liveApi.provider_live
@@ -271,8 +271,8 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
           {liveApi.provider_live ? (
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-[#f5f3ef]/55">Live Reported Delay</span>
-                <span className="font-mono tabular-nums font-semibold text-[#f5f3ef]">
+                <span className="text-slate-500">Live Reported Delay</span>
+                <span className="font-mono tabular-nums font-semibold text-[#0f172a]">
                   {liveApi.delay_mins > 0
                     ? `+${liveApi.delay_mins} min late`
                     : liveApi.delay_mins < 0
@@ -282,35 +282,35 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
               </div>
               {liveApi.current_station_name && (
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#f5f3ef]/55">Reported Station</span>
-                  <span className="font-mono text-[#f5f3ef]/90 text-right">
+                  <span className="text-slate-500">Reported Station</span>
+                  <span className="font-mono text-slate-900 text-right">
                     {liveApi.current_station_code ? `${liveApi.current_station_code} · ` : ''}
                     {liveApi.current_station_name}
                   </span>
                 </div>
               )}
               {liveApi.status_message && (
-                <p className="text-xs text-[#f5f3ef]/80 bg-white/[0.03] border border-white/[0.10] rounded px-2.5 py-1.5">
+                <p className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5">
                   {liveApi.status_message}
                 </p>
               )}
               {liveApi.provider_host && (
-                <div className="text-[11px] font-mono text-[#f5f3ef]/55">
+                <div className="text-[11px] font-mono text-slate-500">
                   Source: {liveApi.provider_host}
                 </div>
               )}
             </div>
           ) : (
-            <div className="space-y-2 text-xs text-[#f5f3ef]/65 leading-relaxed">
+            <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
               {liveApi.error && (
-                <p className="text-[#e3c28d] bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded px-2.5 py-1.5">
+                <p className="text-[#0049ff] bg-blue-50 border border-blue-200 rounded px-2.5 py-1.5">
                   {liveApi.error}
                 </p>
               )}
               <p>
                 Official CRIS/NTES does not publish a public bulk running-status feed. Configure server-side secrets (
-                <code className="font-mono text-[11px] text-[#f5f3ef]/90">LIVE_RAIL_API_URL</code> &amp;{' '}
-                <code className="font-mono text-[11px] text-[#f5f3ef]/90">LIVE_RAIL_API_KEY</code>) to shift map coordinates by upstream live delay minutes.
+                <code className="font-mono text-[11px] text-slate-900">LIVE_RAIL_API_URL</code> &amp;{' '}
+                <code className="font-mono text-[11px] text-slate-900">LIVE_RAIL_API_KEY</code>) to shift map coordinates by upstream live delay minutes.
               </p>
               <p>
                 Otherwise, Mode 1 displays scheduled IST position alongside the direct NTES verification link.
@@ -319,13 +319,13 @@ export const LiveTelemetryCards: React.FC<LiveTelemetryCardsProps> = ({
           )}
         </div>
 
-        <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
-          <span className="text-[#f5f3ef]/55">Server-side proxy only</span>
+        <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+          <span className="text-slate-500">Server-side proxy only</span>
           <a
             href={ntesVerifyUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-[#e3c28d] hover:underline inline-flex items-center gap-1"
+            className="font-mono text-[#0049ff] hover:underline inline-flex items-center gap-1"
           >
             Open NTES <ExternalLink className="w-3 h-3" />
           </a>

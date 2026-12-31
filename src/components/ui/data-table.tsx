@@ -46,7 +46,7 @@ export function DataTable<TData>({
   return (
     <div className={cn('rg-surface-flat rounded-xl overflow-x-auto', maxHeightClassName)}>
       <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
-        <thead className="sticky top-0 z-10 bg-[#121319] border-b border-white/[0.11] text-[#f5f3ef]/62">
+        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-slate-600">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -66,13 +66,13 @@ export function DataTable<TData>({
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center gap-1 hover:text-[#e3c28d] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 hover:text-[#0049ff] transition-colors cursor-pointer"
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
                         {sorted === 'asc' ? (
-                          <ArrowUp className="w-3 h-3 text-[#e3c28d]" />
+                          <ArrowUp className="w-3 h-3 text-[#0049ff]" />
                         ) : sorted === 'desc' ? (
-                          <ArrowDown className="w-3 h-3 text-[#e3c28d]" />
+                          <ArrowDown className="w-3 h-3 text-[#0049ff]" />
                         ) : (
                           <ArrowUpDown className="w-3 h-3 opacity-45" />
                         )}
@@ -86,10 +86,10 @@ export function DataTable<TData>({
             </tr>
           ))}
         </thead>
-        <tbody className="divide-y divide-white/[0.06]">
+        <tbody className="divide-y divide-slate-100">
           {table.getRowModel().rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="py-8 text-center text-xs text-[#f5f3ef]/55">
+              <td colSpan={columns.length} className="py-8 text-center text-xs text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -114,7 +114,7 @@ export function DataTable<TData>({
                   tabIndex={onRowClick ? 0 : undefined}
                   className={cn(
                     'transition-colors align-top',
-                    onRowClick && 'cursor-pointer hover:bg-white/[0.04]',
+                    onRowClick && 'cursor-pointer hover:bg-slate-50',
                     !onRowClick && 'hover:bg-white/[0.025]',
                     customCls
                   )}

@@ -49,26 +49,26 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
   return (
     <SurfaceSecondary as="section" className="rounded-2xl p-4 sm:p-5 space-y-3">
       {corridorLoading ? (
-        <div className="py-8 text-center text-xs text-[#f5f3ef]/55">
+        <div className="py-8 text-center text-xs text-slate-500">
           Analyzing audited corridor traversal sequence between stations...
         </div>
       ) : (
         corridorData && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-200/80">
               <div>
-                <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+                <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
                   Train-Specific Corridor Traversal:{' '}
-                  <span className="font-mono text-[#e3c28d]">{corridorData.train.train_number}</span>{' '}
+                  <span className="font-mono text-[#0049ff]">{corridorData.train.train_number}</span>{' '}
                   {corridorData.train.train_name} ({corridorData.from.code} → {corridorData.to.code})
                 </h2>
-                <p className="text-xs text-[#f5f3ef]/55 mt-0.5 font-mono tabular-nums">
+                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
                   {corridorData.summary.total_corridor_nodes} corridor nodes ·{' '}
                   <span className="text-emerald-400 font-medium">
                     {corridorData.summary.scheduled_halt_count} scheduled halts
                   </span>{' '}
                   ·{' '}
-                  <span className="text-[#f5f3ef]/80 font-medium">
+                  <span className="text-slate-800 font-medium">
                     {corridorData.summary.passing_through_count} passing-through (non-stop
                     {corridorData.summary.passing_with_verified_time > 0
                       ? `, ${corridorData.summary.passing_with_verified_time} timed`
@@ -80,7 +80,7 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-md text-xs">
+              <div className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-md text-xs">
                 {(
                   [
                     ['ALL', `All (${corridorData.summary.total_corridor_nodes})`],
@@ -95,8 +95,8 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
                     aria-pressed={corridorFilter === mode}
                     className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap cursor-pointer ${
                       corridorFilter === mode
-                        ? 'bg-[#f3f0e8] text-[#17161a]'
-                        : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                        ? 'bg-[#0049ff] text-white'
+                        : 'text-slate-600 hover:text-[#0f172a]'
                     }`}
                   >
                     {label}
@@ -105,9 +105,9 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto max-h-[380px] bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+            <div className="overflow-x-auto max-h-[380px] bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
+                <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                   <tr>
                     <th className="py-2 px-3">Seq</th>
                     <th className="py-2 px-3">Station</th>
@@ -119,7 +119,7 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
                     <th className="py-2 px-3">Classification</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]" onMouseLeave={() => onHoverStation(null)}>
+                <tbody className="divide-y divide-slate-100" onMouseLeave={() => onHoverStation(null)}>
                   {corridorData.nodes
                     .filter((n) => {
                       if (corridorFilter === 'HALTS')
@@ -137,30 +137,30 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
                           onMouseEnter={() => onHoverStation(n.code)}
                           className={
                             isHalt
-                              ? 'bg-transparent hover:bg-white/[0.04]'
-                              : 'bg-white/[0.025] text-[#f5f3ef]/55 hover:bg-white/[0.06]'
+                              ? 'bg-transparent hover:bg-slate-50'
+                              : 'bg-white/[0.025] text-slate-500 hover:bg-slate-100/80'
                           }
                         >
-                          <td className="py-1.5 px-3 font-mono tabular-nums text-[#f5f3ef]/45">{n.section_seq}</td>
+                          <td className="py-1.5 px-3 font-mono tabular-nums text-slate-500">{n.section_seq}</td>
                           <td className="py-1.5 px-3">
                             <button
                               type="button"
                               onClick={() => onInspectStation(n.code)}
-                              className="inline-flex items-center gap-1.5 hover:text-[#e3c28d] text-left cursor-pointer"
+                              className="inline-flex items-center gap-1.5 hover:text-[#0049ff] text-left cursor-pointer"
                             >
                               <span
-                                className={`font-mono ${isHalt ? 'font-semibold text-[#e3c28d]' : 'text-[#f5f3ef]/68'}`}
+                                className={`font-mono ${isHalt ? 'font-semibold text-[#0049ff]' : 'text-slate-600'}`}
                               >
                                 {n.code}
                               </span>
-                              <span className={isHalt ? 'font-medium text-[#f5f3ef]' : 'text-[#f5f3ef]/62'}>
+                              <span className={isHalt ? 'font-medium text-[#0f172a]' : 'text-slate-600'}>
                                 {n.name}
                               </span>
                             </button>
                           </td>
                           <td className="py-1.5 px-3 font-mono tabular-nums">{n.arr || '—'}</td>
                           <td className="py-1.5 px-3 font-mono tabular-nums">{n.dep || '—'}</td>
-                          <td className="py-1.5 px-3 font-mono tabular-nums text-[#f5f3ef]/62">{n.pass || '—'}</td>
+                          <td className="py-1.5 px-3 font-mono tabular-nums text-slate-600">{n.pass || '—'}</td>
                           <td className="py-1.5 px-3 text-right font-mono tabular-nums">
                             {n.day !== null && n.day !== undefined ? `+${n.day}` : '—'}
                           </td>
@@ -173,8 +173,8 @@ export const PlannerCorridorSection: React.FC<PlannerCorridorSectionProps> = ({
                                 isHalt
                                   ? 'text-emerald-400 font-medium'
                                   : n.status === 'PASSING_THROUGH'
-                                    ? 'text-[#f5f3ef]/55'
-                                    : 'text-[#e3c28d]'
+                                    ? 'text-slate-500'
+                                    : 'text-[#0049ff]'
                               }
                             >
                               {n.status === 'PASSING_THROUGH'

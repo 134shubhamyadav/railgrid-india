@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Pause, Play } from 'lucide-react';
-import { RG_EASE_CINEMA, RG_SPRING_LENS } from './MotionPrimitives';
+import { FloatingAmbientGlyphs, RG_EASE_CINEMA } from './MotionPrimitives';
 
 export interface RailCinemaScene {
   id: string;
@@ -14,36 +13,36 @@ export interface RailCinemaScene {
 
 export const RAIL_CINEMA_SCENES: RailCinemaScene[] = [
   {
-    id: 'vandebharat-express',
-    label: '01 Vande Bharat',
-    corridor: '22223 CSMT – Sainagar Shirdi Express',
-    credit: 'Photo: Heyranjeet (CC0 · Wikimedia Commons)',
-    src: '/images/rail/vande_bharat_express.jpg',
-    alt: '22223 Mumbai CSMT–Sainagar Shirdi Vande Bharat Express curving along electrified broad-gauge track'
+    id: 'vb-sleeper-jul2026',
+    label: '01 VB Sleeper (Jul ’26)',
+    corridor: 'Vande Bharat Sleeper Express · July 2026',
+    credit: 'Photo: Sameer2905 (CC BY-SA 4.0 · Jul 2026)',
+    src: '/images/rail/vande_bharat_sleeper_jul2026.jpg',
+    alt: 'Vande Bharat Sleeper Express front profile photographed in July 2026'
   },
   {
-    id: 'csmt-night',
-    label: '02 CSMT Terminus',
-    corridor: 'Mumbai Chhatrapati Shivaji Maharaj Terminus',
-    credit: 'Photo: Avinash Anand (CC BY 2.0 · Wikimedia Commons)',
-    src: '/images/rail/csmt_night.jpg',
-    alt: 'Chhatrapati Shivaji Maharaj Terminus in Mumbai illuminated at night'
+    id: 'vb-sleeper-jun2026',
+    label: '02 SMVT Yard (Jun ’26)',
+    corridor: 'Vande Bharat Sleeper Rake · SMVT Bengaluru',
+    credit: 'Photo: Sameer2905 (CC BY-SA 4.0 · Jun 2026)',
+    src: '/images/rail/vande_bharat_sleeper_jun2026.jpg',
+    alt: 'Vande Bharat Sleeper Express rake at SMVT Bengaluru yard in June 2026'
   },
   {
-    id: 'pamban-sunset',
-    label: '03 Pamban Sea Bridge',
-    corridor: 'Pamban Railway Bridge · Southern Railway',
-    credit: 'Photo: Suryaprakash.REIT19 (CC BY-SA 4.0 · Wikimedia Commons)',
-    src: '/images/rail/pamban_bridge_sunset.jpg',
-    alt: 'Boat Mail Express crossing the Pamban Railway Bridge Scherzer lift span at sunset'
+    id: 'rajdhani-apr2026',
+    label: '03 Rajdhani (Apr ’26)',
+    corridor: 'Bengaluru Rajdhani Express · April 2026',
+    credit: 'Photo: Sid Sharma5911 (CC BY 4.0 · Apr 2026)',
+    src: '/images/rail/bangalore_rajdhani_apr2026.jpg',
+    alt: 'Bengaluru Rajdhani Express photographed in April 2026'
   },
   {
-    id: 'rajdhani-corridor',
-    label: '04 Rajdhani Express',
-    corridor: '22222 CSMT – Hazrat Nizamuddin Rajdhani',
-    credit: 'Photo: Heyranjeet (CC0 · Wikimedia Commons)',
-    src: '/images/rail/rajdhani_express.jpg',
-    alt: 'WAP-7 electric locomotive hauling the 22222 Rajdhani Express LHB rake'
+    id: 'svdk-vb-apr2026',
+    label: '04 Katra VB (Apr ’26)',
+    corridor: 'NDLS – SMVD Katra Vande Bharat · April 2026',
+    credit: 'Photo: Sid Sharma5911 (CC BY 4.0 · Apr 2026)',
+    src: '/images/rail/svdk_vande_bharat_apr2026.jpg',
+    alt: 'New Delhi to SMVD Katra Vande Bharat Express photographed in April 2026'
   }
 ];
 
@@ -54,8 +53,8 @@ interface RailHeroBackdropProps {
 }
 
 /**
- * Four-scene Indian Railways photographic backdrop sourced from Wikimedia Commons
- * with verified attribution, keeping foreground typography and search dock prominent.
+ * Airy light hero backdrop featuring verified 2026 Wikimedia Commons
+ * Indian Railways photography with multi-corner color-harmony ambient glows.
  */
 export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) => {
   const [sceneIdx, setSceneIdx] = useState(0);
@@ -84,7 +83,6 @@ export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) 
     return () => window.clearInterval(timer);
   }, [isPlaying, prefersReducedMotion]);
 
-  // Preload hero scenes quietly after mount for smooth transitions
   useEffect(() => {
     if (typeof window === 'undefined' || typeof Image === 'undefined') return;
     RAIL_CINEMA_SCENES.forEach((scene) => {
@@ -96,13 +94,13 @@ export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) 
   const activeScene = RAIL_CINEMA_SCENES[sceneIdx];
 
   return (
-    <section className="relative -mx-5 sm:-mx-8 lg:-mx-12 -mt-8 sm:-mt-10 overflow-hidden bg-[#08080a] border-b border-white/[0.08]">
+    <section className="relative w-screen left-1/2 -translate-x-1/2 -mt-6 sm:-mt-10 min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden bg-[#f4f6fb] border-b border-slate-200/80">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(68% 54% at 52% 28%, rgba(227, 194, 141, 0.10), rgba(14, 16, 22, 0.94) 62%, #08080a 100%)'
+              'radial-gradient(50% 44% at 50% 60%, rgba(255, 214, 0, 0.14), transparent 72%), radial-gradient(46% 38% at 10% 14%, rgba(0, 212, 255, 0.14), transparent 68%), radial-gradient(44% 38% at 90% 16%, rgba(142, 36, 170, 0.08), transparent 68%), #f4f6fb'
           }}
         />
 
@@ -110,9 +108,9 @@ export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) 
           {!failedImages[activeScene.id] && (
             <motion.div
               key={activeScene.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.44 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0, scale: 1.04, filter: 'blur(14px)' }}
+              animate={{ opacity: 0.28, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, scale: 0.99, filter: 'blur(8px)' }}
               transition={{ duration: 1.25, ease: RG_EASE_CINEMA }}
               className="absolute inset-0"
             >
@@ -128,70 +126,19 @@ export const RailHeroBackdrop: React.FC<RailHeroBackdropProps> = ({ children }) 
           )}
         </AnimatePresence>
 
-        {/* Measured Contrast Scrims ensuring search dock & headline own visual hierarchy */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8,8,10,0.78) 0%, rgba(8,8,10,0.52) 34%, rgba(8,8,10,0.82) 72%, #08080a 100%)'
+              'linear-gradient(180deg, rgba(244,246,251,0.68) 0%, rgba(244,246,251,0.34) 45%, rgba(244,246,251,0.88) 90%, #f4f6fb 100%)'
           }}
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 42%, transparent 25%, rgba(8, 8, 10, 0.78) 100%)'
-          }}
-        />
+
+        <FloatingAmbientGlyphs />
       </div>
 
-      {/* Foreground Editorial Hero & Command Dock */}
-      <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 sm:pb-12">
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-16">
         {children}
-
-        {/* Subtle Bottom Reel Scene Controls & Photo Credit */}
-        <div className="mt-7 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs text-[#f5f3ef]/58">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {RAIL_CINEMA_SCENES.map((scene, i) => {
-              const active = i === sceneIdx;
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  onClick={() => setSceneIdx(i)}
-                  className={`relative pb-1.5 text-xs font-mono transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-[#f5f3ef]' : 'text-[#f5f3ef]/45 hover:text-[#f5f3ef]/80'
-                  }`}
-                >
-                  <span>{scene.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="cinema-reel-underline"
-                      transition={RG_SPRING_LENS}
-                      aria-hidden="true"
-                      className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#e3c28d] rounded-full"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden md:inline text-xs font-mono text-[#f5f3ef]/48">
-              {activeScene.corridor} · {activeScene.credit}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsPlaying((p) => !p)}
-              aria-label={isPlaying ? 'Pause background scenes' : 'Play background scenes'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] hover:border-[#e3c28d]/45 text-xs font-mono text-[#f5f3ef]/78 hover:text-[#f5f3ef] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-              <span>{isPlaying ? 'Reel active' : 'Reel paused'}</span>
-            </button>
-          </div>
-        </div>
       </div>
     </section>
   );

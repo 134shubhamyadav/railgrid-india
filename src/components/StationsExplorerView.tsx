@@ -44,9 +44,9 @@ function computeRowActivity(halting: number, passing: number): {
   const score = Math.round(
     Math.min(100, Math.max(0, (Math.log10(Math.max(1, activity + 1)) / Math.log10(1100)) * 100))
   );
-  if (score >= 75) return { score, label: 'Severe', barClass: 'bg-[#f08a6b]', textClass: 'text-[#f08a6b]' };
-  if (score >= 52) return { score, label: 'High', barClass: 'bg-[#e3c28d]', textClass: 'text-[#e3c28d]' };
-  if (score >= 28) return { score, label: 'Mod', barClass: 'bg-sky-400', textClass: 'text-sky-300' };
+  if (score >= 75) return { score, label: 'Severe', barClass: 'bg-[#d50000]', textClass: 'text-red-600' };
+  if (score >= 52) return { score, label: 'High', barClass: 'bg-[#0049ff]', textClass: 'text-[#0049ff]' };
+  if (score >= 28) return { score, label: 'Mod', barClass: 'bg-sky-400', textClass: 'text-blue-700' };
   return { score, label: 'Low', barClass: 'bg-emerald-400', textClass: 'text-emerald-400' };
 }
 
@@ -217,12 +217,12 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-white/[0.10]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#0f172a]">
             Stations Master &amp; Geospatial Explorer
           </h1>
-          <p className="mt-1.5 text-sm sm:text-[15px] text-[#f5f3ef]/68 max-w-3xl leading-relaxed">
+          <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 max-w-3xl leading-relaxed">
             Inspect {overview.quality_report.stations.normalized_count.toLocaleString()} normalized railway stations,
             WGS84 coordinate precision flags, scheduled platform activity profiles, and Haversine proximity clusters.
           </p>
@@ -234,8 +234,8 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
             onClick={() => setHighlightAnomalies((v) => !v)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
               highlightAnomalies
-                ? 'bg-[#f08a6b]/15 border-[#f08a6b]/45 text-[#f08a6b]'
-                : 'bg-[#131419] border-white/[0.12] text-[#f5f3ef]/78 hover:bg-white/[0.03]'
+                ? 'bg-red-50 border-red-200 text-red-600'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
             {highlightAnomalies ? 'Showing Coordinate Anomalies (11)' : 'Highlight Coordinate Anomalies'}
@@ -252,8 +252,8 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
               proximityMode
-                ? 'bg-[#e3c28d]/[0.12] border-[#e3c28d]/45 text-[#e3c28d]'
-                : 'bg-[#131419] border-white/[0.12] text-[#f5f3ef]/78 hover:bg-white/[0.03]'
+                ? 'bg-blue-50 border-blue-200 text-[#0049ff]'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" />
@@ -264,8 +264,8 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
 
       {/* Mobile Map vs List Switcher */}
       <div className="md:hidden flex items-center justify-between gap-2">
-        <span className="text-xs text-[#f5f3ef]/55">Atlas Layout</span>
-        <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.10]">
+        <span className="text-xs text-slate-500">Atlas Layout</span>
+        <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-200">
           {(
             [
               { id: 'all', label: 'Both', icon: Layers },
@@ -281,7 +281,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 type="button"
                 onClick={() => setMobilePane(opt.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef]'
+                  active ? 'bg-[#0049ff] text-white' : 'text-slate-700 hover:text-[#0f172a]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -325,13 +325,13 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
 
         {proximityMode && (
           <SurfaceSecondary className="xl:col-span-4 rounded-2xl p-4 flex flex-col h-[420px]">
-            <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
-              <h2 className="text-sm font-semibold text-[#f5f3ef]">WGS84 Proximity Search</h2>
-              <span className="text-[11px] font-mono text-[#f5f3ef]/55">Geodesic km</span>
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80">
+              <h2 className="text-sm font-semibold text-[#0f172a]">WGS84 Proximity Search</h2>
+              <span className="text-[11px] font-mono text-slate-500">Geodesic km</span>
             </div>
             <div className="grid grid-cols-3 gap-2 mt-3">
               <div>
-                <label htmlFor="prox-lat" className="block text-[11px] text-[#f5f3ef]/55 mb-1">
+                <label htmlFor="prox-lat" className="block text-[11px] text-slate-500 mb-1">
                   Latitude
                 </label>
                 <input
@@ -340,11 +340,11 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   value={proxLat}
                   onChange={(e) => setProxLat(e.target.value)}
                   placeholder="Lat"
-                  className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
+                  className="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 text-[#0f172a] border border-slate-200 rounded focus:outline-none focus:border-blue-200"
                 />
               </div>
               <div>
-                <label htmlFor="prox-lng" className="block text-[11px] text-[#f5f3ef]/55 mb-1">
+                <label htmlFor="prox-lng" className="block text-[11px] text-slate-500 mb-1">
                   Longitude
                 </label>
                 <input
@@ -353,11 +353,11 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   value={proxLng}
                   onChange={(e) => setProxLng(e.target.value)}
                   placeholder="Lng"
-                  className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
+                  className="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 text-[#0f172a] border border-slate-200 rounded focus:outline-none focus:border-blue-200"
                 />
               </div>
               <div>
-                <label htmlFor="prox-rad" className="block text-[11px] text-[#f5f3ef]/55 mb-1">
+                <label htmlFor="prox-rad" className="block text-[11px] text-slate-500 mb-1">
                   Radius (km)
                 </label>
                 <input
@@ -368,12 +368,12 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   value={proxRadius}
                   onChange={(e) => setProxRadius(e.target.value)}
                   placeholder="25"
-                  className="w-full px-2 py-1.5 text-xs font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded focus:outline-none focus:border-[#e3c28d]/60"
+                  className="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 text-[#0f172a] border border-slate-200 rounded focus:outline-none focus:border-blue-200"
                 />
               </div>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-[#f5f3ef]/55">Click map or run search</span>
+              <span className="text-[11px] text-slate-500">Click map or run search</span>
               <button
                 type="button"
                 onClick={() => runProximitySearch(proxLat, proxLng, proxRadius)}
@@ -382,22 +382,22 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 {proxLoading ? 'Searching...' : 'Find Nearby'}
               </button>
             </div>
-            <div className="mt-3 flex-1 overflow-y-auto border-t border-white/[0.07] pt-2 divide-y divide-white/[0.06]">
+            <div className="mt-3 flex-1 overflow-y-auto border-t border-slate-200/80 pt-2 divide-y divide-slate-100">
               {proxResults && proxResults.length === 0 && (
-                <div className="text-xs text-[#f5f3ef]/55 py-6 text-center">No geocoded stations within radius.</div>
+                <div className="text-xs text-slate-500 py-6 text-center">No geocoded stations within radius.</div>
               )}
               {proxResults?.map((st) => (
                 <button
                   key={st.station_code}
                   type="button"
                   onClick={() => handleSelectStation(st.station_code)}
-                  className="w-full text-left py-2 px-1.5 hover:bg-white/[0.03] flex items-center justify-between gap-2 text-xs"
+                  className="w-full text-left py-2 px-1.5 hover:bg-slate-50 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <span className="font-mono font-semibold text-[#e3c28d] mr-1.5">{st.station_code}</span>
-                    <span className="text-[#f5f3ef]/88 truncate">{st.station_name}</span>
+                    <span className="font-mono font-semibold text-[#0049ff] mr-1.5">{st.station_code}</span>
+                    <span className="text-[#0f172a]/88 truncate">{st.station_name}</span>
                   </div>
-                  <span className="font-mono tabular-nums text-[#f5f3ef]/55 shrink-0">
+                  <span className="font-mono tabular-nums text-slate-500 shrink-0">
                     {st.geodesic_distance_km} km
                   </span>
                 </button>
@@ -411,7 +411,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
       <SurfaceSecondary className="rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-[#f5f3ef]/38 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               aria-label="Search stations by code, name, or state"
@@ -421,7 +421,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setPage(1);
               }}
               placeholder="Search by station code, name, or state"
-              className="w-full pl-9 pr-3 py-1.5 text-sm bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+              className="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md focus:outline-none focus:border-blue-200"
             />
           </div>
 
@@ -429,12 +429,12 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
             type="button"
             onClick={() => setMobileFiltersOpen((v) => !v)}
             aria-expanded={mobileFiltersOpen}
-            className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-black/45 text-[#f5f3ef]/85 border border-white/[0.14] rounded-md hover:border-[#e3c28d]/45 cursor-pointer whitespace-nowrap shrink-0"
+            className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-md hover:border-blue-200 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#e3c28d]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0049ff]" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-[#e3c28d] text-[#17161a] font-semibold">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-[#0049ff] text-white font-semibold">
                 {activeFilterCount}
               </span>
             )}
@@ -448,7 +448,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setZone(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+              className="px-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="">All Zones</option>
               {overview.zones.map((z) => (
@@ -465,7 +465,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setStateFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+              className="px-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="">All States</option>
               {overview.states.map((st) => (
@@ -482,7 +482,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setCoordStatus(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+              className="px-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="">All Coord States</option>
               <option value="VALID_INDIA_WGS84">Valid India WGS84</option>
@@ -497,7 +497,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setStationType(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+              className="px-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="">All Types</option>
               <option value="MAINLINE_STATION">Mainline</option>
@@ -511,7 +511,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
               aria-label="Sort stations"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as StationSortBy)}
-              className="px-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md hg-select"
+              className="px-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="trains">Sort: Train Volume</option>
               <option value="code">Sort: Code A–Z</option>
@@ -524,7 +524,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
       {/* Main Grid + Desktop Station Dossier Split */}
       <div className={`grid grid-cols-1 ${selectedCode ? 'xl:grid-cols-12' : ''} gap-5 items-start ${mobilePane === 'map' ? 'hidden md:grid' : ''}`}>
         <SurfaceSecondary className={`${selectedCode ? 'xl:col-span-7' : ''} rounded-2xl overflow-hidden`}>
-          <div className="px-4 py-2.5 border-b border-white/[0.10] flex flex-wrap items-center justify-between gap-3 text-xs text-[#f5f3ef]/55">
+          <div className="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <span className="font-mono tabular-nums">
               {loading ? 'Querying station master...' : `${data.total.toLocaleString()} stations matched`}
             </span>
@@ -532,7 +532,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
               <div
                 role="group"
                 aria-label="Stations display mode"
-                className="inline-flex items-center gap-0.5 p-0.5 bg-black/45 border border-white/[0.10] rounded-lg"
+                className="inline-flex items-center gap-0.5 p-0.5 bg-slate-50 border border-slate-200 rounded-lg"
               >
                 {(
                   [
@@ -549,7 +549,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                       onClick={() => setViewMode(mode.id)}
                       aria-pressed={active}
                       className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        active ? 'text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                        active ? 'text-white' : 'text-slate-600 hover:text-[#0f172a]'
                       }`}
                     >
                       {active && (
@@ -557,7 +557,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                           layoutId="stations-view-mode-pill"
                           transition={RG_SPRING_LENS}
                           aria-hidden="true"
-                          className="absolute inset-0 bg-[#f3f0e8] rounded-md"
+                          className="absolute inset-0 bg-[#0049ff] rounded-md"
                         />
                       )}
                       <Icon className="relative z-10 w-3 h-3" />
@@ -576,7 +576,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   aria-label="Previous page"
-                  className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.05] transition-colors"
+                  className="p-1 bg-slate-50 text-[#0f172a] border border-slate-200 rounded disabled:opacity-40 hover:bg-slate-50 transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -585,7 +585,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   disabled={page >= data.totalPages}
                   onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
                   aria-label="Next page"
-                  className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.05] transition-colors"
+                  className="p-1 bg-slate-50 text-[#0f172a] border border-slate-200 rounded disabled:opacity-40 hover:bg-slate-50 transition-colors"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -611,7 +611,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                   </div>
                 ) : data.items.length === 0 ? (
                   <div className="py-12 text-center space-y-3">
-                    <p className="text-sm text-[#f5f3ef]/62">No stations match your active filters.</p>
+                    <p className="text-sm text-slate-600">No stations match your active filters.</p>
                     <button
                       type="button"
                       onClick={() => {
@@ -622,7 +622,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                         setStationType('');
                         setPage(1);
                       }}
-                      className="px-4 py-1.5 text-xs font-medium bg-white/[0.06] hover:bg-white/[0.10] text-[#f5f3ef] border border-white/[0.12] rounded-md transition-colors"
+                      className="px-4 py-1.5 text-xs font-medium bg-slate-100/80 hover:bg-slate-100 text-[#0f172a] border border-slate-200 rounded-md transition-colors"
                     >
                       Reset Filters
                     </button>
@@ -669,10 +669,10 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                                   ease: RG_EASE_SETTLE
                                 }
                           }
-                          className={`group relative isolate text-left rounded-xl p-3.5 border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3c28d]/75 overflow-hidden will-change-transform ${
+                          className={`group relative isolate text-left rounded-xl p-3.5 border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0049ff]/75 overflow-hidden will-change-transform ${
                             isSel
-                              ? 'bg-[#e3c28d]/[0.09] border-[#e3c28d]/55 shadow-[0_18px_40px_-20px_rgba(227,194,141,0.35)]'
-                              : 'bg-[#121318]/90 border-white/[0.09] border-t-white/[0.18] hover:bg-[#171820] hover:border-[#e3c28d]/38 hover:shadow-[0_22px_44px_-22px_rgba(0,0,0,0.92),0_0_24px_-12px_rgba(227,194,141,0.22)]'
+                              ? 'bg-blue-50 border-blue-200 shadow-[0_18px_40px_-20px_rgba(227,194,141,0.35)]'
+                              : 'bg-white border-slate-200/80 border-t-slate-200 hover:bg-blue-50/50 hover:border-blue-200 hover:shadow-[0_22px_44px_-22px_rgba(0,0,0,0.92),0_0_24px_-12px_rgba(227,194,141,0.22)]'
                           }`}
                         >
                           <span
@@ -686,39 +686,39 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
 
                           <div className="relative z-10 flex items-baseline justify-between gap-2">
                             <div className="flex items-baseline gap-1.5 min-w-0">
-                              <span className="font-mono text-sm font-semibold text-[#e3c28d] tracking-wide">
+                              <span className="font-mono text-sm font-semibold text-[#0049ff] tracking-wide">
                                 {st.station_code}
                               </span>
                               {st.successor_code && (
-                                <span className="font-mono text-[10px] text-[#e3c28d]/80">
+                                <span className="font-mono text-[10px] text-[#0049ff]">
                                   →{st.successor_code}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] font-mono text-[#f5f3ef]/55 truncate">
+                            <span className="text-[11px] font-mono text-slate-500 truncate">
                               {st.railway_zone_code || '—'} · {st.state || 'Unmapped'}
                             </span>
                           </div>
 
                           <div className="relative z-10 mt-1.5 flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-sm font-medium text-[#f5f3ef] leading-snug truncate group-hover:text-white transition-colors">
+                              <div className="text-sm font-medium text-[#0f172a] leading-snug truncate group-hover:text-[#0f172a] transition-colors">
                                 {st.station_name}
                               </div>
-                              <div className="text-[11px] text-[#f5f3ef]/52 mt-0.5 truncate">
+                              <div className="text-[11px] text-slate-500 mt-0.5 truncate">
                                 {st.station_type.replace(/_/g, ' ')} · {st.station_status}
                               </div>
                             </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-[#f5f3ef]/30 group-hover:text-[#e3c28d] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 mt-0.5" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0049ff] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 mt-0.5" />
                           </div>
 
-                          <div className="relative z-10 mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px]">
+                          <div className="relative z-10 mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2 text-[11px]">
                             <div className="font-mono tabular-nums truncate">
-                              <span className="text-[#f5f3ef] font-medium">
+                              <span className="text-[#0f172a] font-medium">
                                 {st.scheduled_train_count.toLocaleString()}
                               </span>
-                              <span className="text-[#f5f3ef]/45"> halts · </span>
-                              <span className={coordWarn ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/55'}>
+                              <span className="text-slate-500"> halts · </span>
+                              <span className={coordWarn ? 'text-[#0049ff]' : 'text-slate-500'}>
                                 {st.latitude !== null && st.longitude !== null
                                   ? `${st.latitude.toFixed(2)}, ${st.longitude.toFixed(2)}`
                                   : 'No GPS'}
@@ -726,7 +726,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                             </div>
 
                             <div className="flex items-center gap-1.5 shrink-0" title="Scheduled timetable activity tier">
-                              <div className="w-10 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                              <div className="w-10 h-1.5 bg-slate-100/80 rounded-full overflow-hidden">
                                 <div
                                   style={{ width: `${Math.max(6, activity.score)}%` }}
                                   className={`h-full rounded-full ${activity.barClass}`}
@@ -754,7 +754,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
               >
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/55 font-medium">
+                    <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
                       <th className="py-2.5 px-3.5">Code</th>
                       <th className="py-2.5 px-3.5">Station Name &amp; Type</th>
                       <th className="py-2.5 px-3.5">Zone / State</th>
@@ -763,7 +763,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                       <th className="py-2.5 px-3.5">Activity Index</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]" onMouseLeave={() => setHoveredStationCode(null)}>
+                  <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredStationCode(null)}>
                     {data.items.map((st) => {
                       const isSel = selectedCode === st.station_code;
                       const coordWarn = st.coordinate_status !== 'VALID_INDIA_WGS84';
@@ -784,32 +784,32 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                             }
                           }}
                           aria-selected={isSel}
-                          className={`cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3c28d] ${
-                            isSel ? 'bg-[#e3c28d]/[0.11]' : 'hover:bg-white/[0.04]'
+                          className={`cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0049ff] ${
+                            isSel ? 'bg-[#0049ff]/[0.11]' : 'hover:bg-slate-50'
                           }`}
                         >
-                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#e3c28d] whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#0049ff] whitespace-nowrap">
                             {st.station_code}
                             {st.successor_code && (
-                              <span className="ml-1 text-[10px] text-[#e3c28d] font-normal">
+                              <span className="ml-1 text-[10px] text-[#0049ff] font-normal">
                                 →{st.successor_code}
                               </span>
                             )}
                           </td>
                           <td className="py-2.5 px-3.5">
-                            <div className="font-medium text-[#f5f3ef]">{st.station_name}</div>
-                            <div className="text-[11px] text-[#f5f3ef]/55">
+                            <div className="font-medium text-[#0f172a]">{st.station_name}</div>
+                            <div className="text-[11px] text-slate-500">
                               {st.station_type.replace(/_/g, ' ')} · {st.station_status}
                             </div>
                           </td>
-                          <td className="py-2.5 px-3.5 text-[#f5f3ef]/68">
-                            <span className="font-mono text-[#f5f3ef]/90">{st.railway_zone_code || '—'}</span>
-                            <span className="text-white/20 mx-1">/</span>
+                          <td className="py-2.5 px-3.5 text-slate-600">
+                            <span className="font-mono text-slate-900">{st.railway_zone_code || '—'}</span>
+                            <span className="text-slate-300 mx-1">/</span>
                             <span>{st.state || 'Unmapped'}</span>
                           </td>
                           <td
                             className={`py-2.5 px-3.5 font-mono tabular-nums ${
-                              coordWarn ? 'text-[#e3c28d]' : 'text-[#f5f3ef]/62'
+                              coordWarn ? 'text-[#0049ff]' : 'text-slate-600'
                             }`}
                           >
                             {st.latitude !== null && st.longitude !== null
@@ -817,17 +817,17 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                               : 'Unavailable'}
                           </td>
                           <td className="py-2.5 px-3.5 text-right font-mono tabular-nums whitespace-nowrap">
-                            <span className="text-[#f5f3ef] font-medium">
+                            <span className="text-[#0f172a] font-medium">
                               {st.scheduled_train_count.toLocaleString()}
                             </span>
-                            <span className="text-white/20 mx-1">/</span>
-                            <span className="text-[#f5f3ef]/55">
+                            <span className="text-slate-300 mx-1">/</span>
+                            <span className="text-slate-500">
                               {(st.passing_train_count ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td className="py-2.5 px-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-2">
-                              <div className="w-14 h-1.5 bg-white/[0.06] rounded-full overflow-hidden shrink-0">
+                              <div className="w-14 h-1.5 bg-slate-100/80 rounded-full overflow-hidden shrink-0">
                                 <div
                                   style={{ width: `${Math.max(4, activity.score)}%` }}
                                   className={`h-full rounded-full ${activity.barClass}`}
@@ -843,7 +843,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                     })}
                     {!loading && data.items.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="py-10 text-center text-[#f5f3ef]/55">
+                        <td colSpan={6} className="py-10 text-center text-slate-500">
                           No stations match your active filters.
                         </td>
                       </tr>
@@ -868,7 +868,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
         <SheetContent side="bottom" className="xl:hidden max-h-[88vh] overflow-y-auto">
           <SheetHeader className="mb-4">
             <SheetTitle>
-              <span className="font-mono text-[#e3c28d] mr-2">{selectedCode}</span>
+              <span className="font-mono text-[#0049ff] mr-2">{selectedCode}</span>
               {dossier?.station.station_name || selectedCode}
             </SheetTitle>
             {dossier && (

@@ -159,11 +159,11 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
       <SurfacePrimary className="rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#e3c28d]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#0049ff]">
               <Compass className="w-3.5 h-3.5" />
               <span>Travel-Time Reachability Explorer</span>
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#f5f3ef] mt-0.5">
+            <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#0f172a] mt-0.5">
               Where can you travel within {maxHours} hours?
             </h2>
           </div>
@@ -172,7 +172,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
             type="button"
             onClick={handleUseMyLocation}
             disabled={locating}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] text-xs font-medium text-[#e3c28d] transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-[#0049ff] transition-colors cursor-pointer disabled:opacity-60"
           >
             <LocateFixed className="w-3.5 h-3.5" />
             <span>{locating ? 'Locating...' : 'Use My Location'}</span>
@@ -197,8 +197,8 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
           </div>
 
           <div className="md:col-span-3">
-            <div className="text-xs font-medium text-[#f5f3ef]/68 mb-1.5">Max Travel Time</div>
-            <div className="flex items-center gap-1 p-1 bg-black/40 border border-white/[0.10] rounded-xl">
+            <div className="text-xs font-medium text-slate-600 mb-1.5">Max Travel Time</div>
+            <div className="flex items-center gap-1 p-1 bg-slate-50 border border-slate-200 rounded-xl">
               {DURATION_PRESETS.map((hrs) => {
                 const active = maxHours === hrs;
                 return (
@@ -210,7 +210,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
                       fetchReachable(originCode, hrs, timeWindow, dayFilter);
                     }}
                     className={`flex-1 py-1.5 text-xs font-mono font-medium rounded-lg transition-colors cursor-pointer ${
-                      active ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef]'
+                      active ? 'bg-[#0049ff] text-white' : 'text-slate-700 hover:text-[#0f172a]'
                     }`}
                   >
                     {hrs}h
@@ -222,7 +222,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
 
           <div className="md:col-span-3 grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="explore-dep-window" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+              <label htmlFor="explore-dep-window" className="block text-xs font-medium text-slate-600 mb-1.5">
                 Departure
               </label>
               <select
@@ -243,7 +243,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
               </select>
             </div>
             <div>
-              <label htmlFor="explore-day-filter" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1.5">
+              <label htmlFor="explore-day-filter" className="block text-xs font-medium text-slate-600 mb-1.5">
                 Weekday
               </label>
               <select
@@ -282,7 +282,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
       </SurfacePrimary>
 
       {error && (
-        <SurfaceSecondary className="rounded-2xl p-4 text-xs text-[#f08a6b] border border-[#f08a6b]/30">
+        <SurfaceSecondary className="rounded-2xl p-4 text-xs text-red-600 border border-red-200">
           {error}
         </SurfaceSecondary>
       )}
@@ -295,10 +295,10 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
         </div>
       ) : data && (
         <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/62">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span>
               Direct passenger stations reachable from{' '}
-              <strong className="font-mono text-[#e3c28d]">{data.from.station_code}</strong> ({data.from.station_name})
+              <strong className="font-mono text-[#0049ff]">{data.from.station_code}</strong> ({data.from.station_name})
               within {data.query.maxHours}h
             </span>
             <span className="font-mono tabular-nums">
@@ -307,7 +307,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
           </div>
 
           {data.destinations.length === 0 ? (
-            <SurfaceSecondary className="rounded-2xl p-8 text-center text-xs text-[#f5f3ef]/55">
+            <SurfaceSecondary className="rounded-2xl p-8 text-center text-xs text-slate-500">
               No direct active long-distance destinations matched this duration/time filter from {data.from.station_code}. Try expanding hours or switching to &ldquo;Any Time&rdquo;.
             </SurfaceSecondary>
           ) : (
@@ -315,7 +315,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
               {data.destinations.map((dest) => (
                 <SurfaceSecondary
                   key={dest.station_code}
-                  className="rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[#e3c28d]/35 transition-colors"
+                  className="rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-blue-200 transition-colors"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -324,18 +324,18 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
                         onClick={() => onInspectStation(dest.station_code)}
                         className="text-left min-w-0 group cursor-pointer"
                       >
-                        <div className="font-mono text-xs font-semibold text-[#e3c28d] flex items-center gap-1.5">
+                        <div className="font-mono text-xs font-semibold text-[#0049ff] flex items-center gap-1.5">
                           <MapPin className="w-3 h-3 shrink-0" />
                           <span>{dest.station_code}</span>
                           {dest.railway_zone_code && (
-                            <span className="text-[#f5f3ef]/45 font-normal">· {dest.railway_zone_code}</span>
+                            <span className="text-slate-500 font-normal">· {dest.railway_zone_code}</span>
                           )}
                         </div>
-                        <div className="font-serif text-lg text-[#f5f3ef] group-hover:text-[#e3c28d] transition-colors truncate mt-0.5">
+                        <div className="font-serif text-lg text-[#0f172a] group-hover:text-[#0049ff] transition-colors truncate mt-0.5">
                           {dest.station_name}
                         </div>
                         {dest.state && (
-                          <div className="text-[11px] text-[#f5f3ef]/50 truncate">{dest.state}</div>
+                          <div className="text-[11px] text-slate-500 truncate">{dest.state}</div>
                         )}
                       </button>
 
@@ -344,25 +344,25 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
                           <Clock className="w-3 h-3" />
                           <span>{formatMinutes(dest.fastest_mins)}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-[#f5f3ef]/48 mt-0.5">
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">
                           {dest.service_count} train{dest.service_count > 1 ? 's' : ''}
                         </div>
                       </div>
                     </div>
 
-                    <div className="px-3 py-2 rounded-xl bg-black/35 border border-white/[0.07] text-xs space-y-1">
+                    <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
                       <button
                         type="button"
                         onClick={() => onInspectTrain(dest.sample_train.train_number)}
-                        className="flex items-center gap-1.5 text-left hover:text-[#e3c28d] w-full truncate cursor-pointer"
+                        className="flex items-center gap-1.5 text-left hover:text-[#0049ff] w-full truncate cursor-pointer"
                       >
-                        <TrainFront className="w-3 h-3 text-[#e3c28d] shrink-0" />
-                        <span className="font-mono font-semibold text-[#e3c28d]">
+                        <TrainFront className="w-3 h-3 text-[#0049ff] shrink-0" />
+                        <span className="font-mono font-semibold text-[#0049ff]">
                           {dest.sample_train.train_number}
                         </span>
-                        <span className="text-[#f5f3ef]/85 truncate">{dest.sample_train.train_name}</span>
+                        <span className="text-slate-800 truncate">{dest.sample_train.train_name}</span>
                       </button>
-                      <div className="flex items-center justify-between font-mono text-[11px] text-[#f5f3ef]/58">
+                      <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
                         <span>
                           Dep {dest.sample_train.departure_time || '--'} → Arr{' '}
                           {dest.sample_train.arrival_time || '--'}
@@ -375,7 +375,7 @@ export const TravelTimeExplorerPanel: React.FC<TravelTimeExplorerPanelProps> = (
                   <button
                     type="button"
                     onClick={() => onLaunchRoute(data.from.station_code, dest.station_code)}
-                    className="w-full h-9 rounded-full bg-white/[0.06] hover:bg-[#f3f0e8] text-[#f5f3ef] hover:text-[#17161a] border border-white/[0.12] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full h-9 rounded-full bg-slate-100/80 hover:bg-[#0049ff] text-[#0f172a] hover:text-[#0f172a] border border-slate-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Compare all trains</span>
                     <ArrowRight className="w-3.5 h-3.5" />

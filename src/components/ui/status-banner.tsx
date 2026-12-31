@@ -18,28 +18,28 @@ const TONE_MAP: Record<
   { wrap: string; iconColor: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
   warning: {
-    wrap: 'bg-[#e3c28d]/[0.09] border-[#e3c28d]/30 text-[#f5f3ef]',
-    iconColor: 'text-[#e3c28d]',
+    wrap: 'bg-blue-50 border-blue-200 text-[#0f172a]',
+    iconColor: 'text-[#0049ff]',
     Icon: AlertTriangle
   },
   info: {
-    wrap: 'bg-[#0e0f13] border-white/[0.14] text-[#f5f3ef]/90',
-    iconColor: 'text-[#e3c28d]',
+    wrap: 'bg-[#f8fafc] border-slate-200 text-slate-900',
+    iconColor: 'text-[#0049ff]',
     Icon: Info
   },
   danger: {
-    wrap: 'bg-[#f08a6b]/[0.10] border-[#f08a6b]/35 text-[#f5f3ef]',
-    iconColor: 'text-[#f08a6b]',
+    wrap: 'bg-red-50 border-red-200 text-[#0f172a]',
+    iconColor: 'text-red-600',
     Icon: ShieldAlert
   },
   success: {
-    wrap: 'bg-emerald-500/[0.09] border-emerald-400/30 text-[#f5f3ef]',
+    wrap: 'bg-emerald-50 border-emerald-200 text-[#0f172a]',
     iconColor: 'text-emerald-400',
     Icon: CheckCircle2
   },
   neutral: {
-    wrap: 'bg-[#111217] border-white/[0.10] text-[#f5f3ef]/80',
-    iconColor: 'text-[#f5f3ef]/60',
+    wrap: 'bg-slate-50 border-slate-200 text-slate-800',
+    iconColor: 'text-slate-600',
     Icon: Info
   }
 };
@@ -67,8 +67,8 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
       <div className="flex items-start gap-2.5 min-w-0">
         <Icon className={cn('w-4 h-4 mt-0.5 shrink-0', cfg.iconColor)} />
         <div className="min-w-0 leading-relaxed space-y-0.5">
-          {title && <div className="font-semibold text-[#f5f3ef]">{title}</div>}
-          <div className="text-[#f5f3ef]/78 text-xs leading-relaxed">{children}</div>
+          {title && <div className="font-semibold text-[#0f172a]">{title}</div>}
+          <div className="text-slate-700 text-xs leading-relaxed">{children}</div>
         </div>
       </div>
       {actions && <div className="shrink-0 flex items-center gap-2">{actions}</div>}

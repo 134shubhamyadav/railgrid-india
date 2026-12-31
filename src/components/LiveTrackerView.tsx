@@ -452,11 +452,11 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     const geoLayer = L.geoJSON(indiaBoundaries as unknown as GeoJSON.GeoJsonObject, {
       pane: 'indiaLandPane',
       style: {
-        color: '#5a6175',
-        weight: 1.25,
-        opacity: 0.85,
-        fillColor: '#131620',
-        fillOpacity: 0.94
+        color: '#64748b',
+        weight: 1.15,
+        opacity: 0.78,
+        fillColor: '#ffffff',
+        fillOpacity: 0.96
       },
       onEachFeature: (feature, layer) => {
         const p = feature?.properties as StateGeoProps | undefined;
@@ -468,7 +468,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
         );
         layer.on({
           mouseover: (e: L.LeafletMouseEvent) => {
-            (e.target as L.Path).setStyle({ weight: 2.0, color: '#e3c28d', fillColor: '#1b1f2d', fillOpacity: 0.96 });
+            (e.target as L.Path).setStyle({ weight: 2.0, color: '#0049ff', fillColor: '#dbeafe', fillOpacity: 0.98 });
           },
           mouseout: (e: L.LeafletMouseEvent) => {
             geoLayer.resetStyle(e.target as L.Path);
@@ -520,7 +520,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
         });
         layer.on({
           mouseover: (e: L.LeafletMouseEvent) => {
-            (e.target as L.Path).setStyle({ weight: 1.4, color: '#e3c28d', fillOpacity: 0.25 });
+            (e.target as L.Path).setStyle({ weight: 1.4, color: '#0049ff', fillOpacity: 0.25 });
           },
           mouseout: (e: L.LeafletMouseEvent) => {
             distLayer.resetStyle(e.target as L.Path);
@@ -560,7 +560,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
         const isTrunk = trains >= 45;
         return {
           renderer,
-          color: '#e3c28d',
+          color: '#0049ff',
           weight: isTrunk ? 1.15 : 0.65,
           opacity: isTrunk ? 0.36 : 0.16
         };
@@ -633,7 +633,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
             : coords.slice(splitIdx);
         if (remainingCoords.length >= 2) {
           const remainingLine = L.polyline(remainingCoords, {
-            color: '#e3c28d',
+            color: '#0049ff',
             weight: 3.5,
             opacity: 0.92,
             dashArray: liveData.position.phase === 'NOT_YET_DEPARTED' ? '6 6' : undefined,
@@ -671,7 +671,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
           ? '#ffffff'
           : st.state === 'PASSED'
             ? '#047857'
-            : '#e3c28d';
+            : '#0049ff';
 
       const marker = L.circleMarker(pos, {
         radius: isOrigin || isDest || st.state === 'CURRENT' ? 7.5 : 4.5,
@@ -683,14 +683,14 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
 
       marker.bindPopup(
         `<div style="font-family:'DM Sans',sans-serif;min-width:190px;font-size:12px;color:#f5f3ef;">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#e3c28d;font-weight:600;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#0049ff;font-weight:600;">
             ${st.code} · ${st.state}
           </div>
           <div style="font-weight:600;margin-top:2px;">${st.name}</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,243,239,0.68);margin-top:4px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569;margin-top:4px;">
             Arr: ${st.arr || '--'} · Dep: ${st.dep || '--'}${st.halt !== null ? ` · Halt ${st.halt}m` : ''}
           </div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,243,239,0.52);margin-top:3px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#64748b;margin-top:3px;">
             ${st.latitude.toFixed(5)}°N, ${st.longitude.toFixed(5)}°E · Day +${st.day}
           </div>
         </div>`
@@ -718,21 +718,21 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       allLatLngs.push([tLat, tLng]);
       const trainIcon = L.divIcon({
         className: 'railgrid-live-train-icon',
-        html: `<div class="rg-live-beacon-wrap"><span class="rg-live-beacon-ring"></span><div style="position:relative;background:#111217;color:#f5f3ef;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid #e3c28d;box-shadow:0 6px 18px rgba(0,0,0,0.75);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;"><span>${liveData.train.train_number}</span></div></div>`,
+        html: `<div class="rg-live-beacon-wrap"><span class="rg-live-beacon-ring"></span><div style="position:relative;background:#111217;color:#f5f3ef;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid #0049ff;box-shadow:0 6px 18px rgba(0,0,0,0.75);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;"><span>${liveData.train.train_number}</span></div></div>`,
         iconSize: [70, 28],
         iconAnchor: [35, 14]
       });
       const activeMarker = L.marker([tLat, tLng], { icon: trainIcon, zIndexOffset: 900 }).addTo(corridorGroup);
       activeMarker.bindPopup(
         `<div style="font-family:'DM Sans',sans-serif;font-size:12px;min-width:190px;color:#f5f3ef;">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#e3c28d;font-weight:600;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#0049ff;font-weight:600;">
             ${liveData.train.train_number} · ${liveData.tracking_mode === 'LIVE_API_TRACKING' ? 'EXTERNAL LIVE API' : 'SCHEDULED IST SIMULATION'}
           </div>
           <div style="font-weight:600;margin-top:2px;">${liveData.train.train_name}</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,243,239,0.68);margin-top:4px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569;margin-top:4px;">
             ${formatPhaseLabel(liveData.position.phase)} · ${liveData.position.progress_percent}%
           </div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,243,239,0.52);margin-top:2px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#64748b;margin-top:2px;">
             ${tLat.toFixed(5)}°N, ${tLng.toFixed(5)}°E
           </div>
         </div>`
@@ -780,10 +780,10 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
     if (match && match.latitude !== null && match.longitude !== null) {
       L.circleMarker([match.latitude, match.longitude], {
         radius: 12,
-        color: '#e3c28d',
+        color: '#0049ff',
         weight: 2.2,
         dashArray: '4, 3',
-        fillColor: '#e3c28d',
+        fillColor: '#0049ff',
         fillOpacity: 0.22
       }).addTo(hoverGroup);
     }
@@ -859,21 +859,21 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="pb-4 border-b border-white/[0.10] flex flex-wrap items-end justify-between gap-4">
+      <div className="pb-4 border-b border-slate-200 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#0f172a]">
             Train Position Tracker
           </h1>
-          <p className="mt-1.5 text-sm sm:text-[15px] text-[#f5f3ef]/68 max-w-3xl leading-relaxed">
+          <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 max-w-3xl leading-relaxed">
             Compares three distinct position modes: Scheduled IST Timetable Simulation, On-Board Device GPS Snap,
             and an optional External Live Delay API proxy with direct NTES verification. Zero fabricated delays.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[#f5f3ef]/68">
-          <Clock className="w-4 h-4 text-[#f5f3ef]/45" />
+        <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-600">
+          <Clock className="w-4 h-4 text-slate-500" />
           <span>IST (Asia/Kolkata):</span>
-          <span className="text-sm font-semibold text-[#f5f3ef]">{istClock}</span>
+          <span className="text-sm font-semibold text-[#0f172a]">{istClock}</span>
         </div>
       </div>
 
@@ -881,25 +881,25 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       <SurfacePrimary as="form" onSubmit={handleTrackSubmit} className="rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[220px]">
-            <label htmlFor="tracker-train-input" className="block text-xs font-medium text-[#f5f3ef]/68 mb-1">
+            <label htmlFor="tracker-train-input" className="block text-xs font-medium text-slate-600 mb-1">
               Train Number
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 text-[#f5f3ef]/38 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="tracker-train-input"
                 type="text"
                 value={inputTrain}
                 onChange={(e) => setInputTrain(e.target.value)}
                 placeholder="Enter 5-digit train number"
-                className="w-full pl-9 pr-3 py-2 text-sm font-mono bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+                className="w-full pl-9 pr-3 py-2 text-sm font-mono bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md focus:outline-none focus:border-blue-200"
               />
             </div>
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-[#f5f3ef]/68 mb-1">Origin Departure Day</span>
-            <div role="group" aria-label="Origin departure day offset" className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-full">
+            <span className="block text-xs font-medium text-slate-600 mb-1">Origin Departure Day</span>
+            <div role="group" aria-label="Origin departure day offset" className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-full">
               {(
                 [
                   [0, 'Today'],
@@ -914,8 +914,8 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                   onClick={() => setStartDay(offset)}
                   className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     startDay === offset
-                      ? 'bg-[#f3f0e8] text-[#17161a]'
-                      : 'text-[#f5f3ef]/68 hover:text-[#f5f3ef]'
+                      ? 'bg-[#0049ff] text-white'
+                      : 'text-slate-600 hover:text-[#0f172a]'
                   }`}
                 >
                   {label}
@@ -937,15 +937,15 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
             type="button"
             onClick={() => fetchLiveStatus(activeTrainNumber, startDay, false)}
             disabled={loading || !activeTrainNumber.trim()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-black/45 text-[#f5f3ef]/80 border border-white/[0.12] rounded-md hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/[0.07] text-xs">
-          <span className="text-[#f5f3ef]/45 mr-1">Sample Services:</span>
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/80 text-xs">
+          <span className="text-slate-500 mr-1">Sample Services:</span>
           {QUICK_TRACK_TRAINS.map((qt) => (
             <button
               key={qt.num}
@@ -953,8 +953,8 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
               onClick={() => handleSelectQuickTrain(qt.num)}
               className={`px-2.5 py-1 font-mono text-[11px] rounded transition-colors whitespace-nowrap ${
                 activeTrainNumber === qt.num
-                  ? 'bg-[#f3f0e8] text-[#17161a]'
-                  : 'bg-white/[0.06] text-[#f5f3ef]/80 hover:bg-white/[0.12]'
+                  ? 'bg-[#0049ff] text-white'
+                  : 'bg-slate-100/80 text-slate-800 hover:bg-slate-100'
               }`}
             >
               {qt.label}
@@ -970,7 +970,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       )}
 
       {!activeTrainNumber.trim() && !loading && (
-        <SurfaceSecondary className="rounded-2xl p-5 text-xs sm:text-sm text-[#f5f3ef]/68 flex flex-wrap items-center justify-between gap-2">
+        <SurfaceSecondary className="rounded-2xl p-5 text-xs sm:text-sm text-slate-600 flex flex-wrap items-center justify-between gap-2">
           <span>
             Enter a train number above or pick a sample service to inspect its simulated IST timetable position, snap device GPS, or check external NTES verification.
           </span>
@@ -982,7 +982,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
           {/* Train Identity Banner */}
           <SurfaceSecondary className="rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#f5f3ef]/55">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500">
                 <button
                   type="button"
                   onClick={() => {
@@ -995,7 +995,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                     setTimeout(() => setCopiedTrain((prev) => (prev === num ? null : prev)), 1500);
                   }}
                   title="Copy train number"
-                  className="inline-flex items-center gap-1 font-semibold text-[#e3c28d] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-semibold text-[#0049ff] hover:underline cursor-pointer"
                 >
                   <span>{liveData.train.train_number}</span>
                   {copiedTrain === liveData.train.train_number ? (
@@ -1007,14 +1007,14 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>{liveData.train.train_type}</span>
                 <span aria-hidden="true">·</span>
-                <span className={liveData.train.train_status === 'ACTIVE' ? 'text-emerald-400 font-medium' : 'text-[#e3c28d]'}>
+                <span className={liveData.train.train_status === 'ACTIVE' ? 'text-emerald-400 font-medium' : 'text-[#0049ff]'}>
                   {liveData.train.train_status} ({liveData.train.verification_status})
                 </span>
               </div>
-              <h2 className="mt-1 font-serif text-xl font-normal tracking-tight text-[#f5f3ef]">
+              <h2 className="mt-1 font-serif text-xl font-normal tracking-tight text-[#0f172a]">
                 {liveData.train.train_name}
               </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-[#f5f3ef]/68">
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-slate-600">
                 <span>
                   {liveData.train.origin_code} ({liveData.train.origin_name}) → {liveData.train.destination_code} ({liveData.train.destination_name})
                 </span>
@@ -1035,7 +1035,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
               <button
                 type="button"
                 onClick={() => onInspectTrain(liveData.train.train_number)}
-                className="px-3 py-1.5 text-xs font-medium bg-black/45 text-[#f5f3ef]/80 border border-white/[0.12] rounded-md hover:border-[#e3c28d]/60 hover:text-[#e3c28d] transition-colors whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-md hover:border-blue-200 hover:text-[#0049ff] transition-colors whitespace-nowrap"
               >
                 Full Timetable &amp; Fares
               </button>
@@ -1083,8 +1083,8 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
       {/* Mobile Map vs Timeline Switcher */}
       {liveData && (
         <div className="md:hidden flex items-center justify-between gap-2">
-          <span className="text-xs text-[#f5f3ef]/55">Layout View</span>
-          <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.10]">
+          <span className="text-xs text-slate-500">Layout View</span>
+          <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-200">
             {(
               [
                 { id: 'all', label: 'Both', icon: Layers },
@@ -1100,7 +1100,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                   type="button"
                   onClick={() => setMobilePane(opt.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/70 hover:text-[#f5f3ef]'
+                    active ? 'bg-[#0049ff] text-white' : 'text-slate-700 hover:text-[#0f172a]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -1117,22 +1117,22 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
         as="section"
         className={`rounded-2xl overflow-hidden ${mobilePane === 'timeline' && liveData ? 'hidden md:block' : 'block'}`}
       >
-        <div className="px-4 py-3 border-b border-white/[0.10] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             {liveData ? (
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="font-semibold text-[#f5f3ef]">
+                <span className="font-semibold text-[#0f172a]">
                   Timetable Corridor Map · {liveData.train.train_number}
                 </span>
-                <span className="text-white/20">·</span>
-                <span className="text-[#f5f3ef]/62">
+                <span className="text-slate-300">·</span>
+                <span className="text-slate-600">
                   {liveData.rail_path.vertex_count} vertices · {liveData.rail_path.stops.length} halts
                 </span>
-                <span className="text-white/20">·</span>
-                <span className="text-[#f5f3ef]/55">Path: {liveData.rail_path.geometry_source}</span>
+                <span className="text-slate-300">·</span>
+                <span className="text-slate-500">Path: {liveData.rail_path.geometry_source}</span>
               </div>
             ) : (
-              <div className="text-xs font-mono text-[#f5f3ef]/55">
+              <div className="text-xs font-mono text-slate-500">
                 Timetable Corridor Map · Select a train above to render its station-to-station path
               </div>
             )}
@@ -1163,7 +1163,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
           </div>
         </div>
 
-        <div className="relative h-[440px] w-full bg-[#0e0f13]">
+        <div className="relative h-[440px] w-full bg-[#f8fafc]">
           <div ref={mapContainerRef} className="h-full w-full z-0" />
           <ObsidianMapZoomHud
             onZoomIn={() => mapInstanceRef.current?.zoomIn()}
@@ -1179,28 +1179,28 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
             centerLabel="Center on active train"
           />
           {loading && (
-            <div className="absolute inset-0 z-10 bg-[#08080a]/75 backdrop-blur-sm flex items-center justify-center text-xs font-medium text-[#f5f3ef]/80">
+            <div className="absolute inset-0 z-10 bg-[#f4f6fb] backdrop-blur-sm flex items-center justify-center text-xs font-medium text-slate-800">
               Tracing timetable-reconstructed path &amp; IST schedule position...
             </div>
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-white/[0.10] bg-white/[0.03] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/62">
+        <div className="px-4 py-2 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-0.5 bg-emerald-400 inline-block" /> Traversed Segment
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[#e3c28d] inline-block" /> Remaining Segment
+              <span className="w-3 h-0.5 bg-[#0049ff] inline-block" /> Remaining Segment
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f08a6b] inline-block" /> Active Halt / GPS Snap
+              <span className="w-2.5 h-2.5 rounded-full bg-[#d50000] inline-block" /> Active Halt / GPS Snap
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" /> Device GPS Fix
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[#f5f3ef]/50">
+          <span className="font-mono text-[11px] text-slate-500">
             Timetable-reconstructed corridor (physical_track_verified: false) · Double-click station marker to inspect
           </span>
         </div>
@@ -1211,23 +1211,23 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
           as="section"
           className={`rounded-2xl overflow-hidden ${mobilePane === 'map' ? 'hidden md:block' : 'block'}`}
         >
-          <div className="px-4 py-3 border-b border-white/[0.10] flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+              <h3 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
                 Scheduled Station Progress Timeline ({liveData.position.stop_states.length} Halts)
               </h3>
-              <p className="text-xs text-[#f5f3ef]/55">
+              <p className="text-xs text-slate-500">
                 Evaluated against IST {liveData.position.ist.time_ist} (Departure Day Offset: +{liveData.start_day_offset}d). Hover row to locate on map, click to open Station Master.
               </p>
             </div>
-            <span className="font-mono text-xs text-[#f5f3ef]/55 tabular-nums">
+            <span className="font-mono text-xs text-slate-500 tabular-nums">
               {liveData.position.stop_states.filter((s) => s.state === 'PASSED').length} / {liveData.position.stop_states.length} passed
             </span>
           </div>
 
           <div className="overflow-x-auto max-h-[420px]">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
+              <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                 <tr>
                   <th className="py-2 px-3.5">#</th>
                   <th className="py-2 px-3.5">Station</th>
@@ -1238,46 +1238,46 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({
                   <th className="py-2 px-3.5">Schedule State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]" onMouseLeave={() => setHoveredStationCode(null)}>
+              <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredStationCode(null)}>
                 {liveData.position.stop_states.map((st, idx) => (
                   <tr
                     key={`${idx}-${st.code}`}
                     onMouseEnter={() => setHoveredStationCode(st.code)}
                     className={
                       st.state === 'CURRENT' || st.state === 'NEXT'
-                        ? 'bg-[#e3c28d]/[0.09] hover:bg-[#e3c28d]/[0.12]'
+                        ? 'bg-blue-50 hover:bg-blue-50'
                         : st.state === 'PASSED'
-                          ? 'bg-white/[0.02] text-[#f5f3ef]/55 hover:bg-white/[0.03]'
-                          : 'hover:bg-white/[0.03]'
+                          ? 'bg-slate-50 text-slate-500 hover:bg-slate-50'
+                          : 'hover:bg-slate-50'
                     }
                   >
-                    <td className="py-2 px-3.5 font-mono tabular-nums text-[#f5f3ef]/45">{idx + 1}</td>
+                    <td className="py-2 px-3.5 font-mono tabular-nums text-slate-500">{idx + 1}</td>
                     <td className="py-2 px-3.5">
                       <button
                         type="button"
                         onClick={() => onInspectStation(st.code)}
-                        className="inline-flex items-center gap-1.5 text-left hover:text-[#e3c28d]"
+                        className="inline-flex items-center gap-1.5 text-left hover:text-[#0049ff]"
                       >
-                        <span className="font-mono font-semibold text-[#e3c28d]">{st.code}</span>
-                        <span className="font-medium text-[#f5f3ef]">{st.name}</span>
+                        <span className="font-mono font-semibold text-[#0049ff]">{st.code}</span>
+                        <span className="font-medium text-[#0f172a]">{st.name}</span>
                       </button>
                     </td>
-                    <td className="py-2 px-3.5 font-mono tabular-nums text-[#f5f3ef]/90">{st.arr || '--'}</td>
-                    <td className="py-2 px-3.5 font-mono tabular-nums text-[#f5f3ef]/90">{st.dep || '--'}</td>
-                    <td className="py-2 px-3.5 text-right font-mono tabular-nums text-[#f5f3ef]/62">
+                    <td className="py-2 px-3.5 font-mono tabular-nums text-slate-900">{st.arr || '--'}</td>
+                    <td className="py-2 px-3.5 font-mono tabular-nums text-slate-900">{st.dep || '--'}</td>
+                    <td className="py-2 px-3.5 text-right font-mono tabular-nums text-slate-600">
                       {st.halt !== null ? `${st.halt}m` : '--'}
                     </td>
-                    <td className="py-2 px-3.5 text-right font-mono tabular-nums text-[#f5f3ef]/62">
+                    <td className="py-2 px-3.5 text-right font-mono tabular-nums text-slate-600">
                       +{st.day}
                     </td>
                     <td className="py-2 px-3.5 font-mono text-[11px] whitespace-nowrap">
                       <span
                         className={
                           st.state === 'CURRENT' || st.state === 'NEXT'
-                            ? 'text-[#e3c28d] font-semibold'
+                            ? 'text-[#0049ff] font-semibold'
                             : st.state === 'PASSED'
                               ? 'text-emerald-400'
-                              : 'text-[#f5f3ef]/55'
+                              : 'text-slate-500'
                         }
                       >
                         {st.state === 'CURRENT'

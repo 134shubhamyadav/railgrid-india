@@ -9,10 +9,10 @@ const buttonVariants = cva(
       variant: {
         paper: 'hg-paper-cta',
         glass: 'hg-glass-cta',
-        accent: 'bg-[#e3c28d] text-[#17161a] hover:bg-[#ecd2a4] shadow-sm',
+        accent: 'bg-[#0049ff] text-white hover:bg-[#325bff] shadow-sm',
         outline:
-          'bg-[#131419] text-[#f5f3ef] border border-white/[0.14] hover:border-[#e3c28d]/50 hover:text-[#e3c28d] rounded-lg',
-        ghost: 'text-[#f5f3ef]/72 hover:text-[#f5f3ef] hover:bg-white/[0.06] rounded-lg'
+          'bg-white text-[#0f172a] border border-slate-200 hover:border-blue-200 hover:text-[#0049ff] rounded-lg',
+        ghost: 'text-slate-700 hover:text-[#0f172a] hover:bg-slate-100/80 rounded-lg'
       },
       size: {
         sm: 'h-8 px-3 text-xs',

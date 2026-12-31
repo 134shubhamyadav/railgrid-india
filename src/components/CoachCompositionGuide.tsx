@@ -115,34 +115,34 @@ export const CoachCompositionGuide: React.FC<{ train: TrainRecord }> = ({ train 
   const profile = deriveCoachCompositionProfile(train);
 
   return (
-    <div className="rounded-xl bg-black/35 border border-white/[0.09] p-4 space-y-3 text-xs">
+    <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-medium text-[#f5f3ef]">
-          <Layers className="w-3.5 h-3.5 text-[#e3c28d]" />
+        <div className="flex items-center gap-1.5 font-medium text-[#0f172a]">
+          <Layers className="w-3.5 h-3.5 text-[#0049ff]" />
           <span>Rake Architecture &amp; Coach Guide</span>
         </div>
-        <span className="font-mono text-[11px] text-[#e3c28d]">{train.train_type}</span>
+        <span className="font-mono text-[11px] text-[#0049ff]">{train.train_type}</span>
       </div>
 
-      <div className="text-[#f5f3ef]/85 font-medium">{profile.rakeArchitecture}</div>
+      <div className="text-slate-800 font-medium">{profile.rakeArchitecture}</div>
 
       <div className="flex flex-wrap gap-1.5">
         {profile.typicalComposition.map((item) => (
           <span
             key={item}
-            className="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.10] font-mono text-[11px] text-[#f5f3ef]/80"
+            className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800"
           >
             {item}
           </span>
         ))}
       </div>
 
-      <div className="pt-2 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#f5f3ef]/58">
+      <div className="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
         <span className="inline-flex items-center gap-1.5">
-          <Utensils className="w-3 h-3 text-[#e3c28d] shrink-0" />
+          <Utensils className="w-3 h-3 text-[#0049ff] shrink-0" />
           <span>{profile.cateringNote}</span>
         </span>
-        <span className="font-mono text-[#f5f3ef]/70 shrink-0">{profile.arpWindow}</span>
+        <span className="font-mono text-slate-700 shrink-0">{profile.arpWindow}</span>
       </div>
     </div>
   );

@@ -91,9 +91,9 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
   return (
     <div className="space-y-5">
       {!isModal && (
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/[0.07]">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
           <div>
-            <div className="font-mono text-xs text-[#e3c28d] font-semibold flex items-center gap-1.5">
+            <div className="font-mono text-xs text-[#0049ff] font-semibold flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleCopyStation}
@@ -107,14 +107,14 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                   <Copy className="w-3 h-3 opacity-65" />
                 )}
               </button>
-              <span className="text-white/20">·</span>
+              <span className="text-slate-300">·</span>
               <span>{dossier?.station.station_id || 'Loading...'}</span>
             </div>
-            <h2 className="font-serif text-xl font-normal tracking-tight text-[#f5f3ef] mt-0.5">
+            <h2 className="font-serif text-xl font-normal tracking-tight text-[#0f172a] mt-0.5">
               {dossier?.station.station_name || selectedCode}
             </h2>
             {dossier && (
-              <div className="mt-1 text-xs text-[#f5f3ef]/55">
+              <div className="mt-1 text-xs text-slate-500">
                 Zone {dossier.station.railway_zone_code || 'Unmapped'} · {dossier.station.state || 'State unmapped'} ·{' '}
                 {dossier.station.verification_status}
               </div>
@@ -136,8 +136,8 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
               title={saved ? 'Remove from saved stations' : 'Save station to browser'}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
                 saved
-                  ? 'bg-[#e3c28d]/15 border-[#e3c28d]/45 text-[#e3c28d]'
-                  : 'bg-white/[0.04] border-white/[0.10] text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+                  ? 'bg-blue-50 border-blue-200 text-[#0049ff]'
+                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-[#0f172a]'
               }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
@@ -147,7 +147,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close station dossier"
-              className="p-1 text-[#f5f3ef]/45 hover:text-[#f5f3ef] rounded hover:bg-white/[0.06] rg-cta cursor-pointer"
+              className="p-1 text-slate-500 hover:text-[#0f172a] rounded hover:bg-slate-100/80 rg-cta cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -176,32 +176,32 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
           )}
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-2.5 bg-white/[0.03] rounded border border-white/[0.07]">
-              <div className="text-[#f5f3ef]/55">WGS84 Coordinates</div>
-              <div className="font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+            <div className="p-2.5 bg-slate-50 rounded border border-slate-200/80">
+              <div className="text-slate-500">WGS84 Coordinates</div>
+              <div className="font-mono tabular-nums text-[#0f172a] mt-0.5">
                 {dossier.station.latitude !== null
                   ? `${dossier.station.latitude.toFixed(6)}, ${dossier.station.longitude?.toFixed(6)}`
                   : 'Missing in source'}
               </div>
             </div>
-            <div className="p-2.5 bg-white/[0.03] rounded border border-white/[0.07]">
-              <div className="text-[#f5f3ef]/55">Coordinate Quality</div>
-              <div className="font-mono text-[#f5f3ef] mt-0.5">{dossier.station.coordinate_status}</div>
+            <div className="p-2.5 bg-slate-50 rounded border border-slate-200/80">
+              <div className="text-slate-500">Coordinate Quality</div>
+              <div className="font-mono text-[#0f172a] mt-0.5">{dossier.station.coordinate_status}</div>
             </div>
           </div>
 
           {dossier.station.remarks && (
-            <div className="text-xs text-[#e3c28d] bg-[#e3c28d]/10 border border-[#e3c28d]/30 rounded-md p-2.5">
+            <div className="text-xs text-[#0049ff] bg-blue-50 border border-blue-200 rounded-md p-2.5">
               {dossier.station.remarks}
             </div>
           )}
 
           {/* Connected Timetable Sections */}
           <div>
-            <div className="text-xs font-semibold text-[#f5f3ef]/90 mb-2">
+            <div className="text-xs font-semibold text-slate-900 mb-2">
               Timetable-Reconstructed Connectivity Sections ({dossier.connected_sections.length})
             </div>
-            <div className="max-h-36 overflow-y-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md divide-y divide-white/[0.06]">
+            <div className="max-h-36 overflow-y-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md divide-y divide-slate-100">
               {dossier.connected_sections.slice(0, 15).map((sec) => (
                 <motion.button
                   key={sec.neighbor_code}
@@ -209,25 +209,25 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                   onClick={() => onSelectStation(sec.neighbor_code)}
                   whileHover={prefersReducedMotion ? undefined : { x: 3 }}
                   transition={{ duration: 0.14, ease: RG_EASE_SETTLE }}
-                  className="w-full px-3 py-1.5 text-left hover:bg-white/[0.04] flex items-center justify-between text-xs transition-colors cursor-pointer"
+                  className="w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center justify-between text-xs transition-colors cursor-pointer"
                 >
                   <div>
-                    <span className="font-mono font-semibold text-[#f5f3ef] mr-1.5">{sec.neighbor_code}</span>
-                    <span className="text-[#f5f3ef]/68">{sec.neighbor_name}</span>
+                    <span className="font-mono font-semibold text-[#0f172a] mr-1.5">{sec.neighbor_code}</span>
+                    <span className="text-slate-600">{sec.neighbor_name}</span>
                   </div>
-                  <span className="font-mono tabular-nums text-[#f5f3ef]/55">
+                  <span className="font-mono tabular-nums text-slate-500">
                     {sec.combined_trains} trains
                   </span>
                 </motion.button>
               ))}
               {dossier.connected_sections.length === 0 && (
-                <div className="p-3 text-xs text-[#f5f3ef]/55">No timetable-reconstructed adjacent edges.</div>
+                <div className="p-3 text-xs text-slate-500">No timetable-reconstructed adjacent edges.</div>
               )}
             </div>
           </div>
 
           {dossier.passenger_boarding_eligible === false && (
-            <div className="text-xs text-[#f08a6b] bg-[#f08a6b]/12 border border-[#f08a6b]/35 rounded-md p-2.5">
+            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md p-2.5">
               <strong>Non-Passenger Node:</strong> Operational cabin or freight/goods yard. Passenger boarding,
               alighting, and interchange are disabled for this node.
             </div>
@@ -235,7 +235,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
 
           {/* Separated Scheduled Halting vs Passing-Through Trains */}
           <div className="space-y-2">
-            <div role="tablist" aria-label="Station train breakdown" className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-full text-xs">
+            <div role="tablist" aria-label="Station train breakdown" className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-full text-xs">
               {(
                 [
                   { id: 'halting', label: `Scheduled Halts (${dossier.halting_train_count.toLocaleString()})` },
@@ -251,7 +251,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                     type="button"
                     onClick={() => onChangeTrainTab(tab.id)}
                     className={`relative flex-1 px-2.5 py-1.5 rounded-full font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
-                      active ? 'text-[#17161a]' : 'text-[#f5f3ef]/65 hover:text-[#f5f3ef]'
+                      active ? 'text-white' : 'text-slate-600 hover:text-[#0f172a]'
                     }`}
                   >
                     {active && (
@@ -259,7 +259,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                         layoutId={isModal ? 'station-modal-tab-lens' : 'station-dossier-tab-lens'}
                         transition={RG_SPRING_LENS}
                         aria-hidden="true"
-                        className="absolute inset-0 bg-[#f3f0e8] rounded-full"
+                        className="absolute inset-0 bg-[#0049ff] rounded-full"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -269,9 +269,9 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
             </div>
 
             {dossierTrainTab === 'halting' ? (
-              <div className="max-h-72 overflow-y-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+              <div className="max-h-72 overflow-y-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
+                  <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                     <tr>
                       <th className="py-1.5 px-2.5">Train (Boarding Permitted)</th>
                       <th className="py-1.5 px-2.5">Arr</th>
@@ -279,7 +279,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                       <th className="py-1.5 px-2.5 text-right">Halt</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-slate-100">
                     {dossier.halting_trains.map((tr) => (
                       <tr
                         key={tr.train_number}
@@ -291,25 +291,25 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                             onInspectTrain(tr.train_number);
                           }
                         }}
-                        className="hover:bg-[#e3c28d]/[0.09] cursor-pointer focus-visible:outline-none focus-visible:bg-[#e3c28d]/[0.12]"
+                        className="hover:bg-blue-50 cursor-pointer focus-visible:outline-none focus-visible:bg-blue-50"
                       >
                         <td className="py-1.5 px-2.5">
                           <div className="flex items-center gap-1">
-                            <span className="font-mono font-semibold text-[#e3c28d]">{tr.train_number}</span>
-                            <span className="text-[#f5f3ef]/90 truncate max-w-[170px]">{tr.train_name}</span>
-                            <ArrowUpRight className="w-3 h-3 text-[#f5f3ef]/45 shrink-0" />
+                            <span className="font-mono font-semibold text-[#0049ff]">{tr.train_number}</span>
+                            <span className="text-slate-900 truncate max-w-[170px]">{tr.train_name}</span>
+                            <ArrowUpRight className="w-3 h-3 text-slate-500 shrink-0" />
                           </div>
-                          <div className="text-[10px] text-[#f5f3ef]/55">
+                          <div className="text-[10px] text-slate-500">
                             {tr.origin_code} → {tr.destination_code} · {tr.train_type}
                           </div>
                         </td>
-                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-[#f5f3ef]/80">
+                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-slate-800">
                           {tr.arrival || '—'}
                         </td>
-                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-[#f5f3ef]/80">
+                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-slate-800">
                           {tr.departure || '—'}
                         </td>
-                        <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-[#f5f3ef]/55">
+                        <td className="py-1.5 px-2.5 text-right font-mono tabular-nums text-slate-500">
                           {tr.halt_duration_minutes !== null
                             ? `${tr.halt_duration_minutes}m`
                             : tr.stop_type === 'ORIGIN'
@@ -320,7 +320,7 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                     ))}
                     {dossier.halting_trains.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-[#f5f3ef]/55">
+                        <td colSpan={4} className="py-6 text-center text-slate-500">
                           No verified scheduled passenger halts at this station.
                         </td>
                       </tr>
@@ -329,16 +329,16 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                 </table>
               </div>
             ) : (
-              <div className="max-h-72 overflow-y-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+              <div className="max-h-72 overflow-y-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/55">
+                  <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                     <tr>
                       <th className="py-1.5 px-2.5">Non-Stop Train (No Boarding)</th>
                       <th className="py-1.5 px-2.5">Pass (IST)</th>
                       <th className="py-1.5 px-2.5 text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-slate-100">
                     {(dossier.passing_trains || []).map((tr) => (
                       <tr
                         key={tr.train_number}
@@ -350,29 +350,29 @@ export const StationDossierPanel: React.FC<StationDossierPanelProps> = ({
                             onInspectTrain(tr.train_number);
                           }
                         }}
-                        className="hover:bg-white/[0.04] cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.08]"
+                        className="hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:bg-slate-100/80"
                       >
                         <td className="py-1.5 px-2.5">
                           <div className="flex items-center gap-1">
-                            <span className="font-mono font-semibold text-[#f5f3ef]/85">{tr.train_number}</span>
-                            <span className="text-[#f5f3ef]/80 truncate max-w-[170px]">{tr.train_name}</span>
-                            <ArrowUpRight className="w-3 h-3 text-[#f5f3ef]/45 shrink-0" />
+                            <span className="font-mono font-semibold text-slate-800">{tr.train_number}</span>
+                            <span className="text-slate-800 truncate max-w-[170px]">{tr.train_name}</span>
+                            <ArrowUpRight className="w-3 h-3 text-slate-500 shrink-0" />
                           </div>
-                          <div className="text-[10px] text-[#f5f3ef]/45">
+                          <div className="text-[10px] text-slate-500">
                             {tr.origin_code} → {tr.destination_code} · {tr.train_type}
                           </div>
                         </td>
-                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-[#f5f3ef]/68">
+                        <td className="py-1.5 px-2.5 font-mono tabular-nums text-slate-600">
                           {tr.passing_time || '—'}
                         </td>
-                        <td className="py-1.5 px-2.5 text-right font-mono text-[10px] text-[#f5f3ef]/55">
+                        <td className="py-1.5 px-2.5 text-right font-mono text-[10px] text-slate-500">
                           {tr.status === 'PASSING_THROUGH' ? 'PASSING' : tr.status}
                         </td>
                       </tr>
                     ))}
                     {(!dossier.passing_trains || dossier.passing_trains.length === 0) && (
                       <tr>
-                        <td colSpan={3} className="py-6 text-center text-[#f5f3ef]/55">
+                        <td colSpan={3} className="py-6 text-center text-slate-500">
                           No non-stopping passing-through trains logged at this station.
                         </td>
                       </tr>

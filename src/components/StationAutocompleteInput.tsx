@@ -98,11 +98,11 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
 
   return (
     <div ref={containerRef} className="relative">
-      <label htmlFor={inputId} className="block text-xs font-medium text-[#f5f3ef]/62 mb-1.5">
+      <label htmlFor={inputId} className="block text-xs font-medium text-slate-600 mb-1.5">
         {label}
       </label>
       <div className="relative">
-        <MapPin className="w-4 h-4 text-[#e3c28d]/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <MapPin className="w-4 h-4 text-[#0049ff] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           id={inputId}
           type="text"
@@ -159,7 +159,7 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
               scale: 0.985,
               transition: { duration: 0.11, ease: RG_EASE_SHEET }
             }}
-            className="absolute z-50 mt-1.5 w-full bg-[#131419]/98 border border-white/14 rounded-xl shadow-[0_24px_50px_-14px_rgba(0,0,0,0.92)] backdrop-blur-xl overflow-hidden origin-top"
+            className="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-[0_24px_50px_-14px_rgba(0,0,0,0.92)] backdrop-blur-xl overflow-hidden origin-top"
           >
             {options.map((opt, idx) => (
               <button
@@ -173,17 +173,17 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
                   e.preventDefault();
                   selectOption(opt);
                 }}
-                className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs transition-colors duration-100 border-b border-white/[0.05] last:border-b-0 ${
+                className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs transition-colors duration-100 border-b border-slate-200/80 last:border-b-0 ${
                   idx === activeIndex
-                    ? 'bg-[#e3c28d]/15 text-[#f5f3ef]'
-                    : 'hover:bg-white/[0.06] text-[#f5f3ef]/85'
+                    ? 'bg-blue-50 text-[#0f172a]'
+                    : 'hover:bg-slate-100/80 text-slate-800'
                 }`}
               >
                 <div className="min-w-0">
-                  <span className="font-mono font-semibold text-[#e3c28d] mr-2">{opt.station_code}</span>
+                  <span className="font-mono font-semibold text-[#0049ff] mr-2">{opt.station_code}</span>
                   <span className="font-medium truncate">{opt.station_name}</span>
                 </div>
-                <span className="text-[11px] text-[#f5f3ef]/45 shrink-0 font-mono">
+                <span className="text-[11px] text-slate-500 shrink-0 font-mono">
                   {opt.railway_zone_code || opt.state || ''}
                 </span>
               </button>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Layers, Eye, EyeOff, Map as MapIcon, Grid2x2 } from 'lucide-react';
+import { Layers, Eye, EyeOff, Globe, Map as MapIcon, Grid2x2 } from 'lucide-react';
 import {
   useIndiaBoundaries,
   useIndiaDistricts,
@@ -98,15 +98,18 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
   const districtsLayerRef = useRef<L.GeoJSON | null>(null);
   const railNetworkLayerRef = useRef<L.GeoJSON | null>(null);
   const osmTracksLayerRef = useRef<L.GeoJSON | null>(null);
+  const osmTilesRef = useRef<L.TileLayer | null>(null);
+  const satTilesRef = useRef<L.TileLayer | null>(null);
   const boundsRef = useRef<L.LatLngBounds | null>(null);
 
   const indiaBoundaries = useIndiaBoundaries();
+  const [basemap, setBasemap] = useState<'india_vector' | 'osm' | 'satellite'>('india_vector');
   const [showIndiaBorders, setShowIndiaBorders] = useState(true);
   const [showDistrictBorders, setShowDistrictBorders] = useState(false);
   const indiaDistricts = useIndiaDistricts(showDistrictBorders);
-  const [showIndiaRailNetwork, setShowIndiaRailNetwork] = useState(true);
+  const [showIndiaRailNetwork, setShowIndiaRailNetwork] = useState(false);
   const indiaRailNetwork = useIndiaRailNetwork(showIndiaRailNetwork);
-  const [showOsmTracks, setShowOsmTracks] = useState(false);
+  const [showOsmTracks, setShowOsmTracks] = useState(true);
   const osmTracks = useOsmTracks(showOsmTracks);
   const [showSkippedMarkers, setShowSkippedMarkers] = useState(false);
 
@@ -142,6 +145,17 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     routeLayerRef.current = routeGroup;
     skippedLayerRef.current = skippedGroup;
     hoverLayerRef.current = hoverGroup;
+    osmTilesRef.current = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    });
+    satTilesRef.current = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        maxZoom: 18
+      }
+    );
     mapInstanceRef.current = map;
 
     map.fitBounds(L.latLngBounds([6.5, 67.8], [37.2, 97.6]), { padding: [14, 14], animate: false });
@@ -156,6 +170,24 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     };
   }, []);
 
+  // Switch Vector / OSM Street / Esri Satellite basemaps
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const osm = osmTilesRef.current;
+    const sat = satTilesRef.current;
+    if (!map || !osm || !sat) return;
+    if (basemap === 'osm') {
+      if (map.hasLayer(sat)) map.removeLayer(sat);
+      if (!map.hasLayer(osm)) osm.addTo(map);
+    } else if (basemap === 'satellite') {
+      if (map.hasLayer(osm)) map.removeLayer(osm);
+      if (!map.hasLayer(sat)) sat.addTo(map);
+    } else {
+      if (map.hasLayer(osm)) map.removeLayer(osm);
+      if (map.hasLayer(sat)) map.removeLayer(sat);
+    }
+  }, [basemap]);
+
   // Render & toggle detailed 36-State & UT India landmass + administrative borders GeoJSON overlay
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -168,14 +200,15 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
 
     if (!showIndiaBorders || !indiaBoundaries) return;
 
+    const isTileBase = basemap === 'satellite' || basemap === 'osm';
     const geoLayer = L.geoJSON(indiaBoundaries as unknown as GeoJSON.GeoJsonObject, {
       pane: 'indiaLandPane',
       style: {
-        color: '#5a6175',
-        weight: 1.25,
-        opacity: 0.85,
-        fillColor: '#131620',
-        fillOpacity: 0.94
+        color: basemap === 'satellite' ? '#ffd600' : basemap === 'osm' ? '#0049ff' : '#64748b',
+        weight: isTileBase ? 1.5 : 1.15,
+        opacity: isTileBase ? 0.9 : 0.72,
+        fillColor: '#ffffff',
+        fillOpacity: isTileBase ? 0.04 : 0.96
       },
       onEachFeature: (feature, layer) => {
         const p = feature?.properties as StateGeoProps | undefined;
@@ -188,7 +221,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         layer.on({
           mouseover: (e: L.LeafletMouseEvent) => {
             const target = e.target as L.Path;
-            target.setStyle({ weight: 2.0, color: '#e3c28d', fillColor: '#1b1f2d', fillOpacity: 0.96 });
+            target.setStyle({ weight: 2.0, color: '#0049ff', fillColor: '#1b1f2d', fillOpacity: 0.96 });
           },
           mouseout: (e: L.LeafletMouseEvent) => {
             geoLayer.resetStyle(e.target as L.Path);
@@ -204,7 +237,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         map.removeLayer(bordersLayerRef.current);
       }
     };
-  }, [indiaBoundaries, showIndiaBorders]);
+  }, [indiaBoundaries, showIndiaBorders, basemap]);
 
   // Render & toggle 737 Indian Districts GeoJSON overlay
   useEffect(() => {
@@ -240,7 +273,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         });
         layer.on({
           mouseover: (e: L.LeafletMouseEvent) => {
-            (e.target as L.Path).setStyle({ weight: 1.4, color: '#e3c28d', fillOpacity: 0.25 });
+            (e.target as L.Path).setStyle({ weight: 1.4, color: '#0049ff', fillOpacity: 0.25 });
           },
           mouseout: (e: L.LeafletMouseEvent) => {
             distLayer.resetStyle(e.target as L.Path);
@@ -280,7 +313,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         const isTrunk = trains >= 45;
         return {
           renderer,
-          color: '#e3c28d',
+          color: '#0049ff',
           weight: isTrunk ? 1.15 : 0.65,
           opacity: isTrunk ? 0.36 : 0.16
         };
@@ -343,7 +376,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     if (!pathData || pathData.legs.length === 0) return;
 
     const allLatLngs: L.LatLngExpression[] = [];
-    const legColors = ['#e3c28d', '#34d399'];
+    const legColors = ['#0049ff', '#34d399'];
 
     pathData.legs.forEach((leg, legIdx) => {
       const color = legColors[legIdx % legColors.length];
@@ -424,14 +457,14 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
 
         const popupHtml = `
           <div style="font-family: 'DM Sans', sans-serif; min-width: 190px; font-size: 12px; color: #f5f3ef;">
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #e3c28d; font-weight: 600;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #0049ff; font-weight: 600;">
               ${st.code} · ${roleLabel}
             </div>
             <div style="font-weight: 600; margin-top: 2px;">${st.name}</div>
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(245,243,239,0.68); margin-top: 4px;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569; margin-top: 4px;">
               Arr: ${st.arr || '--'} · Dep: ${st.dep || '--'}${st.halt !== null ? ` · Halt ${st.halt}m` : ''}
             </div>
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(245,243,239,0.52); margin-top: 3px;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #64748b; margin-top: 3px;">
               ${st.latitude.toFixed(5)}°N, ${st.longitude.toFixed(5)}°E · Day +${st.day}
             </div>
           </div>
@@ -497,10 +530,10 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       if (match && match.latitude !== null && match.longitude !== null) {
         L.circleMarker([match.latitude, match.longitude], {
           radius: 11,
-          color: '#e3c28d',
+          color: '#0049ff',
           weight: 2.2,
           dashArray: '4, 3',
-          fillColor: '#e3c28d',
+          fillColor: '#0049ff',
           fillOpacity: 0.22
         }).addTo(hoverGroup);
         break;
@@ -515,29 +548,29 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
   return (
     <div className="rg-surface-secondary rounded-2xl overflow-hidden">
       {/* Map Header & Layer Controls */}
-      <div className="px-4 py-3 border-b border-white/[0.10] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           {pathData ? (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="font-semibold text-[#e3c28d]">
+                <span className="font-semibold text-[#0049ff]">
                   {pathData.mode === 'DIRECT'
                     ? `${pathData.legs[0].train_number} ${pathData.legs[0].train_name}`
                     : `1-Transfer via ${pathData.transfer_station?.code}: ${pathData.legs[0].train_number} + ${pathData.legs[1].train_number}`}
                 </span>
-                <span className="text-white/20">·</span>
-                <span className="text-[#f5f3ef]/62">
+                <span className="text-slate-300">·</span>
+                <span className="text-slate-600">
                   {totalVertices} corridor vertices · {totalStops} scheduled halts
                 </span>
               </div>
-              <div className="text-xs text-[#f5f3ef]/55 mt-0.5 flex flex-wrap items-center gap-2">
+              <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                 <span>Timetable-reconstructed path ({pathData.legs.map((l) => l.geometry_source).join(' + ')})</span>
                 <span aria-hidden="true">·</span>
                 <span>Click marker for IST time · Double-click to open Station Master</span>
               </div>
             </>
           ) : (
-            <div className="text-xs text-[#f5f3ef]/62">
+            <div className="text-xs text-slate-600">
               Select any direct train or 1-transfer interchange below to plot its timetable-reconstructed station-to-station path on Leaflet.
             </div>
           )}
@@ -548,7 +581,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             <button
               type="button"
               onClick={() => onInspectTrain(pathData.legs[0].train_number)}
-              className="px-2.5 py-1.5 text-xs font-medium bg-black/45 text-[#f5f3ef]/85 border border-white/[0.12] rounded-md hover:border-[#e3c28d]/60 hover:text-[#e3c28d] transition-colors whitespace-nowrap shrink-0"
+              className="px-2.5 py-1.5 text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-md hover:border-blue-200 hover:text-[#0049ff] transition-colors whitespace-nowrap shrink-0"
             >
               Full Timetable
             </button>
@@ -566,8 +599,23 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             Network Links
           </ObsidianMapLayerButton>
           <ObsidianMapLayerButton active={showOsmTracks} onClick={() => setShowOsmTracks((v) => !v)}>
-            <Layers className="w-3.5 h-3.5 text-sky-400" />
+            <Layers className="w-3.5 h-3.5 text-[#0049ff]" />
             OSM Tracks
+          </ObsidianMapLayerButton>
+          <ObsidianMapLayerButton
+            active={basemap === 'osm'}
+            onClick={() => setBasemap((b) => (b === 'osm' ? 'india_vector' : 'osm'))}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            Streets
+          </ObsidianMapLayerButton>
+          <ObsidianMapLayerButton
+            active={basemap === 'satellite'}
+            accent
+            onClick={() => setBasemap((b) => (b === 'satellite' ? 'india_vector' : 'satellite'))}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            Satellite
           </ObsidianMapLayerButton>
           <ObsidianMapLayerButton
             active={showSkippedMarkers}
@@ -582,7 +630,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       </div>
 
       {/* Leaflet Canvas Viewport */}
-      <div className="relative h-[430px] w-full bg-[#0e0f13]">
+      <div className="relative h-[430px] w-full bg-[#f8fafc]">
         <div ref={mapContainerRef} className="h-full w-full z-0" />
         <ObsidianMapZoomHud
           onZoomIn={() => mapInstanceRef.current?.zoomIn()}
@@ -601,17 +649,17 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           resetLabel="Fit route to view"
         />
         {loading && (
-          <div className="absolute inset-0 z-10 bg-[#08080a]/75 backdrop-blur-sm flex items-center justify-center text-xs font-medium text-[#f5f3ef]/78">
+          <div className="absolute inset-0 z-10 bg-[#f4f6fb] backdrop-blur-sm flex items-center justify-center text-xs font-medium text-slate-700">
             Tracing timetable-reconstructed station corridor...
           </div>
         )}
       </div>
 
       {/* Compact Legend Footer */}
-      <div className="px-4 py-2 border-t border-white/[0.10] bg-white/[0.03] flex flex-wrap items-center justify-between gap-2 text-xs text-[#f5f3ef]/62">
+      <div className="px-4 py-2 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#e3c28d] inline-block" /> Leg 1 Path (Timetable Links)
+            <span className="w-3 h-0.5 bg-[#0049ff] inline-block" /> Leg 1 Path (Timetable Links)
           </span>
           {pathData?.mode === 'TRANSFER' && (
             <span className="inline-flex items-center gap-1.5">
@@ -622,23 +670,23 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" /> Boarding Origin
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f08a6b] inline-block" /> Alighting Destination
+            <span className="w-2.5 h-2.5 rounded-full bg-[#d50000] inline-block" /> Alighting Destination
           </span>
           {pathData?.mode === 'TRANSFER' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#e3c28d] inline-block" /> Transfer Junction
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0049ff] inline-block" /> Transfer Junction
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#131419] border-2 border-[#e3c28d] inline-block" /> Scheduled Halt
+            <span className="w-2 h-2 rounded-full bg-white border-2 border-[#0049ff] inline-block" /> Scheduled Halt
           </span>
           {showOsmTracks && (
-            <span className="inline-flex items-center gap-1.5 text-sky-300">
+            <span className="inline-flex items-center gap-1.5 text-blue-700">
               <span className="w-3 h-0.5 bg-sky-400 inline-block" /> OSM Mainline Track (ODbL)
             </span>
           )}
         </div>
-        <span className="font-mono text-[11px] text-[#f5f3ef]/50">
+        <span className="font-mono text-[11px] text-slate-500">
           {showOsmTracks
             ? 'WGS84 · OSM physical mainline geometry (ODbL) + timetable corridor links'
             : 'WGS84 · Timetable-reconstructed station links (physical_track_verified: false)'}

@@ -222,12 +222,12 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-white/[0.10]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#0f172a]">
             PostgreSQL + PostGIS DDL Blueprint &amp; Forensic Export Center
           </h1>
-          <p className="mt-1 text-sm text-[#f5f3ef]/62">
+          <p className="mt-1 text-sm text-slate-600">
             Download standalone CSV/JSON/GeoJSON datasets, 36-state &amp; 737-district India boundaries, or inspect the exportable
             35-table PostgreSQL 16 / PostGIS 3 DDL blueprint.
           </p>
@@ -236,7 +236,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap shrink-0"
         >
           <FileArchive className="w-4 h-4" />
           Open Exports on GitHub
@@ -245,19 +245,20 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
 
       <StatusBanner tone="info" title="Runtime Storage Disclosure">
         The running web server queries SQLite 3 / in-memory indexes loaded from compressed flat files in{' '}
-        <code className="font-mono text-[#e3c28d]">data/processed/</code>. PostgreSQL + PostGIS is provided here solely as
+        <code className="font-mono text-[#0049ff]">data/processed/</code>. PostgreSQL + PostGIS is provided here solely as
         an exportable schema blueprint and is not connected at runtime.
       </StatusBanner>
 
       {/* Downloadable Artifacts Table */}
       <section className="space-y-2.5">
-        <h2 className="font-serif text-xl font-normal tracking-tight text-[#f5f3ef]">
+        <h2 className="font-serif text-xl font-normal tracking-tight text-[#0f172a]">
           Exportable Dataset Files &amp; Checksums
         </h2>
-        <SurfaceSecondary className="rounded-2xl overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <SurfaceSecondary className="rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto w-full">
+          <table className="w-full min-w-[680px] text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
                 <th className="py-2.5 px-4">Filename</th>
                 <th className="py-2.5 px-4">Format</th>
                 <th className="py-2.5 px-4">Scale</th>
@@ -265,23 +266,23 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
                 <th className="py-2.5 px-4 text-right">Download / Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-100">
               {artifacts.map((art) => (
-                <tr key={art.file} className={art.primary ? 'bg-[#e3c28d]/[0.08]' : 'hover:bg-white/[0.03]'}>
-                  <td className="py-2.5 px-4 font-mono font-semibold text-[#f5f3ef] whitespace-nowrap">
+                <tr key={art.file} className={art.primary ? 'bg-blue-50' : 'hover:bg-slate-50'}>
+                  <td className="py-2.5 px-4 font-mono font-semibold text-[#0f172a] whitespace-nowrap">
                     {art.file}
                   </td>
-                  <td className="py-2.5 px-4 font-mono text-[#f5f3ef]/62 whitespace-nowrap">{art.format}</td>
-                  <td className="py-2.5 px-4 font-mono tabular-nums text-[#f5f3ef]/78 whitespace-nowrap">
+                  <td className="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">{art.format}</td>
+                  <td className="py-2.5 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
                     {art.records}
                   </td>
-                  <td className="py-2.5 px-4 text-[#f5f3ef]/62 max-w-md">{art.desc}</td>
+                  <td className="py-2.5 px-4 text-slate-600 max-w-md">{art.desc}</td>
                   <td className="py-2.5 px-4 text-right whitespace-nowrap">
                     {art.apiArtifactId ? (
                       <a
                         href={`/api/v1/datasets/${encodeURIComponent(art.apiArtifactId)}`}
                         download
-                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rg-paper-cta rounded-full transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium hg-paper-cta rounded-full transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download
@@ -291,7 +292,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
                         href={REPO_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-white/[0.10] bg-[#131419] hover:border-[#e3c28d]/60 hover:text-[#e3c28d] rounded transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-200 bg-white hover:border-blue-200 hover:text-[#0049ff] rounded transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         GitHub Repo
@@ -302,6 +303,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
               ))}
             </tbody>
           </table>
+          </div>
         </SurfaceSecondary>
       </section>
 
@@ -311,7 +313,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           <div
             role="tablist"
             aria-label="Schema and documentation inspector"
-            className="flex items-center gap-1 p-1 bg-white/[0.06] rounded-lg overflow-x-auto"
+            className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-lg overflow-x-auto"
           >
             {docTabs.map((tab) => (
               <button
@@ -321,7 +323,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
                 type="button"
                 onClick={() => setActiveDoc(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  activeDoc === tab.id ? 'bg-[#f3f0e8] text-[#17161a]' : 'text-[#f5f3ef]/62 hover:text-[#f5f3ef]'
+                  activeDoc === tab.id ? 'bg-[#0049ff] text-white' : 'text-slate-600 hover:text-[#0f172a]'
                 }`}
               >
                 {tab.label}
@@ -332,14 +334,14 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-white/[0.10] bg-[#131419] rounded-md hover:bg-white/[0.03] text-[#f5f3ef]/78 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-200 bg-white rounded-md hover:bg-slate-50 text-slate-700 whitespace-nowrap shrink-0"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy Contents'}
           </button>
         </div>
 
-        <div className="bg-[#050507] text-[#f5f3ef]/88 rounded-xl border border-white/[0.10] overflow-hidden">
+        <div className="bg-[#050507] text-[#0f172a]/88 rounded-xl border border-slate-200 overflow-hidden">
           <pre className="p-5 text-xs font-mono leading-relaxed overflow-x-auto max-h-[540px]">
             {activeContent || 'Loading schema and documentation...'}
           </pre>

@@ -23,13 +23,13 @@ export const ObsidianMapZoomHud: React.FC<ObsidianMapZoomHudProps> = ({
   centerLabel = 'Center on active train',
   centerDisabled = false
 }) => (
-  <div className="absolute top-3 right-3 z-[500] flex flex-col gap-1 bg-[#111217]/92 backdrop-blur-md border border-white/14 rounded-xl p-1 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.85)]">
+  <div className="absolute top-3 right-3 z-[500] flex flex-col gap-1 bg-slate-50 backdrop-blur-md border border-slate-200 rounded-xl p-1 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.85)]">
     <button
       type="button"
       onClick={onZoomIn}
       aria-label="Zoom in"
       title="Zoom in (+)"
-      className="p-2 text-[#f5f3ef]/80 hover:text-white hover:bg-white/[0.08] rounded-lg transition-colors cursor-pointer"
+      className="p-2 text-slate-800 hover:text-[#0f172a] hover:bg-slate-100/80 rounded-lg transition-colors cursor-pointer"
     >
       <ZoomIn className="w-4 h-4" />
     </button>
@@ -38,17 +38,17 @@ export const ObsidianMapZoomHud: React.FC<ObsidianMapZoomHudProps> = ({
       onClick={onZoomOut}
       aria-label="Zoom out"
       title="Zoom out (-)"
-      className="p-2 text-[#f5f3ef]/80 hover:text-white hover:bg-white/[0.08] rounded-lg transition-colors cursor-pointer"
+      className="p-2 text-slate-800 hover:text-[#0f172a] hover:bg-slate-100/80 rounded-lg transition-colors cursor-pointer"
     >
       <ZoomOut className="w-4 h-4" />
     </button>
-    <div className="border-t border-white/[0.10] my-0.5" />
+    <div className="border-t border-slate-200 my-0.5" />
     <button
       type="button"
       onClick={onReset}
       aria-label={resetLabel}
       title={resetLabel}
-      className="p-2 text-[#f5f3ef]/80 hover:text-[#e3c28d] hover:bg-white/[0.08] rounded-lg transition-colors cursor-pointer"
+      className="p-2 text-slate-800 hover:text-[#0049ff] hover:bg-slate-100/80 rounded-lg transition-colors cursor-pointer"
     >
       <RotateCcw className="w-4 h-4" />
     </button>
@@ -59,7 +59,7 @@ export const ObsidianMapZoomHud: React.FC<ObsidianMapZoomHudProps> = ({
         onClick={onCenterTarget}
         aria-label={centerLabel}
         title={centerLabel}
-        className="p-2 text-[#e3c28d] hover:bg-[#e3c28d]/15 rounded-lg transition-colors disabled:opacity-35 cursor-pointer"
+        className="p-2 text-[#0049ff] hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-35 cursor-pointer"
       >
         <Crosshair className="w-4 h-4" />
       </button>
@@ -93,9 +93,9 @@ export const ObsidianMapLayerButton: React.FC<ObsidianMapLayerButtonProps> = ({
     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer ${
       active
         ? accent
-          ? 'bg-[#e3c28d] border-[#e3c28d] text-[#17161a]'
-          : 'bg-[#f3f0e8] border-[#f3f0e8] text-[#17161a]'
-        : 'bg-[#111217]/92 backdrop-blur-md border-white/14 text-[#f5f3ef]/78 hover:text-[#f5f3ef] hover:bg-white/[0.06]'
+          ? 'bg-[#0049ff] border-[#0049ff] text-white'
+          : 'bg-[#0049ff] border-[#f3f0e8] text-white'
+        : 'bg-slate-50 backdrop-blur-md border-slate-200 text-slate-700 hover:text-[#0f172a] hover:bg-slate-100/80'
     }`}
   >
     {children}

@@ -52,19 +52,19 @@ const TIER_STYLES: Record<
 > = {
   SEVERE: {
     label: 'Severe Scheduled Activity',
-    text: 'text-[#f08a6b]',
-    bar: 'bg-[#f08a6b]',
-    hex: '#f08a6b'
+    text: 'text-red-600',
+    bar: 'bg-[#d50000]',
+    hex: '#d50000'
   },
   HIGH: {
     label: 'High Scheduled Activity',
-    text: 'text-[#e3c28d]',
-    bar: 'bg-[#e3c28d]',
-    hex: '#e3c28d'
+    text: 'text-[#0049ff]',
+    bar: 'bg-[#0049ff]',
+    hex: '#0049ff'
   },
   MODERATE: {
     label: 'Moderate Flow',
-    text: 'text-sky-300',
+    text: 'text-blue-700',
     bar: 'bg-sky-400',
     hex: '#38bdf8'
   },
@@ -86,18 +86,18 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
   return (
     <SpotlightSurface className="rounded-xl overflow-hidden">
       {/* Header Row */}
-      <div className="p-4 border-b border-white/[0.08] flex flex-wrap items-start justify-between gap-3">
+      <div className="p-4 border-b border-slate-200/80 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#f5f3ef]">
-            <Gauge className="w-3.5 h-3.5 text-[#e3c28d] shrink-0" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[#0f172a]">
+            <Gauge className="w-3.5 h-3.5 text-[#0049ff] shrink-0" />
             <span>Scheduled Platform Activity Index</span>
             <MethodologyHint
               label="Explain Scheduled Platform Activity Index"
               content="Derived solely from scheduled timetable halts, passing trains, and cumulative platform dwell minutes — not real-time passenger crowd sensors or live platform occupancy."
             />
           </div>
-          <div className="mt-1 text-xs text-[#f5f3ef]/62 font-mono tabular-nums">
-            Peak window: <span className="text-[#f5f3ef] font-medium">{congestion.peak_window_label}</span> (
+          <div className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
+            Peak window: <span className="text-[#0f172a] font-medium">{congestion.peak_window_label}</span> (
             {congestion.peak_hour_trains} halting
             {congestion.peak_hour_passing > 0 ? ` · ${congestion.peak_hour_passing} passing` : ''})
           </div>
@@ -108,7 +108,7 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
             <span className={`font-serif text-2xl font-normal leading-none ${style.text}`}>
               {congestion.congestion_index}
             </span>
-            <span className="text-[11px] text-[#f5f3ef]/45">/100</span>
+            <span className="text-[11px] text-slate-500">/100</span>
           </div>
           <div className={`text-[11px] font-medium mt-0.5 ${style.text}`}>{style.label}</div>
         </div>
@@ -116,7 +116,7 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
 
       {/* Linear Activity Meter & 24-Hour IST Recharts Profile */}
       <div className="px-4 pt-3.5 pb-3 space-y-3">
-        <div className="h-1.5 w-full bg-white/[0.07] rounded-full overflow-hidden">
+        <div className="h-1.5 w-full bg-slate-100/80 rounded-full overflow-hidden">
           <motion.div
             key={`${stationCode}-${congestion.congestion_index}`}
             initial={{ scaleX: 0 }}
@@ -128,19 +128,19 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
 
         <div className="pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
-            <span className="text-[#f5f3ef]/62 font-medium">24-Hour Scheduled Train Volume (IST)</span>
+            <span className="text-slate-600 font-medium">24-Hour Scheduled Train Volume (IST)</span>
             {peakBin && (
-              <span className="font-mono tabular-nums text-[#f5f3ef]/85">
+              <span className="font-mono tabular-nums text-slate-800">
                 Peak {String(peakBin.hour).padStart(2, '0')}:00–
                 {String((peakBin.hour + 1) % 24).padStart(2, '0')}:00 ·{' '}
-                <strong className="text-[#e3c28d]">{peakBin.halting_count}</strong> halts ·{' '}
+                <strong className="text-[#0049ff]">{peakBin.halting_count}</strong> halts ·{' '}
                 {peakBin.platform_dwell_mins}m dwell
               </span>
             )}
           </div>
 
           <div
-            className="h-32 w-full bg-black/45 border border-white/[0.08] rounded-lg px-2 pt-2 pb-1"
+            className="h-32 w-full bg-slate-50 border border-slate-200/80 rounded-lg px-2 pt-2 pb-1"
             role="img"
             aria-label={`24-hour scheduled platform activity chart for ${stationCode}, peaking at ${congestion.peak_window_label}`}
           >
@@ -149,12 +149,12 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
                 <XAxis
                   dataKey="hour"
                   tickFormatter={(h: number) => (h % 6 === 0 || h === 23 ? `${String(h).padStart(2, '0')}h` : '')}
-                  tick={{ fill: 'rgba(245,243,239,0.45)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
-                  axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
+                  tick={{ fill: '#475569', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: 'rgba(15,23,42,0.14)' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: 'rgba(245,243,239,0.4)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                  tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'JetBrains Mono' }}
                   axisLine={false}
                   tickLine={false}
                   allowDecimals={false}
@@ -165,11 +165,11 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
                     if (!active || !payload?.length) return null;
                     const bin = payload[0].payload as HourlyCongestionBin;
                     return (
-                      <div className="rounded-lg bg-[#0e0f13]/95 border border-white/[0.15] px-2.5 py-2 text-[11px] font-mono shadow-xl space-y-0.5">
-                        <div className="text-[#e3c28d] font-semibold">{bin.label} IST</div>
-                        <div className="text-[#f5f3ef]">Halting trains: {bin.halting_count}</div>
-                        <div className="text-[#f5f3ef]/75">Passing trains: {bin.passing_count}</div>
-                        <div className="text-[#f5f3ef]/62">Platform dwell: {bin.platform_dwell_mins}m</div>
+                      <div className="rounded-lg bg-[#f8fafc] border border-slate-200 px-2.5 py-2 text-[11px] font-mono shadow-xl space-y-0.5">
+                        <div className="text-[#0049ff] font-semibold">{bin.label} IST</div>
+                        <div className="text-[#0f172a]">Halting trains: {bin.halting_count}</div>
+                        <div className="text-slate-700">Passing trains: {bin.passing_count}</div>
+                        <div className="text-slate-600">Platform dwell: {bin.platform_dwell_mins}m</div>
                       </div>
                     );
                   }}
@@ -178,11 +178,11 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
                   {congestion.hourly_bins.map((bin) => (
                     <Cell
                       key={`halt-${bin.hour}`}
-                      fill={bin.hour === congestion.peak_hour ? style.hex : 'rgba(245,243,239,0.34)'}
+                      fill={bin.hour === congestion.peak_hour ? style.hex : '#60a5fa'}
                     />
                   ))}
                 </Bar>
-                <Bar dataKey="passing_count" stackId="trains" fill="rgba(227,194,141,0.28)" radius={[2, 2, 0, 0]} maxBarSize={14} />
+                <Bar dataKey="passing_count" stackId="trains" fill="#cbd5e1" radius={[2, 2, 0, 0]} maxBarSize={14} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -190,38 +190,38 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
       </div>
 
       {/* 3-Column Breakdown */}
-      <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-white/[0.02] text-xs">
+      <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-200/80 bg-slate-50 text-xs">
         <div className="p-3">
-          <div className="flex items-center gap-1 text-[#f5f3ef]/55">
-            <Clock className="w-3 h-3 text-[#e3c28d] shrink-0" />
+          <div className="flex items-center gap-1 text-slate-500">
+            <Clock className="w-3 h-3 text-[#0049ff] shrink-0" />
             <span className="truncate">Morning 07–11h</span>
           </div>
-          <div className="mt-1 font-mono tabular-nums font-semibold text-[#f5f3ef]">
+          <div className="mt-1 font-mono tabular-nums font-semibold text-[#0f172a]">
             {congestion.morning_peak_trains} trains
           </div>
         </div>
         <div className="p-3">
-          <div className="flex items-center gap-1 text-[#f5f3ef]/55">
-            <Activity className="w-3 h-3 text-sky-300 shrink-0" />
+          <div className="flex items-center gap-1 text-slate-500">
+            <Activity className="w-3 h-3 text-blue-700 shrink-0" />
             <span className="truncate">Evening 17–21h</span>
           </div>
-          <div className="mt-1 font-mono tabular-nums font-semibold text-[#f5f3ef]">
+          <div className="mt-1 font-mono tabular-nums font-semibold text-[#0f172a]">
             {congestion.evening_peak_trains} trains
           </div>
         </div>
         <div className="p-3">
-          <div className="flex items-center gap-1 text-[#f5f3ef]/55">
-            <Layers className="w-3 h-3 text-[#f5f3ef]/55 shrink-0" />
+          <div className="flex items-center gap-1 text-slate-500">
+            <Layers className="w-3 h-3 text-slate-500 shrink-0" />
             <span className="truncate">Peak Overlap</span>
           </div>
-          <div className="mt-1 font-mono tabular-nums font-semibold text-[#f5f3ef]">
+          <div className="mt-1 font-mono tabular-nums font-semibold text-[#0f172a]">
             ~{congestion.estimated_concurrent_platforms_peak} concurrent
           </div>
         </div>
       </div>
 
-      <div className="px-4 py-2.5 border-t border-white/[0.07] text-[11px] text-[#f5f3ef]/55 leading-relaxed">
-        Quietest window: <span className="font-mono text-[#f5f3ef]/85">{congestion.quiet_window_label}</span> (
+      <div className="px-4 py-2.5 border-t border-slate-200/80 text-[11px] text-slate-500 leading-relaxed">
+        Quietest window: <span className="font-mono text-slate-800">{congestion.quiet_window_label}</span> (
         {congestion.quiet_hour_trains} trains) · Timetable movement &amp; dwell index only (not real-time passenger counts). {congestion.methodology_note}
       </div>
     </SpotlightSurface>

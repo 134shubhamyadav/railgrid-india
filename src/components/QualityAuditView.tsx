@@ -237,11 +237,11 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-white/[0.10]">
-        <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#f5f3ef]">
+      <div className="pb-4 border-b border-slate-200">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#0f172a]">
           Automated Data Quality Audit, Halt Reclassification &amp; Fare Validation
         </h1>
-        <p className="mt-1 text-sm text-[#f5f3ef]/62">
+        <p className="mt-1 text-sm text-slate-600">
           Full programmatic audit executed across {q.stations.raw_count.toLocaleString()} raw station features,{' '}
           {q.trains.raw_count.toLocaleString()} trains, {q.schedules.raw_row_count.toLocaleString()} schedule rows, and{' '}
           {(q.fares?.total_records ?? 0).toLocaleString()} fare records. Raw source files remain immutable.
@@ -250,12 +250,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
       {/* 1. Background Official Notice Verification Service Console */}
       <SurfaceSecondary as="section" className="rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.07]">
+        <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
           <div>
-            <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+            <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
               Background Official Notice Cross-Reference Service
             </h2>
-            <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Polls allowlisted Government of India PIB &amp; Indian Railways press-release feeds every{' '}
               {verReport?.background_interval_minutes ?? 30} minutes and cross-references operating days, return pairs,
               cancellations, diversions, and special-service expiry against the {q.trains.normalized_count.toLocaleString()}-train database.
@@ -263,7 +263,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
           </div>
           <div className="flex items-center gap-3 shrink-0">
             {verReport && (
-              <span className="text-[11px] font-mono tabular-nums text-[#f5f3ef]/50">
+              <span className="text-[11px] font-mono tabular-nums text-slate-500">
                 Last scan: {new Date(verReport.completed_at).toLocaleTimeString()}
               </span>
             )}
@@ -271,7 +271,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               type="button"
               disabled={verScanning}
               onClick={triggerNoticeVerificationScan}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${verScanning ? 'animate-spin' : ''}`} />
               {verScanning ? 'Scanning Official Feeds...' : 'Run Verification Scan Now'}
@@ -294,52 +294,52 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
             {/* Summary Strip */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-              <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                <div className="text-[#f5f3ef]/50">Trains Cross-Checked</div>
-                <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+              <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                <div className="text-slate-500">Trains Cross-Checked</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                   {verReport.summary.trains_audited.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-[#f5f3ef]/50">
+                <div className="text-[11px] text-slate-500">
                   {verReport.summary.active_trains_clear_in_live_notices} active unmatched in PIB ({verReport.summary.zonal_feeds_reachable ?? 0}/{verReport.summary.zonal_feeds_total ?? 2} zonal portals up)
                 </div>
               </div>
-              <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                <div className="text-[#f5f3ef]/50">Live Notice Matches</div>
-                <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+              <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                <div className="text-slate-500">Live Notice Matches</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                   {verReport.summary.live_notice_train_matches}
                 </div>
-                <div className="text-[11px] text-[#f5f3ef]/50">
+                <div className="text-[11px] text-slate-500">
                   {verReport.official_notices.length} railway notices parsed
                 </div>
               </div>
-              <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                <div className="text-[#f5f3ef]/50">High / Medium Flags</div>
-                <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+              <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                <div className="text-slate-500">High / Medium Flags</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                   {verReport.summary.high_severity_flags} / {verReport.summary.medium_severity_flags}
                 </div>
-                <div className="text-[11px] text-[#f5f3ef]/50">Cancellations, diversions &amp; op-days</div>
+                <div className="text-[11px] text-slate-500">Cancellations, diversions &amp; op-days</div>
               </div>
-              <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                <div className="text-[#f5f3ef]/50">Return-Pair Mismatches</div>
-                <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+              <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                <div className="text-slate-500">Return-Pair Mismatches</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                   {verReport.summary.return_pair_mismatches_count}
                 </div>
-                <div className="text-[11px] text-[#f5f3ef]/50">Status or day-count variance</div>
+                <div className="text-[11px] text-slate-500">Status or day-count variance</div>
               </div>
-              <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                <div className="text-[#f5f3ef]/50">Missing Operating Days</div>
-                <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+              <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                <div className="text-slate-500">Missing Operating Days</div>
+                <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                   {verReport.summary.missing_operating_days_count.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-[#f5f3ef]/50">Historical baseline (never assumed daily)</div>
+                <div className="text-[11px] text-slate-500">Historical baseline (never assumed daily)</div>
               </div>
             </div>
 
             {/* Official Feeds Reachability Strip */}
-            <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+            <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+                  <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
                     <th className="py-2 px-3">Official Notice Feed</th>
                     <th className="py-2 px-3">Status</th>
                     <th className="py-2 px-3 text-right">Items Scanned</th>
@@ -347,31 +347,31 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     <th className="py-2 px-3">Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-slate-100">
                   {verReport.feeds_checked.map((f) => (
-                    <tr key={f.feed_id} className="hover:bg-white/[0.03]">
+                    <tr key={f.feed_id} className="hover:bg-slate-50">
                       <td className="py-2 px-3">
                         <a
                           href={f.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-medium text-[#f5f3ef] hover:text-[#e3c28d] inline-flex items-center gap-1"
+                          className="font-medium text-[#0f172a] hover:text-[#0049ff] inline-flex items-center gap-1"
                         >
                           {f.source_name}
-                          <ExternalLink className="w-3 h-3 text-[#f5f3ef]/38" />
+                          <ExternalLink className="w-3 h-3 text-slate-400" />
                         </a>
                       </td>
                       <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
-                        <span className={f.status === 'REACHABLE' ? 'text-emerald-400 font-medium' : 'text-[#e3c28d]'}>
+                        <span className={f.status === 'REACHABLE' ? 'text-emerald-400 font-medium' : 'text-[#0049ff]'}>
                           {f.status}
                           {f.http_status ? ` (${f.http_status})` : ''}
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#f5f3ef]/78">{f.items_scanned}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#f5f3ef] font-medium">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-700">{f.items_scanned}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#0f172a] font-medium">
                         {f.railway_notices_extracted}
                       </td>
-                      <td className="py-2 px-3 text-[#f5f3ef]/50">
+                      <td className="py-2 px-3 text-slate-500">
                         {f.error || 'Parsed live XML/HTML feed against train_master catalog'}
                       </td>
                     </tr>
@@ -383,26 +383,26 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
             {/* Discrepancy Flags Table */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-semibold text-[#f5f3ef]/88">
+                <div className="text-xs font-semibold text-[#0f172a]/88">
                   Flagged Operating-Day &amp; Notice Discrepancies ({verReport.filtered_discrepancy_count})
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#f5f3ef]/38 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       aria-label="Filter train discrepancy number or issue"
                       value={verQuery}
                       onChange={(e) => setVerQuery(e.target.value)}
                       placeholder="Filter train number or issue..."
-                      className="pl-8 pr-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+                      className="pl-8 pr-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md focus:outline-none focus:border-blue-200"
                     />
                   </div>
                   <select
                     aria-label="Filter discrepancies by severity"
                     value={verSeverity}
                     onChange={(e) => setVerSeverity(e.target.value)}
-                    className="px-2 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md rg-select"
+                    className="px-2 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
                   >
                     <option value="">All Severities</option>
                     <option value="HIGH">HIGH (Live Cancel / Divert)</option>
@@ -412,9 +412,9 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 </div>
               </div>
 
-              <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md max-h-[300px]">
+              <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md max-h-[300px]">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/50">
+                  <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                     <tr>
                       <th className="py-2 px-3">Train</th>
                       <th className="py-2 px-3">Discrepancy Type</th>
@@ -423,52 +423,52 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                       <th className="py-2 px-3 text-right">Source</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-slate-100">
                     {verReport.discrepancies.slice(0, 40).map((d, idx) => (
-                      <tr key={d.discrepancy_id ? `${d.discrepancy_id}-${idx}` : `${d.train_number}-${d.discrepancy_type}-${idx}`} className="hover:bg-white/[0.03] align-top">
+                      <tr key={d.discrepancy_id ? `${d.discrepancy_id}-${idx}` : `${d.train_number}-${d.discrepancy_type}-${idx}`} className="hover:bg-slate-50 align-top">
                         <td className="py-2 px-3 whitespace-nowrap">
                           {onInspectTrain ? (
                             <button
                               type="button"
                               onClick={() => onInspectTrain(d.train_number)}
-                              className="text-left hover:text-[#e3c28d]"
+                              className="text-left hover:text-[#0049ff]"
                             >
-                              <span className="font-mono font-semibold text-[#e3c28d] mr-1.5">{d.train_number}</span>
-                              <span className="text-[#f5f3ef]/88">{d.train_name}</span>
+                              <span className="font-mono font-semibold text-[#0049ff] mr-1.5">{d.train_number}</span>
+                              <span className="text-[#0f172a]/88">{d.train_name}</span>
                             </button>
                           ) : (
-                            <span className="font-mono font-semibold text-[#f5f3ef]">{d.train_number}</span>
+                            <span className="font-mono font-semibold text-[#0f172a]">{d.train_number}</span>
                           )}
-                          <div className="text-[11px] font-mono text-[#f5f3ef]/38">
+                          <div className="text-[11px] font-mono text-slate-400">
                             {d.train_type} · {d.service_type}
                           </div>
                         </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-[#f5f3ef]/88 whitespace-nowrap">
+                        <td className="py-2 px-3 font-mono text-[11px] text-[#0f172a]/88 whitespace-nowrap">
                           {d.discrepancy_type}
                         </td>
                         <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
                           <span
                             className={
                               d.severity === 'HIGH'
-                                ? 'text-[#f08a6b] font-semibold'
+                                ? 'text-red-600 font-semibold'
                                 : d.severity === 'MEDIUM'
-                                  ? 'text-[#e3c28d] font-medium'
-                                  : 'text-[#f5f3ef]/50'
+                                  ? 'text-[#0049ff] font-medium'
+                                  : 'text-slate-500'
                             }
                           >
                             {d.severity}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-[#f5f3ef]/62 max-w-md">
+                        <td className="py-2 px-3 text-slate-600 max-w-md">
                           <div>{d.detected_issue}</div>
-                          <div className="font-mono text-[11px] text-[#f5f3ef]/38 mt-0.5">{d.stored_value}</div>
+                          <div className="font-mono text-[11px] text-slate-400 mt-0.5">{d.stored_value}</div>
                         </td>
                         <td className="py-2 px-3 text-right whitespace-nowrap">
                           <a
                             href={d.source_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-mono text-[11px] text-[#e3c28d] hover:underline inline-flex items-center gap-1"
+                            className="font-mono text-[11px] text-[#0049ff] hover:underline inline-flex items-center gap-1"
                           >
                             Verify <ExternalLink className="w-3 h-3" />
                           </a>
@@ -477,7 +477,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     ))}
                     {!verLoading && verReport.discrepancies.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="py-6 text-center text-[#f5f3ef]/50">
+                        <td colSpan={5} className="py-6 text-center text-slate-500">
                           No discrepancy flags match the current filter.
                         </td>
                       </tr>
@@ -493,18 +493,18 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
       {/* 2. Automated LOCAL_SUBURBAN Schedule Scanner & Separation Console */}
       {subReport && (
         <SurfaceSecondary as="section" className="rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.07]">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
             <div>
-              <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+              <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
                 Automated Suburban &amp; Local Schedule Scanner (<code className="font-mono text-sm">service_type = &apos;LOCAL_SUBURBAN&apos;</code>)
               </h2>
-              <p className="text-xs text-[#f5f3ef]/50 mt-0.5">{subReport.separation_rule_summary}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{subReport.separation_rule_summary}</p>
             </div>
             <button
               type="button"
               disabled={subRunning}
               onClick={triggerSuburbanIngest}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hg-paper-cta rounded-full transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${subRunning ? 'animate-spin' : ''}`} />
               {subRunning ? 'Scanning Suburban Schedules...' : 'Run Suburban Ingestion Scan'}
@@ -521,41 +521,41 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-              <div className="text-[#f5f3ef]/50">LOCAL_SUBURBAN Separated</div>
-              <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+              <div className="text-slate-500">LOCAL_SUBURBAN Separated</div>
+              <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                 {subReport.local_suburban_total.toLocaleString()}
               </div>
-              <div className="text-[11px] text-[#f5f3ef]/50">{subReport.networks.length} metropolitan/regional networks</div>
+              <div className="text-[11px] text-slate-500">{subReport.networks.length} metropolitan/regional networks</div>
             </div>
-            <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-              <div className="text-[#f5f3ef]/50">Long-Distance (REGULAR)</div>
-              <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+              <div className="text-slate-500">Long-Distance (REGULAR)</div>
+              <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                 {subReport.long_distance_regular_total.toLocaleString()}
               </div>
-              <div className="text-[11px] text-[#f5f3ef]/50">Express, Superfast, Rajdhani, VB, Mail</div>
+              <div className="text-[11px] text-slate-500">Express, Superfast, Rajdhani, VB, Mail</div>
             </div>
-            <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-              <div className="text-[#f5f3ef]/50">Special Services (SPECIAL)</div>
-              <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+              <div className="text-slate-500">Special Services (SPECIAL)</div>
+              <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                 {subReport.special_services_total.toLocaleString()}
               </div>
-              <div className="text-[11px] text-[#f5f3ef]/50">0xxxx festival/temporary trains</div>
+              <div className="text-[11px] text-slate-500">0xxxx festival/temporary trains</div>
             </div>
-            <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-              <div className="text-[#f5f3ef]/50">Last Scan Run ID</div>
-              <div className="text-sm font-semibold font-mono tabular-nums text-[#f5f3ef] mt-1">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+              <div className="text-slate-500">Last Scan Run ID</div>
+              <div className="text-sm font-semibold font-mono tabular-nums text-[#0f172a] mt-1">
                 {subReport.run_id}
               </div>
-              <div className="text-[11px] text-[#f5f3ef]/50">
+              <div className="text-[11px] text-slate-500">
                 {new Date(subReport.executed_at).toLocaleString()}
               </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md max-h-[280px]">
+          <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md max-h-[280px]">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-[#14151b] z-10 border-b border-white/[0.10] text-[#f5f3ef]/50">
+              <thead className="sticky top-0 bg-white z-10 border-b border-slate-200 text-slate-500">
                 <tr>
                   <th className="py-2 px-3">Suburban / Commuter Network</th>
                   <th className="py-2 px-3">Zones</th>
@@ -564,12 +564,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                   <th className="py-2 px-3">Sample Train Numbers</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-slate-100">
                 {subReport.networks.map((net) => (
-                  <tr key={net.network} className="hover:bg-white/[0.03]">
-                    <td className="py-2 px-3 font-medium text-[#f5f3ef]">{net.network}</td>
-                    <td className="py-2 px-3 font-mono text-[#f5f3ef]/62">{net.zone_codes.join(', ') || '—'}</td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#e3c28d]">
+                  <tr key={net.network} className="hover:bg-slate-50">
+                    <td className="py-2 px-3 font-medium text-[#0f172a]">{net.network}</td>
+                    <td className="py-2 px-3 font-mono text-slate-600">{net.zone_codes.join(', ') || '—'}</td>
+                    <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#0049ff]">
                       {net.train_count}
                     </td>
                     <td className="py-2 px-3 text-right font-mono tabular-nums text-emerald-400">
@@ -583,12 +583,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                               key={num}
                               type="button"
                               onClick={() => onInspectTrain(num)}
-                              className="text-[#e3c28d] hover:underline"
+                              className="text-[#0049ff] hover:underline"
                             >
                               {num}
                             </button>
                           ) : (
-                            <span key={num} className="text-[#f5f3ef]/78">
+                            <span key={num} className="text-slate-700">
                               {num}
                             </span>
                           )
@@ -608,17 +608,17 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {q.halt_audit && (
             <section className="lg:col-span-7 hg-glass-flat rounded-2xl p-5 space-y-3">
-              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-white/[0.07]">
-                <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
                   Halt Classification Audit Summary ({q.halt_audit.audit_date})
                 </h2>
-                <span className="font-mono text-xs text-[#e3c28d] font-semibold tabular-nums">
+                <span className="font-mono text-xs text-[#0049ff] font-semibold tabular-nums">
                   {q.halt_audit.total_corrections_applied.toLocaleString()} records reclassified
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Valid Passenger Stops</div>
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Valid Passenger Stops</div>
                   <div className="text-lg font-semibold font-mono tabular-nums text-emerald-400 mt-0.5">
                     {(
                       q.halt_audit.origin_nodes +
@@ -626,46 +626,46 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                       q.halt_audit.verified_scheduled_halts
                     ).toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">Origin + Dest + Scheduled Halts</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Origin + Dest + Scheduled Halts</div>
                 </div>
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Zero-Min Dwell → Passing</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Zero-Min Dwell → Passing</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                     {q.halt_audit.reclassified_to_passing_through_zero_halt.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">arr == dep non-stop pass time</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">arr == dep non-stop pass time</div>
                 </div>
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Untimed → Passing</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Untimed → Passing</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                     {q.halt_audit.reclassified_to_passing_through_untimed.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">NULL arr/dep corridor nodes</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">NULL arr/dep corridor nodes</div>
                 </div>
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Cabins &amp; Goods Yards</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Cabins &amp; Goods Yards</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                     {q.halt_audit.reclassified_to_operational_or_cabin.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">Boarding strictly barred</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Boarding strictly barred</div>
                 </div>
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Ambiguous → Unknown</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#e3c28d] mt-0.5">
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Ambiguous → Unknown</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#0049ff] mt-0.5">
                     {q.halt_audit.reclassified_to_unknown_ambiguous.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">Partial/anomalous dwell</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Partial/anomalous dwell</div>
                 </div>
-                <div className="p-3 bg-white/[0.03] border border-white/[0.07] rounded">
-                  <div className="text-[#f5f3ef]/50">Raw Rows Audited</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#f5f3ef] mt-0.5">
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
+                  <div className="text-slate-500">Raw Rows Audited</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5">
                     {q.halt_audit.total_raw_rows_audited.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-[#f5f3ef]/50 mt-0.5">Raw archive preserved intact</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Raw archive preserved intact</div>
                 </div>
               </div>
               {q.halt_audit.forensic_reconciliation_note && (
-                <div className="text-xs text-[#f5f3ef]/62 bg-white/[0.03] border border-white/[0.10] rounded-md px-3 py-2 leading-relaxed">
+                <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 leading-relaxed">
                   <strong>Forensic Reconciliation:</strong> {q.halt_audit.forensic_reconciliation_note}
                 </div>
               )}
@@ -674,50 +674,50 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
           {q.fares && (
             <section className="lg:col-span-5 hg-glass-flat rounded-2xl p-5 space-y-3">
-              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-white/[0.07]">
-                <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">Train Fares Integrity Audit</h2>
-                <span className="font-mono text-xs text-[#e3c28d] font-semibold">0 official fares · approx/est only</span>
+              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">Train Fares Integrity Audit</h2>
+                <span className="font-mono text-xs text-[#0049ff] font-semibold">0 official fares · approx/est only</span>
               </div>
-              <div className="divide-y divide-white/[0.06] text-xs">
+              <div className="divide-y divide-slate-100 text-xs">
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Total fare records in table</span>
-                  <span className="font-mono tabular-nums font-semibold text-[#f5f3ef]">
+                  <span className="text-slate-600">Total fare records in table</span>
+                  <span className="font-mono tabular-nums font-semibold text-[#0f172a]">
                     {q.fares.total_records.toLocaleString()}
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Verified Official Ticket Prices (VERIFIED_OFFICIAL_FARE)</span>
-                  <span className="font-mono tabular-nums font-semibold text-[#f5f3ef]/78">
+                  <span className="text-slate-600">Verified Official Ticket Prices (VERIFIED_OFFICIAL_FARE)</span>
+                  <span className="font-mono tabular-nums font-semibold text-slate-700">
                     {(q.fares.verified_official_fare_records ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Cross-verified 2026 published ranges (APPROXIMATE_FARE)</span>
-                  <span className="font-mono tabular-nums font-semibold text-[#e3c28d]">
+                  <span className="text-slate-600">Cross-verified 2026 published ranges (APPROXIMATE_FARE)</span>
+                  <span className="font-mono tabular-nums font-semibold text-[#0049ff]">
                     {q.fares.approximate_cross_verified_records.toLocaleString()}
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">IRCA telescopic formula model (ESTIMATED_FARE)</span>
-                  <span className="font-mono tabular-nums font-semibold text-[#e3c28d]">
+                  <span className="text-slate-600">IRCA telescopic formula model (ESTIMATED_FARE)</span>
+                  <span className="font-mono tabular-nums font-semibold text-[#0049ff]">
                     {q.fares.estimated_irca_formula_records.toLocaleString()}
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Excluded / Unavailable records (MMTS 47158 FC)</span>
-                  <span className="font-mono tabular-nums text-[#f08a6b] font-medium">
+                  <span className="text-slate-600">Excluded / Unavailable records (MMTS 47158 FC)</span>
+                  <span className="font-mono tabular-nums text-red-600 font-medium">
                     {(q.fares.unavailable_or_excluded_records ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Published midpoint variance (FR_12951_MMCT_NDLS_3A)</span>
-                  <span className="font-mono tabular-nums text-[#e3c28d] font-medium">
+                  <span className="text-slate-600">Published midpoint variance (FR_12951_MMCT_NDLS_3A)</span>
+                  <span className="font-mono tabular-nums text-[#0049ff] font-medium">
                     {q.fares.published_range_midpoint_component_variances ?? 0} (-₹27 flagged)
                   </span>
                 </div>
                 <div className="py-2 flex justify-between">
-                  <span className="text-[#f5f3ef]/62">Trains missing route km (UNAVAILABLE)</span>
-                  <span className="font-mono tabular-nums text-[#f5f3ef]/78">
+                  <span className="text-slate-600">Trains missing route km (UNAVAILABLE)</span>
+                  <span className="font-mono tabular-nums text-slate-700">
                     {q.fares.trains_with_unavailable_fares}
                   </span>
                 </div>
@@ -729,19 +729,19 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
       {/* Interactive Immutable Correction Audit Log */}
       <section className="hg-glass-flat rounded-2xl p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/[0.07]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
           <div>
-            <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+            <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
               Immutable Halt Reclassification Audit Log (<code className="font-mono text-sm">data_correction_log</code>)
             </h2>
-            <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Representative sample of {corrData.sample_total} logged corrections from{' '}
               {(q.halt_audit?.total_corrections_applied ?? 0).toLocaleString()} total audited transitions. Download full sample CSV in Exports.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#f5f3ef]/38 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 aria-label="Filter correction log by train, station, or reason"
@@ -751,7 +751,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                   setCorrPage(1);
                 }}
                 placeholder="Filter train, station, reason..."
-                className="pl-8 pr-2.5 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md focus:outline-none focus:border-[#e3c28d]/60"
+                className="pl-8 pr-2.5 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md focus:outline-none focus:border-blue-200"
               />
             </div>
             <select
@@ -761,14 +761,14 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 setCorrStatus(e.target.value);
                 setCorrPage(1);
               }}
-              className="px-2 py-1.5 text-xs bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md rg-select"
+              className="px-2 py-1.5 text-xs bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md hg-select"
             >
               <option value="">All Corrected Statuses</option>
               <option value="PASSING_THROUGH">PASSING_THROUGH</option>
               <option value="OPERATIONAL_STOP">OPERATIONAL_STOP</option>
               <option value="UNKNOWN">UNKNOWN</option>
             </select>
-            <div className="flex items-center gap-1 text-xs font-mono tabular-nums text-[#f5f3ef]/50">
+            <div className="flex items-center gap-1 text-xs font-mono tabular-nums text-slate-500">
               <span>
                 {corrPage}/{Math.max(1, corrData.totalPages)}
               </span>
@@ -777,7 +777,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 aria-label="Previous corrections page"
                 disabled={corrPage <= 1}
                 onClick={() => setCorrPage((p) => Math.max(1, p - 1))}
-                className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
+                className="p-1 bg-slate-50 text-[#0f172a] border border-slate-200 rounded disabled:opacity-40 hover:bg-slate-50"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
@@ -786,7 +786,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 aria-label="Next corrections page"
                 disabled={corrPage >= corrData.totalPages}
                 onClick={() => setCorrPage((p) => Math.min(corrData.totalPages, p + 1))}
-                className="p-1 bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded disabled:opacity-40 hover:bg-white/[0.03]"
+                className="p-1 bg-slate-50 text-[#0f172a] border border-slate-200 rounded disabled:opacity-40 hover:bg-slate-50"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -794,10 +794,10 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+        <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
                 <th className="py-2 px-3">Correction ID</th>
                 <th className="py-2 px-3">Train / Station</th>
                 <th className="py-2 px-3">Reclassification</th>
@@ -805,46 +805,46 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 <th className="py-2 px-3">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-100">
               {corrData.items.map((c, idx) => (
                 <tr
                   key={c.correction_id || `${c.train_number}-${c.station_code}-${idx}`}
-                  className="hover:bg-white/[0.03]"
+                  className="hover:bg-slate-50"
                 >
-                  <td className="py-2 px-3 font-mono text-[#f5f3ef]/50 whitespace-nowrap">
+                  <td className="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">
                     {c.correction_id || c.record_id || `CORR_${idx + 1}`}
                   </td>
                   <td className="py-2 px-3 font-mono whitespace-nowrap">
-                    <span className="font-semibold text-[#e3c28d]">{c.train_number}</span>
-                    <span className="text-white/20 mx-1">/</span>
+                    <span className="font-semibold text-[#0049ff]">{c.train_number}</span>
+                    <span className="text-slate-300 mx-1">/</span>
                     <button
                       type="button"
                       onClick={() => onInspectStation(c.station_code)}
-                      className="text-[#f5f3ef] hover:text-[#e3c28d] hover:underline font-semibold"
+                      className="text-[#0f172a] hover:text-[#0049ff] hover:underline font-semibold"
                     >
                       {c.station_code}
                     </button>
                   </td>
                   <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
-                    <span className="text-[#f5f3ef]/38 line-through">{c.original_value}</span>
-                    <span className="text-[#f5f3ef]/38 mx-1.5">→</span>
+                    <span className="text-slate-400 line-through">{c.original_value}</span>
+                    <span className="text-slate-400 mx-1.5">→</span>
                     <span
                       className={
                         c.corrected_value === 'PASSING_THROUGH'
-                          ? 'text-[#f5f3ef]/88 font-medium'
-                          : 'text-[#e3c28d] font-medium'
+                          ? 'text-[#0f172a]/88 font-medium'
+                          : 'text-[#0049ff] font-medium'
                       }
                     >
                       {c.corrected_value}
                     </span>
                   </td>
-                  <td className="py-2 px-3 text-[#f5f3ef]/62">{c.correction_reason}</td>
-                  <td className="py-2 px-3 font-mono text-[#f5f3ef]/38 whitespace-nowrap">{c.correction_date}</td>
+                  <td className="py-2 px-3 text-slate-600">{c.correction_reason}</td>
+                  <td className="py-2 px-3 font-mono text-slate-400 whitespace-nowrap">{c.correction_date}</td>
                 </tr>
               ))}
               {corrData.items.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-[#f5f3ef]/50">
+                  <td colSpan={5} className="py-6 text-center text-slate-500">
                     No correction log entries match the active filter.
                   </td>
                 </tr>
@@ -856,11 +856,11 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
       {/* Audit Checklist Table */}
       <section className="space-y-2.5">
-        <h2 className="font-serif text-xl font-normal tracking-tight text-[#f5f3ef]">Automated Validation Rule Results</h2>
+        <h2 className="font-serif text-xl font-normal tracking-tight text-[#0f172a]">Automated Validation Rule Results</h2>
         <div className="hg-glass-flat rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.10] bg-white/[0.035] text-[#f5f3ef]/50 font-medium">
+              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
                 <th className="py-2.5 px-4">Domain</th>
                 <th className="py-2.5 px-4">Validation Check</th>
                 <th className="py-2.5 px-4 text-right">Checked</th>
@@ -869,28 +869,28 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                 <th className="py-2.5 px-4">Engineering Audit Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-100">
               {qualityChecks.map((c) => {
                 const color =
                   c.status === 'PASSED'
                     ? 'text-emerald-400'
                     : c.status === 'NORMALIZED' || c.status === 'SEPARATED'
-                    ? 'text-[#e3c28d]'
-                    : 'text-[#e3c28d]';
+                    ? 'text-[#0049ff]'
+                    : 'text-[#0049ff]';
                 return (
                   <tr key={c.rule} className="hover:bg-white/[0.035] align-top">
-                    <td className="py-2.5 px-4 font-mono text-[#f5f3ef]/62 whitespace-nowrap">{c.domain}</td>
-                    <td className="py-2.5 px-4 font-medium text-[#f5f3ef]">{c.rule}</td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#f5f3ef]/78">
+                    <td className="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">{c.domain}</td>
+                    <td className="py-2.5 px-4 font-medium text-[#0f172a]">{c.rule}</td>
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-700">
                       {c.checked.toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#f5f3ef] font-medium">
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#0f172a] font-medium">
                       {c.flagged.toLocaleString()}
                     </td>
                     <td className={`py-2.5 px-4 font-mono font-medium whitespace-nowrap ${color}`}>
                       {c.status}
                     </td>
-                    <td className="py-2.5 px-4 text-[#f5f3ef]/62 max-w-md leading-relaxed">{c.detail}</td>
+                    <td className="py-2.5 px-4 text-slate-600 max-w-md leading-relaxed">{c.detail}</td>
                   </tr>
                 );
               })}
@@ -903,19 +903,19 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section className="lg:col-span-6 hg-glass-flat rounded-2xl p-5 space-y-3">
           <div>
-            <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+            <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
               Detected Identical Coordinate Anomalies ({q.stations.duplicate_coordinate_groups} Groups)
             </h2>
-            <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Stations sharing identical WGS84 decimal points in the baseline. Click any code to inspect its record.
             </p>
           </div>
-          <div className="divide-y divide-white/[0.06] bg-black/45 text-[#f5f3ef] border border-white/[0.12] rounded-md">
+          <div className="divide-y divide-slate-100 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
             {q.stations.sample_anomalies.map((an, idx) => (
               <div key={idx} className="p-3 text-xs space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-medium text-[#f08a6b]">{an.issue}</span>
-                  <span className="font-mono tabular-nums text-[#f5f3ef]/50">{an.detail}</span>
+                  <span className="font-mono font-medium text-red-600">{an.issue}</span>
+                  <span className="font-mono tabular-nums text-slate-500">{an.detail}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {an.code.split(',').map((code) => (
@@ -923,7 +923,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                       key={code}
                       type="button"
                       onClick={() => onInspectStation(code.trim())}
-                      className="inline-flex items-center gap-1 font-mono text-[#e3c28d] hover:underline"
+                      className="inline-flex items-center gap-1 font-mono text-[#0049ff] hover:underline"
                     >
                       {code.trim()} <ArrowRight className="w-3 h-3" />
                     </button>
@@ -936,16 +936,16 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
         <SurfaceSecondary as="section" className="lg:col-span-6 rounded-2xl p-5 space-y-4">
           <div>
-            <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+            <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
               Standardized Train Classification Distribution (Section 12)
             </h2>
-            <p className="text-xs text-[#f5f3ef]/50 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Top categories charted with Recharts across {q.trains.normalized_count.toLocaleString()} cataloged trains.
             </p>
           </div>
           {trainTypeChartData.length > 0 && (
             <div
-              className="h-52 w-full bg-black/35 border border-white/[0.08] rounded-xl p-2"
+              className="h-52 w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2"
               role="img"
               aria-label="Bar chart of top 10 standardized Indian Railways train classifications"
             >
@@ -957,12 +957,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     textAnchor="end"
                     interval={0}
                     height={46}
-                    tick={{ fill: 'rgba(245,243,239,0.6)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
+                    tick={{ fill: '#334155', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                    axisLine={{ stroke: 'rgba(15,23,42,0.14)' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fill: 'rgba(245,243,239,0.45)', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                    tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'JetBrains Mono' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -972,27 +972,27 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                       if (!active || !payload?.length) return null;
                       const d = payload[0].payload as { fullType: string; count: number; pct: string };
                       return (
-                        <div className="rounded-lg bg-[#0e0f13]/95 border border-white/[0.15] px-2.5 py-1.5 text-xs font-mono shadow-xl">
-                          <div className="text-[#e3c28d] font-semibold">{d.fullType}</div>
-                          <div className="text-[#f5f3ef]">
+                        <div className="rounded-lg bg-[#f8fafc] border border-slate-200 px-2.5 py-1.5 text-xs font-mono shadow-xl">
+                          <div className="text-[#0049ff] font-semibold">{d.fullType}</div>
+                          <div className="text-[#0f172a]">
                             {d.count.toLocaleString()} trains ({d.pct}%)
                           </div>
                         </div>
                       );
                     }}
                   />
-                  <Bar dataKey="count" fill="#e3c28d" radius={[3, 3, 0, 0]} maxBarSize={24} />
+                  <Bar dataKey="count" fill="#0049ff" radius={[3, 3, 0, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
-          <div className="divide-y divide-white/[0.06] max-h-48 overflow-y-auto pr-1 text-xs">
+          <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto pr-1 text-xs">
             {trainTypeEntries.map(([type, count]) => {
               const pct = (count / q.trains.normalized_count) * 100;
               return (
                 <div key={type} className="py-1.5 flex items-center justify-between gap-3">
-                  <span className="font-medium text-[#f5f3ef]/88">{type}</span>
-                  <span className="font-mono tabular-nums text-[#f5f3ef]/62">
+                  <span className="font-medium text-[#0f172a]/88">{type}</span>
+                  <span className="font-mono tabular-nums text-slate-600">
                     {count.toLocaleString()} ({pct.toFixed(1)}%)
                   </span>
                 </div>
@@ -1004,35 +1004,35 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
 
       {/* Phase 10: Continuous Update & Live Operational Boundary */}
       <section className="hg-glass-flat rounded-2xl p-5 space-y-3">
-        <h2 className="font-serif text-lg font-normal tracking-tight text-[#f5f3ef]">
+        <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a]">
           Phase 10. Continuous Update & Operational Delta Protocol
         </h2>
-        <p className="text-xs text-[#f5f3ef]/62 leading-relaxed max-w-4xl">
+        <p className="text-xs text-slate-600 leading-relaxed max-w-4xl">
           This workbench does <strong>not</strong> fabricate live NTES running status or claim unauthorized real-time
           integration. To keep the PostgreSQL database synchronized in production without overwriting historical timetables,
-          execute incremental ETL deltas into <code className="font-mono text-[#f5f3ef]/88">train_route_versions</code>,{' '}
-          <code className="font-mono text-[#f5f3ef]/88">train_special_services</code>,{' '}
-          <code className="font-mono text-[#f5f3ef]/88">train_operational_changes</code>, and{' '}
-          <code className="font-mono text-[#f5f3ef]/88">dataset_updates</code>:
+          execute incremental ETL deltas into <code className="font-mono text-[#0f172a]/88">train_route_versions</code>,{' '}
+          <code className="font-mono text-[#0f172a]/88">train_special_services</code>,{' '}
+          <code className="font-mono text-[#0f172a]/88">train_operational_changes</code>, and{' '}
+          <code className="font-mono text-[#0f172a]/88">dataset_updates</code>:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-xs">
-          <div className="p-3.5 bg-white/[0.03] border border-white/[0.10] rounded-md space-y-1">
-            <div className="font-semibold text-[#f5f3ef]">01. Official Gazette & PIB Feed</div>
-            <p className="text-[#f5f3ef]/62 leading-relaxed">
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+            <div className="font-semibold text-[#0f172a]">01. Official Gazette & PIB Feed</div>
+            <p className="text-slate-600 leading-relaxed">
               Ingest new Vande Bharat / Amrit Bharat announcements, festival specials, and station renamings as{' '}
               <span className="font-mono">ANNOUNCED</span> until operational start dates are confirmed.
             </p>
           </div>
-          <div className="p-3.5 bg-white/[0.03] border border-white/[0.10] rounded-md space-y-1">
-            <div className="font-semibold text-[#f5f3ef]">02. Authorized CRIS / NTES Delta</div>
-            <p className="text-[#f5f3ef]/62 leading-relaxed">
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+            <div className="font-semibold text-[#0f172a]">02. Authorized CRIS / NTES Delta</div>
+            <p className="text-slate-600 leading-relaxed">
               Connect an authorized CRIS/IRCTC B2B feed to populate daily cancellations, diversions, short-terminations,
               and verified operating-day bitmasks with immutable <span className="font-mono">dataset_updates</span> audit logs.
             </p>
           </div>
-          <div className="p-3.5 bg-white/[0.03] border border-white/[0.10] rounded-md space-y-1">
-            <div className="font-semibold text-[#f5f3ef]">03. PostGIS & OSM Rail Geometry</div>
-            <p className="text-[#f5f3ef]/62 leading-relaxed">
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-1">
+            <div className="font-semibold text-[#0f172a]">03. PostGIS & OSM Rail Geometry</div>
+            <p className="text-slate-600 leading-relaxed">
               Import Geofabrik India <span className="font-mono">railway=rail</span> vectors into{' '}
               <span className="font-mono">railway_lines</span> separately from station nodes to verify exact track geometry and missing coordinates.
             </p>
