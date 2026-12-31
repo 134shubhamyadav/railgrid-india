@@ -1,0 +1,6 @@
+# Keep dataset checksums identical across Windows and Linux CI
+datasets/**/*.json text eol=lf
+datasets/**/*.csv text eol=lf
+datasets/**/*.md text eol=lf
+data/processed/*.json text eol=lf
+data/processed/*.geojson text eol=lf

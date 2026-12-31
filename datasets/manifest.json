@@ -1,7 +1,7 @@
 {
   "name": "RailGrid India Open Dataset Distribution",
   "dataset_version": "2026.12.31",
-  "generated_at": "2026-12-31T15:21:09.868Z",
+  "generated_at": "2026-12-31T15:22:58.329Z",
   "repository": "https://github.com/134shubhamyadav/railgrid-india",
   "live_api_base": "https://railgridindia.vercel.app/api/v1",
   "gtfs_status": "NOT_PUBLISHED — Upstream schedules lack official GTFS agency feed_info, verified calendar_dates exception calendars, and surveyed track shape_pt polylines; GTFS will only be published if records genuinely satisfy the GTFS specification.",
@@ -71,7 +71,7 @@
       "description": "Standalone weekly operating-day lookup table (100% populated for active 2026 services; not independently NTES-audited).",
       "path": "datasets/running-days/train-running-days.json",
       "bytes": 7243701,
-      "sha256": "fe1dd99e7de770e5c92a4889f2e40a1361c3fb6dbf34d9dbc0e3b68920759b68"
+      "sha256": "351f89ebe006e624440e4e1a481a051bd270022e1a96e8063dae680676e14523"
     },
     {
       "id": "railway_zones_json",
@@ -82,7 +82,7 @@
       "description": "Official 18 Indian Railway zones plus Konkan Railway Corporation Ltd (KRCL) PSU with headquarters and mapped counts.",
       "path": "datasets/railway-zones/railway-zones.json",
       "bytes": 8642,
-      "sha256": "77e5a6a1fa0046df99e1b8e0763d2ca82847b7e429c7e434a996d8725a715d95"
+      "sha256": "b12a9d46282b18c7cc3bf0ec438f68c4af4065b6378a0ad594a9ef419160bf43"
     },
     {
       "id": "railway_divisions_json",
@@ -93,7 +93,7 @@
       "description": "Official 68 Ministry of Railways divisions linked to parent zones.",
       "path": "datasets/railway-divisions/railway-divisions.json",
       "bytes": 19092,
-      "sha256": "ecba2b3c2bf9fdfc998f25f879ba5b4d9d9f1501969d7411ad411f25c1c1429e"
+      "sha256": "41e909f9d62695994c62b3c0b446b995e7dc0929531b9aab77b0ccc742848de1"
     },
     {
       "id": "train_fares_json_gz",
@@ -158,8 +158,8 @@
       "api_endpoint": "/api/v1/verification",
       "description": "Empirical independent cross-verification audit against live Wikidata CC0 coordinates, GeoJSON PIP boundaries, and live 2026 eRail hub/route feeds.",
       "path": "datasets/quality-reports/independent-verification.json",
-      "bytes": 3272,
-      "sha256": "01249222e721a462ec244f0357fd58f48b9e8edd5fca9f4b6d9bae99b5d21ae6"
+      "bytes": 3199,
+      "sha256": "2172c1fd9e976f9e9e824ace456aaf120d092f8facb8f2dc637612327dab3c15"
     }
   ]
 }
