@@ -31,6 +31,21 @@
 
 ---
 
+## 🖼 Latest Screenshots (`1440×900` Live Preview)
+
+| Home Hero & Search Command Dock | Stations Atlas & Geospatial Explorer |
+| :---: | :---: |
+| ![RailGrid India Home Hero](docs/screenshots/home.png) | ![RailGrid India Stations Atlas](docs/screenshots/stations.png) |
+
+<details>
+<summary><b>More Screenshots — Contact & Periwinkle Footer (Click to expand)</b></summary>
+
+![RailGrid India Contact & Footer](docs/screenshots/contact.png)
+
+</details>
+
+---
+
 ## 📊 Live Computed Dataset Metrics
 
 Computed directly from [`data/processed/quality_report.json`](data/processed/quality_report.json) (Snapshot `2026-12-29`):
