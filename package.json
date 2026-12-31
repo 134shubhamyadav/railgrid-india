@@ -50,6 +50,7 @@
     "enrich:osm": "node scripts/enrich_osm_and_tracks.mjs",
     "audit:independent": "node scripts/independent_verification_audit.mjs",
     "smoke:prod": "node scripts/smoke_test_deployment.mjs",
+    "bench:api": "node scripts/benchmark_api.mjs",
     "test": "node --import tsx --test tests/*.test.mjs packages/sdk/test/*.test.mjs",
     "test:coverage": "node --import tsx --test --experimental-test-coverage tests/*.test.mjs packages/sdk/test/*.test.mjs",
     "sync:latest": "node scripts/refresh_december_2026_live.mjs"

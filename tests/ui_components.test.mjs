@@ -92,7 +92,8 @@ test('ContactLegalView renders dedicated Contact, Terms & Conditions, Privacy Po
   const termsHtml = renderToStaticMarkup(
     React.createElement(ContactLegalView, { initialSubTab: 'terms' })
   );
-  assert.match(termsHtml, /MIT/);
+  assert.match(termsHtml, /Apache License 2\.0/);
+  assert.match(termsHtml, /DATA_LICENSE\.md/);
 
   const privacyHtml = renderToStaticMarkup(
     React.createElement(ContactLegalView, { initialSubTab: 'privacy' })

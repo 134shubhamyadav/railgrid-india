@@ -132,3 +132,51 @@ test('GET /api/trains/12951/fare-forecast returns dynamic confirmation odds and 
     assert.ok(cls.confirmation_chance_pct >= 0 && cls.confirmation_chance_pct <= 100);
   }
 });
+
+test('Fare regression audit across benchmark routes obeys IRCA class ordering, monotonic distance scaling, and Tatkal rules', async () => {
+  const benchmarks = [
+    { from: 'MMCT', to: 'NDLS', category: 'RAJDHANI', minKm: 1300, maxKm: 1450 },
+    { from: 'NDLS', to: 'HWH', category: 'RAJDHANI', minKm: 1400, maxKm: 1550 },
+    { from: 'CSMT', to: 'MAO', category: 'SUPERFAST', minKm: 550, maxKm: 820 }
+  ];
+
+  const byRoute = {};
+  for (const b of benchmarks) {
+    const res = await fetch(
+      `${baseUrl}/api/fares/quick-estimate?from=${b.from}&to=${b.to}&category=${b.category}&quota=GN&passengers=1`
+    );
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(
+      data.resolved_distance_km >= b.minKm && data.resolved_distance_km <= b.maxKm,
+      `${b.from}->${b.to} distance ${data.resolved_distance_km}km outside [${b.minKm}, ${b.maxKm}]`
+    );
+    assert.ok(data.tariff_note && data.distance_source, 'Modeled fare response must declare tariff_note and distance_source provenance');
+
+    const map = Object.fromEntries(data.classes.map((c) => [c.class_code, c.per_passenger_total]));
+    if (map['1A'] && map['2A'] && map['3A']) {
+      assert.ok(map['1A'] > map['2A'] && map['2A'] > map['3A'], `${b.from}->${b.to} AC hierarchy violated`);
+    }
+    if (map['3A'] && map['SL'] && map['2S']) {
+      assert.ok(map['3A'] > map['SL'] && map['SL'] > map['2S'], `${b.from}->${b.to} SL/2S hierarchy violated`);
+    }
+    byRoute[`${b.from}-${b.to}`] = { dist: data.resolved_distance_km, map };
+  }
+
+  // Longer route (NDLS->HWH ~1450km) should cost >= shorter route (CSMT->MAO ~760km) in 3A
+  assert.ok(
+    byRoute['NDLS-HWH'].map['3A'] >= byRoute['CSMT-MAO'].map['3A'],
+    'Expected longer route 3A fare to exceed shorter route 3A fare'
+  );
+
+  // Verify Tatkal surcharge strictly respects IRCA caps and excludes 1A
+  const tqRes = await fetch(
+    `${baseUrl}/api/fares/quick-estimate?from=MMCT&to=NDLS&category=SUPERFAST&quota=TQ&passengers=1`
+  );
+  assert.equal(tqRes.status, 200);
+  const tqBody = await tqRes.json();
+  const oneA = tqBody.classes.find((c) => c.class_code === '1A');
+  const threeA = tqBody.classes.find((c) => c.class_code === '3A');
+  if (oneA) assert.equal(oneA.quota_adjustment, 0, '1A must not incur Tatkal surcharge');
+  if (threeA) assert.ok(threeA.quota_adjustment > 0 && threeA.quota_adjustment <= 400, '3A Tatkal cap <= 400');
+});
