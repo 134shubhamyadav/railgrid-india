@@ -20,7 +20,19 @@ export interface ApiV1Deps {
 }
 
 const API_VERSION = '1.0.0';
-const DATASET_VERSION = '2026.12.31';
+const DATASET_VERSION = (() => {
+  try {
+    const manifestPath = path.resolve(process.cwd(), 'datasets', 'manifest.json');
+    const raw = fs.readFileSync(manifestPath, 'utf8');
+    const parsed = JSON.parse(raw) as { dataset_version?: unknown };
+    if (typeof parsed.dataset_version === 'string' && parsed.dataset_version.trim()) {
+      return parsed.dataset_version.trim();
+    }
+  } catch {
+    // Fall back to last known snapshot if manifest.json is unavailable
+  }
+  return '2026.12.31';
+})();
 const DAY_SHORT_TO_FULL: Record<string, string> = {
   mon: 'Monday',
   monday: 'Monday',
