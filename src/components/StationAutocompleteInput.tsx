@@ -101,8 +101,10 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
       <label htmlFor={inputId} className="block text-xs font-medium text-slate-600 mb-1.5">
         {label}
       </label>
-      <div className="relative">
-        <MapPin className="w-4 h-4 text-[#0049ff] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="rg-search-field relative">
+        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+          <MapPin className="rg-search-icon w-4 h-4 text-[#0049ff]" />
+        </span>
         <input
           id={inputId}
           type="text"
@@ -137,7 +139,7 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
             }
           }}
           placeholder={placeholder}
-          className="hg-input w-full pl-9 pr-3 h-10 text-sm rounded-xl"
+          className="hg-input rg-search-input w-full pl-9 pr-3 h-10 text-sm rounded-xl"
         />
       </div>
 

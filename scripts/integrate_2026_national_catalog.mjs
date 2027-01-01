@@ -329,9 +329,9 @@ function main() {
         existing.coordinate_status = 'VALID_INDIA_WGS84';
         stationsCoordsFilled++;
       }
-      if (!existing.railway_zone_code && nz) {
-        existing.railway_zone_code = nz;
-        stationsZoneFilled++;
+      // Ownership policy: never infer station railway_zone_code from passing train metadata.
+      if (nz) {
+        void stationsZoneFilled;
       }
       if (!existing.railway_division_name && div) {
         existing.railway_division_name = div;

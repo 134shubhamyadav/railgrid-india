@@ -7,8 +7,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/Code%20License-Apache%202.0-0049ff.svg)](LICENSE)
 [![Data License: CC BY 4.0 / ODbL](https://img.shields.io/badge/Data%20License-CC%20BY%204.0%20%7C%20ODbL-2e7d32.svg)](DATA_LICENSE.md)
 [![Node.js 22.x](https://img.shields.io/badge/Node.js-22.x-2e7d32.svg)](package.json)
-[![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2026--12--31-ffb300.svg)](datasets/manifest.json)
-[![India-Only OSM Tracks](https://img.shields.io/badge/OSM%20Tracks-45%2C354%20India--Only-0095ff.svg)](data/processed/osm_corridor_tracks.geojson.gz)
+[![Dataset Snapshot](https://img.shields.io/badge/Snapshot-2027--01--01-ffb300.svg)](datasets/manifest.json)
+[![OSM Track Segments](https://img.shields.io/badge/OSM%20Tracks-44%2C807%20ODbL%20bbox-0095ff.svg)](data/processed/osm_corridor_tracks.geojson.gz)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-8e24aa.svg)](docs/openapi.yaml)
 [![Tests](https://img.shields.io/badge/Tests-41%2F41%20Passed-2e7d32.svg)](tests/)
 [![Validation](https://img.shields.io/badge/Data%20Checks-19%2F19%20Passed-0049ff.svg)](docs/data-quality/QUALITY_REPORT.md)
@@ -50,18 +50,18 @@
 
 ## 📊 Live Computed Dataset Metrics
 
-Computed directly from [`data/processed/quality_report.json`](data/processed/quality_report.json) (Snapshot `2026-12-31`):
+Computed directly from [`data/processed/quality_report.json`](data/processed/quality_report.json) (Snapshot `2027-01-01`, **26/26 automated gates PASSED**):
 
 | Metric | Live Count | Details |
 | --- | ---: | --- |
-| **Total Stations** | **9,915** | `0` duplicate station codes; state & district mapped |
-| **Geocoded Stations (WGS84)** | **9,776** | Strictly inside India bounds (`6°–38°N, 68°–98°E`) |
-| **Total Trains** | **17,632** | Active 2026 + historical archived services (`+8` new Dec 31 trains) |
-| **Active 2026 Trains** | **15,399** | 5-digit numbers with verified weekly run-day arrays |
-| **Scheduled Passenger Stops** | **338,303** | Ordered arrival/departure halts across India |
-| **Undirected Graph Sections** | **18,481** | Routing edges connecting consecutive stations |
-| **OSM Physical Track Segments** | **45,354** | **Strictly clipped inside India's 36 State & UT polygons** (`13,306` foreign/sea bbox segments removed) |
-| **Admin Map Boundaries** | **36 States/UTs · 737 Districts** | Post-2019 `EPSG:4326` GeoJSON polygons |
+| **Total Station Master Records** | **9,915** | `9,912` India (`IN`) + `3` cross-border (`2` `BD`, `1` `NP`); `0` duplicates |
+| **Geocoded Stations (WGS84)** | **9,776** | Strictly inside India bounds (`6°–38°N, 68°–98°E`); `139` null |
+| **Zones & Operational Divisions** | **19 Zones · 70 Divisions** | 18 Indian Railways zones (incl. `SCoR`) + `KRCL` |
+| **Total Trains** | **18,160** | `15,927` ACTIVE + `2,233` HISTORICAL |
+| **Scheduled Passenger Stops** | **339,472** | Ordered arrival/departure halts (`708,100` corridor-inferred passing nodes) |
+| **Undirected Graph Sections** | **18,558** | Timetable-derived routing edges (`18,471` GeoJSON links) |
+| **OSM Track Segments (ODbL)** | **44,807** | Non-zero-length 4-quadrant bbox segments (**not polygon-clipped**; parallel tracks sharing `osm_id` preserved) |
+| **Admin Map Boundaries** | **36 States/UTs · 737 Districts** | Static post-2019 `EPSG:4326` GeoJSON snapshot |
 
 ---
 
@@ -86,7 +86,7 @@ All three interactive Leaflet maps (**Planner / Trains Route Map**, **Stations A
 | **India Vector (Light)** | ✅ | Clean white India landmass with 36 State/UT & 737 District borders |
 | **Streets (`OSM`)** | Toggle | OpenStreetMap street & city tiles with transparent state overlays |
 | **Satellite (`Esri World Imagery`)** | Toggle | High-resolution satellite imagery with high-contrast yellow borders |
-| **OSM Mainline Tracks** | ✅ | **45,354** physical rail centerlines **strictly clipped inside India** (no lines across Pakistan, Nepal, China, Bangladesh, Myanmar, or Sri Lanka) |
+| **OSM Mainline Tracks** | ✅ | **44,807** non-zero-length ODbL rail segments from 4-quadrant bbox Overpass queries (not polygon-clipped; parallel tracks preserved) |
 | **Timetable Links** | Off | Straight crow-flies station-to-station hops (optional toggle) |
 
 ---

@@ -1,5 +1,7 @@
 # RailGrid India — Repository Audit
 
+> **Historical Baseline Notice (`2026-12-04`):** This document records the pre-remediation repository snapshot from December 4, 2026. Current verified dataset metrics (`2027.01.01`, `26/26` validation gates) live in [`data/processed/quality_report.json`](../../data/processed/quality_report.json), [`src/data/generated_metrics.json`](../../src/data/generated_metrics.json), and [`datasets/quality-reports/forensic-repair-log-2026-12-31.json`](../../datasets/quality-reports/forensic-repair-log-2026-12-31.json).
+
 **Audit Date:** 2026-12-04  
 **Repository:** `https://github.com/134shubhamyadav/railgrid-india`  
 **Live Deployment:** `https://railgridindia.vercel.app/`  

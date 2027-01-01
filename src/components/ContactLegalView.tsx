@@ -23,6 +23,7 @@ import { RG_EASE_SETTLE, RG_SPRING_LENS } from './MotionPrimitives';
 import { SurfaceSecondary } from './ui/card';
 import { StatusBanner } from './ui/status-banner';
 import { REPO_URL } from '../lib/utils';
+import metrics from '../data/generated_metrics.json';
 
 export type LegalSubTab = 'contact' | 'terms' | 'privacy' | 'accuracy' | 'disclaimers';
 
@@ -526,7 +527,7 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                   Data Accuracy &amp; Verification Methodology
                 </h2>
                 <p className="text-xs text-slate-500 mt-1 font-mono">
-                  Dataset Snapshot: 2026.12.29 · Transparent Coverage vs. Independent Verification
+                  Dataset Snapshot: {metrics.dataset_version} · Transparent Coverage vs. Independent Verification
                 </p>
               </div>
 
@@ -534,35 +535,46 @@ export const ContactLegalView: React.FC<ContactLegalViewProps> = ({
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#0f172a]">1. Coverage Is Not Independent NTES Certification</h3>
                   <p>
-                    As of December 29, 2026, RailGrid India indexes <strong>9,915 stations</strong> across{' '}
-                    <strong>18 Indian Railways zones plus Konkan Railway Corporation Ltd. (19 entities)</strong>,{' '}
-                    <strong>17,624 trains</strong> (15,391 active 2026 + 2,233 archived), and{' '}
-                    <strong>338,285 scheduled passenger stops</strong>. Automated validation checks internal schema
-                    consistency (19 hard gates), while periodic spot audits verify samples against Wikidata CC0
-                    coordinates, GeoJSON Point-in-Polygon boundaries, and 61 live hub / 118 stratified routes. Having
-                    complete operating-day or schedule coverage does not certify real-time parity across all 15,391
-                    active trains at every instant.
+                    As of {metrics.snapshot_date}, RailGrid India indexes{' '}
+                    <strong>{metrics.stations_total.toLocaleString()} master records</strong> (
+                    {metrics.stations_india.toLocaleString()} India + {metrics.stations_cross_border} cross-border BD/NP)
+                    across{' '}
+                    <strong>
+                      {metrics.zones_count - 1} Indian Railways zones plus Konkan Railway Corporation Ltd. (
+                      {metrics.zones_count} entities, {metrics.divisions_count} operational divisions)
+                    </strong>
+                    , <strong>{metrics.trains_total.toLocaleString()} trains</strong> (
+                    {metrics.trains_active.toLocaleString()} active + {metrics.trains_historical.toLocaleString()}{' '}
+                    historical), and <strong>{metrics.scheduled_stops_total.toLocaleString()} scheduled passenger stops</strong>.
+                    Automated validation checks internal schema consistency (
+                    {metrics.validation_checks_passed}/{metrics.validation_checks_total} hard gates), while periodic
+                    spot audits verify samples against Wikidata CC0 coordinates and GeoJSON Point-in-Polygon boundaries.
+                    Having complete operating-day or schedule coverage does not certify real-time parity across all{' '}
+                    {metrics.trains_active.toLocaleString()} active trains at every instant.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#0f172a]">2. Geospatial &amp; India Rail Network Representation</h3>
                   <p>
-                    The interactive maps render India-only boundaries (36 States/UTs and 737 Districts) alongside{' '}
-                    <strong>18,337 undirected India-only rail network links</strong> (
-                    <code className="font-mono text-xs text-[#0049ff]">physical_track_verified: false</code>)
-                    reconstructed from consecutive scheduled passenger halts. Straight-line or corridor-inferred edges
-                    show network connectivity within India and are not surveyed engineering track centerlines.
+                    The interactive maps render India boundaries ({metrics.states_ut_count} States/UTs and{' '}
+                    {metrics.districts_count} Districts, static post-2019 snapshot) alongside{' '}
+                    <strong>{metrics.network_links_geojson.toLocaleString()} undirected rail network links</strong> (
+                    <code className="font-mono text-xs text-[#0049ff]">physical_track_verified: false</code>) and{' '}
+                    <strong>{metrics.osm_track_segments.toLocaleString()} OpenStreetMap ODbL track segments</strong>{' '}
+                    (non-zero-length bbox query; not polygon-clipped). Straight-line timetable edges show schedule
+                    connectivity and are not surveyed engineering track centerlines.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
                   <h3 className="text-base font-medium text-[#0f172a]">3. Fare Estimation &amp; Seat Chance Modeling</h3>
                   <p>
-                    The 24,007 stored fare records and the Quick Multi-Class Fare Calculator compute indicative Indian
-                    Railway Conference Association (IRCA) 2026 telescopic base slabs, reservation charges, superfast
-                    surcharges, 5% AC GST, and Tatkal/Flexi/Current Booking modifiers. Dynamic IRCTC Flexi-Fare
-                    tier escalations, optional onboard catering, and payment gateway convenience fees vary live at booking time.
+                    The {metrics.fares_total.toLocaleString()} stored fare records (0 official live IRCTC prices) and the
+                    Quick Multi-Class Fare Calculator compute indicative Indian Railway Conference Association (IRCA) 2026
+                    telescopic base slabs, reservation charges, superfast surcharges, 5% AC GST, and Tatkal/Flexi/Current
+                    Booking modifiers. Dynamic IRCTC Flexi-Fare tier escalations, optional onboard catering, and payment
+                    gateway convenience fees vary live at booking time.
                   </p>
                 </section>
 

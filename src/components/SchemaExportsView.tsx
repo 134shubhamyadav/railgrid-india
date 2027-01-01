@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { SurfaceSecondary } from './ui/card';
 import { StatusBanner } from './ui/status-banner';
 import { REPO_URL } from '../lib/utils';
+import metrics from '../data/generated_metrics.json';
 import type { OverviewResponse } from '../types/railway';
 
 interface SchemaExportsViewProps {
@@ -40,15 +41,30 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
   } | null>(null);
   const [activeDoc, setActiveDoc] = useState<DocTabId>('sql');
   const [copied, setCopied] = useState(false);
+  const [docsError, setDocsError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    setDocsError(null);
     fetch('/api/schema')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (j) setDocs(j);
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
       })
-      .catch(() => {});
-  }, []);
+      .then((j) => {
+        if (!active) return;
+        if (j) setDocs(j);
+        else setDocsError('Schema response was empty.');
+      })
+      .catch((err) => {
+        if (!active) return;
+        setDocsError(err instanceof Error ? err.message : 'Unable to load schema and documentation.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadNonce]);
 
   const q = overview.quality_report;
 
@@ -91,7 +107,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
       file: 'railway_divisions.csv',
       format: 'CSV / JSON',
       records: `${overview.divisions.length} rows`,
-      desc: 'Complete Ministry of Railways 68-division roster mapped cleanly to parent railway zones.',
+      desc: `Complete Ministry of Railways ${overview.divisions.length}-division roster mapped cleanly to parent railway zones.`,
       apiArtifactId: 'railway_divisions_json'
     },
     {
@@ -164,7 +180,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
     {
       file: 'dataset-quality.json',
       format: 'JSON',
-      records: '19 Checks',
+      records: `${metrics.validation_checks_total} Checks`,
       desc: 'Machine-readable dataset validation audit documenting exact bounds, integrity checks, and fare provenance counts.',
       apiArtifactId: 'dataset_quality_json'
     },
@@ -258,7 +274,7 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
           <div className="overflow-x-auto w-full">
           <table className="w-full min-w-[680px] text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-medium">
                 <th className="py-2.5 px-4">Filename</th>
                 <th className="py-2.5 px-4">Format</th>
                 <th className="py-2.5 px-4">Scale</th>
@@ -336,15 +352,31 @@ export const SchemaExportsView: React.FC<SchemaExportsViewProps> = ({ overview }
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-200 bg-white rounded-md hover:bg-slate-50 text-slate-700 whitespace-nowrap shrink-0"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy Contents'}
           </button>
         </div>
 
-        <div className="bg-[#050507] text-[#0f172a]/88 rounded-xl border border-slate-200 overflow-hidden">
-          <pre className="p-5 text-xs font-mono leading-relaxed overflow-x-auto max-h-[540px]">
-            {activeContent || 'Loading schema and documentation...'}
-          </pre>
+        <div
+          role="tabpanel"
+          className="bg-slate-50 text-[#0f172a] rounded-xl border border-slate-200 overflow-hidden"
+        >
+          {docsError ? (
+            <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-700">
+              <span>Failed to load schema and documentation ({docsError}).</span>
+              <button
+                type="button"
+                onClick={() => setReloadNonce((n) => n + 1)}
+                className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium bg-[#0049ff] text-white rounded-md hover:bg-[#0039cc] transition-colors shrink-0"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <pre className="p-5 text-xs font-mono leading-relaxed overflow-x-auto max-h-[540px]">
+              {activeContent || (docs ? 'No content available for this document.' : 'Loading schema and documentation...')}
+            </pre>
+          )}
         </div>
       </section>
     </div>

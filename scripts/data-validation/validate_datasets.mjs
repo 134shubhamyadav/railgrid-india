@@ -36,7 +36,7 @@ if (!CHECK_ONLY) {
 
 const OFFICIAL_ZONES = new Set([
   'CR', 'ER', 'ECR', 'ECoR', 'NR', 'NCR', 'NER', 'NFR', 'NWR',
-  'SR', 'SCR', 'SER', 'SECR', 'SWR', 'WR', 'WCR', 'SCOR', 'MTP', 'KR', 'KRCL'
+  'SR', 'SCR', 'SER', 'SECR', 'SWR', 'WR', 'WCR', 'SCoR', 'MTP', 'KR', 'KRCL'
 ]);
 
 const VALID_WEEKDAYS = new Set([
@@ -482,7 +482,105 @@ function main() {
     statesGeoValidation.error_count + districtsGeoValidation.error_count + linksGeoValidation.error_count;
 
   // ---------------------------------------------------------------------------
-  // 6. HARD GATE CHECKS (18 INTERNAL CONSISTENCY & SCHEMA INVARIANTS)
+  // 5b. FORENSIC REGISTRIES, TRAVERSAL SYNC, OSM TRACKS & MEDIA CREDITS
+  // ---------------------------------------------------------------------------
+  const ownershipRegPath = path.join(DS_DIR, 'registries', 'station_ownership_registry.json');
+  const aliasRegPath = path.join(DS_DIR, 'registries', 'station_alias_registry.json');
+  const ownershipReg = fs.existsSync(ownershipRegPath) ? JSON.parse(fs.readFileSync(ownershipRegPath, 'utf8')) : { overrides: {}, division_code_normalization: {} };
+  const aliasReg = fs.existsSync(aliasRegPath) ? JSON.parse(fs.readFileSync(aliasRegPath, 'utf8')) : { aliases: [], non_merge_decisions: [] };
+
+  let ownershipMismatches = 0;
+  let badStateOrCountry = 0;
+  const legacyStates = new Set(['Orissa', 'Delhi NCT', 'Jammu and Kashmir']);
+  const validCountries = new Set(['IN', 'BD', 'NP']);
+  let stationsIndia = 0;
+  let stationsCrossBorder = 0;
+  let stationsDistrictMapped = 0;
+  const stByCode = new Map();
+  for (const s of stations) {
+    const code = String(s.station_code || '').trim().toUpperCase();
+    stByCode.set(code, s);
+    if (s.country_code === 'IN') stationsIndia++;
+    else if (s.country_code === 'BD' || s.country_code === 'NP') stationsCrossBorder++;
+    else badStateOrCountry++;
+    if (s.state && legacyStates.has(s.state)) badStateOrCountry++;
+    if (s.country_code && !validCountries.has(s.country_code)) badStateOrCountry++;
+    if (s.district) stationsDistrictMapped++;
+    const ov = ownershipReg.overrides?.[code];
+    if (ov && (s.railway_zone_code !== ov.zone_code || s.railway_division_name !== ov.division_name)) {
+      ownershipMismatches++;
+    }
+  }
+
+  let aliasErrors = 0;
+  for (const a of aliasReg.aliases || []) {
+    const oldSt = stByCode.get(String(a.old_code).toUpperCase());
+    const canSt = stByCode.get(String(a.canonical_code).toUpperCase());
+    if (!oldSt || !canSt || oldSt.canonical_station_code !== a.canonical_code) aliasErrors++;
+  }
+  const bypl = stByCode.get('BYPL');
+  const smvb = stByCode.get('SMVB');
+  if (!bypl || !smvb || bypl.canonical_station_code === 'SMVB') aliasErrors++;
+
+  let trainValidityErrors = 0;
+  for (const t of trains) {
+    if (!('valid_from' in t) || !('valid_until' in t) || !('validity_status' in t)) {
+      trainValidityErrors++;
+    }
+  }
+
+  const travPath = path.join(PROC_DIR, 'route_traversal.json.gz');
+  let travStops = 0;
+  let travPassing = 0;
+  if (fs.existsSync(travPath)) {
+    const trav = JSON.parse(zlib.gunzipSync(fs.readFileSync(travPath)).toString('utf8'));
+    for (const nodes of Object.values(trav)) {
+      if (!Array.isArray(nodes)) continue;
+      for (const n of nodes) {
+        if (n.status === 'PASSING_THROUGH') travPassing++;
+        else travStops++;
+      }
+    }
+  }
+  const skippedPath = path.join(PROC_DIR, 'skipped_stations.json.gz');
+  let skippedTotal = 0;
+  if (fs.existsSync(skippedPath)) {
+    const skipped = JSON.parse(zlib.gunzipSync(fs.readFileSync(skippedPath)).toString('utf8'));
+    for (const arr of Object.values(skipped)) {
+      if (Array.isArray(arr)) skippedTotal += arr.length;
+    }
+  }
+  const travSynced = travStops === totalStops && travPassing > 0 && skippedTotal === travPassing;
+
+  const osmPath = path.join(PROC_DIR, 'osm_corridor_tracks.geojson.gz');
+  let osmFeatures = 0;
+  let osmZeroLen = 0;
+  let osmHasMeta = false;
+  if (fs.existsSync(osmPath)) {
+    const osm = JSON.parse(zlib.gunzipSync(fs.readFileSync(osmPath)).toString('utf8'));
+    osmFeatures = Array.isArray(osm.features) ? osm.features.length : 0;
+    osmHasMeta =
+      osm.physical_track_verified === true &&
+      typeof osm.attribution === 'string' &&
+      /OpenStreetMap/i.test(osm.attribution) &&
+      osm.metadata?.license === 'ODbL-1.0' &&
+      osm.metadata?.filter_method === 'bbox_4_quadrants_non_zero_length_NO_polygon_clipping';
+    for (const f of osm.features || []) {
+      const c = f?.geometry?.coordinates || [];
+      if (!Array.isArray(c) || c.length < 2 || c.every((pt) => pt[0] === c[0][0] && pt[1] === c[0][1])) {
+        osmZeroLen++;
+      }
+    }
+  }
+
+  const creditsPath = path.join(ROOT, 'public', 'images', 'rail', 'CREDITS_2026.md');
+  const railImgDir = path.join(ROOT, 'public', 'images', 'rail');
+  const jpgFiles = fs.existsSync(railImgDir) ? fs.readdirSync(railImgDir).filter((f) => f.endsWith('.jpg')) : [];
+  const creditsText = fs.existsSync(creditsPath) ? fs.readFileSync(creditsPath, 'utf8') : '';
+  const missingMediaCredits = jpgFiles.filter((f) => !creditsText.includes(f)).length;
+
+  // ---------------------------------------------------------------------------
+  // 6. HARD GATE CHECKS (26 INTERNAL CONSISTENCY & FORENSIC INVARIANTS)
   // ---------------------------------------------------------------------------
   const checks = [
     { id: 'stations_unique_codes', label: 'Unique station codes (0 duplicates)', passed: duplicateStationCodes.length === 0, value: duplicateStationCodes.length },
@@ -503,7 +601,14 @@ function main() {
     { id: 'fares_non_negative', label: 'Zero negative fare records', passed: negativeFares === 0, value: negativeFares },
     { id: 'fares_no_duplicates', label: 'Zero duplicate fare records', passed: duplicateFareKeys === 0, value: duplicateFareKeys },
     { id: 'fares_complete_provenance', label: '100% of fare records have explicit fare_type and source_id', passed: missingFareProvenance === 0, value: missingFareProvenance },
-    { id: 'geojson_valid_structure_and_bounds', label: 'All GeoJSON boundary & network-link layers pass structural and WGS84 bounds validation', passed: totalGeoErrors === 0, value: totalGeoErrors }
+    { id: 'geojson_valid_structure_and_bounds', label: 'All GeoJSON boundary & network-link layers pass structural and WGS84 bounds validation', passed: totalGeoErrors === 0, value: totalGeoErrors },
+    { id: 'stations_ownership_registry_parity', label: 'All station override hubs match effective-dated ownership registry', passed: ownershipMismatches === 0, value: ownershipMismatches },
+    { id: 'stations_state_country_standardized', label: 'All stations have ISO country_code (IN/BD/NP) and zero legacy state names', passed: badStateOrCountry === 0, value: badStateOrCountry },
+    { id: 'stations_alias_registry_integrity', label: 'All 13 legacy aliases preserved non-destructively and BYPL/SMVB kept distinct', passed: aliasErrors === 0, value: aliasErrors },
+    { id: 'trains_validity_fields_present', label: '100% of trains include explicit valid_from, valid_until, and validity_status fields', passed: trainValidityErrors === 0, value: trainValidityErrors },
+    { id: 'route_traversal_synced_with_routes', label: 'route_traversal.json.gz & skipped_stations.json.gz match routes.json.gz 1:1', passed: travSynced, value: `${travStops}/${totalStops} stops, ${skippedTotal}/${travPassing} passing` },
+    { id: 'osm_tracks_non_zero_and_attributed', label: 'OSM track GeoJSON has zero degenerate segments and honest ODbL bbox metadata', passed: osmFeatures > 40000 && osmZeroLen === 0 && osmHasMeta, value: `${osmFeatures} (zeroLen=${osmZeroLen})` },
+    { id: 'media_credits_complete', label: 'Every JPG in public/images/rail/ is accounted for in CREDITS_2026.md', passed: missingMediaCredits === 0, value: `${jpgFiles.length - missingMediaCredits}/${jpgFiles.length}` }
   ];
 
   const passedChecks = checks.filter((c) => c.passed).length;
@@ -666,6 +771,89 @@ ${consolidated.known_limitations.map((l) => `- ${l}`).join('\n')}
 `;
 
     fs.writeFileSync(path.join(DOC_OUT_DIR, 'QUALITY_REPORT.md'), md, 'utf8');
+
+    // Also update data/processed/quality_report.json and emit src/data/generated_metrics.json
+    const procQrPath = path.join(PROC_DIR, 'quality_report.json');
+    const existingProcQr = fs.existsSync(procQrPath) ? JSON.parse(fs.readFileSync(procQrPath, 'utf8')) : {};
+    const updatedProcQr = {
+      ...existingProcQr,
+      generated_at: validatedAt,
+      dataset_version: '2027.01.01',
+      validation_status: consolidated.overall_status,
+      checks_passed: passedChecks,
+      checks_total: checks.length,
+      stations: {
+        ...(existingProcQr.stations || {}),
+        normalized_count: stations.length,
+        valid_coordinates: validCoords,
+        missing_coordinates: missingCoords,
+        missing_zone: missingZone,
+        missing_division: missingDivision,
+        missing_state: missingState
+      },
+      trains: {
+        ...(existingProcQr.trains || {}),
+        normalized_count: trains.length,
+        active_2026_count: activeTrainsCount,
+        historical_archived_count: historicalCount
+      },
+      schedules: {
+        ...(existingProcQr.schedules || {}),
+        normalized_stop_count: totalStops,
+        untimed_intermediate_halts_count: missingIntermediateTimes
+      },
+      graph: {
+        ...(existingProcQr.graph || {}),
+        verified_undirected_sections: sections.length,
+        total_corridor_inferred_passing_nodes: travPassing
+      },
+      fares: {
+        ...(existingProcQr.fares || {}),
+        total_records: fares.length
+      },
+      geospatial: {
+        ...(existingProcQr.geospatial || {}),
+        osm_track_segments: osmFeatures,
+        network_links_geojson: linksGeoValidation.feature_count
+      }
+    };
+    fs.writeFileSync(procQrPath, JSON.stringify(updatedProcQr, null, 2));
+
+    const generatedMetrics = {
+      dataset_version: '2027.01.01',
+      snapshot_date: '2027-01-01',
+      validated_at: validatedAt,
+      stations_total: stations.length,
+      stations_india: stationsIndia,
+      stations_cross_border: stationsCrossBorder,
+      stations_geocoded: validCoords,
+      stations_geocoded_pct: pct(validCoords, stations.length),
+      stations_missing_coords: missingCoords,
+      stations_missing_zone: missingZone,
+      stations_missing_division: missingDivision,
+      stations_state_mapped: stations.length - missingState,
+      stations_missing_state: missingState,
+      stations_district_mapped: stationsDistrictMapped,
+      stations_missing_district: stations.length - stationsDistrictMapped,
+      zones_count: 19,
+      divisions_count: 70,
+      trains_total: trains.length,
+      trains_active: activeTrainsCount,
+      trains_historical: historicalCount,
+      scheduled_stops_total: totalStops,
+      corridor_inferred_passing_nodes: travPassing,
+      skipped_stations_total: skippedTotal,
+      sections_undirected: sections.length,
+      network_links_geojson: linksGeoValidation.feature_count,
+      osm_track_segments: osmFeatures,
+      states_ut_count: statesGeoValidation.feature_count,
+      districts_count: districtsGeoValidation.feature_count,
+      fares_total: fares.length,
+      validation_checks_passed: passedChecks,
+      validation_checks_total: checks.length,
+      validation_status: consolidated.overall_status
+    };
+    fs.writeFileSync(path.join(ROOT, 'src', 'data', 'generated_metrics.json'), JSON.stringify(generatedMetrics, null, 2));
   }
 
   console.log(
@@ -679,6 +867,9 @@ ${consolidated.known_limitations.map((l) => `- ${l}`).join('\n')}
         geocoded_stations: stationQuality.geocoded_valid_in_india,
         trains: trainQuality.total_records,
         stops: timetableQuality.total_scheduled_stops,
+        trav_stops: travStops,
+        trav_passing: travPassing,
+        osm_features: osmFeatures,
         fares: fareQuality.total_records,
         fare_missing_provenance: fareQuality.missing_provenance_records,
         geojson_errors: totalGeoErrors,

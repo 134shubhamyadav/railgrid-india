@@ -339,7 +339,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
             <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-medium">
                     <th className="py-2 px-3">Official Notice Feed</th>
                     <th className="py-2 px-3">Status</th>
                     <th className="py-2 px-3 text-right">Items Scanned</th>
@@ -362,7 +362,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                         </a>
                       </td>
                       <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
-                        <span className={f.status === 'REACHABLE' ? 'text-emerald-400 font-medium' : 'text-[#0049ff]'}>
+                        <span className={f.status === 'REACHABLE' ? 'text-emerald-700 font-medium' : 'text-[#0049ff]'}>
                           {f.status}
                           {f.http_status ? ` (${f.http_status})` : ''}
                         </span>
@@ -572,7 +572,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#0049ff]">
                       {net.train_count}
                     </td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums text-emerald-400">
+                    <td className="py-2 px-3 text-right font-mono tabular-nums text-emerald-700">
                       {net.active_verified_count}
                     </td>
                     <td className="py-2 px-3 font-mono text-[11px]">
@@ -619,7 +619,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 bg-slate-50 border border-slate-200/80 rounded">
                   <div className="text-slate-500">Valid Passenger Stops</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-emerald-400 mt-0.5">
+                  <div className="text-lg font-semibold font-mono tabular-nums text-emerald-700 mt-0.5">
                     {(
                       q.halt_audit.origin_nodes +
                       q.halt_audit.destination_nodes +
@@ -797,7 +797,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
         <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-medium">
                 <th className="py-2 px-3">Correction ID</th>
                 <th className="py-2 px-3">Train / Station</th>
                 <th className="py-2 px-3">Reclassification</th>
@@ -860,7 +860,7 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
         <div className="hg-glass-flat rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-white/[0.035] text-slate-500 font-medium">
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-medium">
                 <th className="py-2.5 px-4">Domain</th>
                 <th className="py-2.5 px-4">Validation Check</th>
                 <th className="py-2.5 px-4 text-right">Checked</th>
@@ -873,12 +873,12 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
               {qualityChecks.map((c) => {
                 const color =
                   c.status === 'PASSED'
-                    ? 'text-emerald-400'
+                    ? 'text-emerald-700'
                     : c.status === 'NORMALIZED' || c.status === 'SEPARATED'
                     ? 'text-[#0049ff]'
                     : 'text-[#0049ff]';
                 return (
-                  <tr key={c.rule} className="hover:bg-white/[0.035] align-top">
+                  <tr key={c.rule} className="hover:bg-slate-50 align-top">
                     <td className="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">{c.domain}</td>
                     <td className="py-2.5 px-4 font-medium text-[#0f172a]">{c.rule}</td>
                     <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-700">

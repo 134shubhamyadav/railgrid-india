@@ -11,7 +11,10 @@ import {
   Database,
   Code2,
   FileJson,
-  Scale
+  Scale,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -19,6 +22,7 @@ import { RG_EASE_SETTLE, RG_EASE_SHEET, RG_SPRING_LENS } from './MotionPrimitive
 import { SurfaceSecondary } from './ui/card';
 import { StatusBanner } from './ui/status-banner';
 import { REPO_CONTRIBUTING_URL, REPO_GIT_CLONE_URL, REPO_ISSUES_URL } from '../lib/utils';
+import metrics from '../data/generated_metrics.json';
 import type {
   DataSourceItem,
   DatasetManifestResponse,
@@ -84,16 +88,26 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1/trains/search?q=Rajdhani', desc: 'Search trains by number, name, origin, or destination' },
   { method: 'GET', path: '/api/v1/trains/12951', desc: 'Train metadata, weekly running days, and informational fares' },
   { method: 'GET', path: '/api/v1/trains/12951/route', desc: 'Ordered timetable stops enriched with station coordinates' },
-  { method: 'GET', path: '/api/v1/zones', desc: 'All 18 Indian Railways zones + Konkan Railway (KRCL) = 19 entities' },
-  { method: 'GET', path: '/api/v1/divisions?zone=CR', desc: 'All 68 Indian Railways divisions (filterable by zone)' },
+  { method: 'GET', path: '/api/v1/zones', desc: `All ${metrics.zones_count - 1} Indian Railways zones + Konkan Railway (KRCL) = ${metrics.zones_count} entities` },
+  { method: 'GET', path: '/api/v1/divisions?zone=CR', desc: `All ${metrics.divisions_count} operational divisions (filterable by zone)` },
   { method: 'GET', path: '/api/v1/routes?from=CSMT&to=PUNE', desc: 'Direct trains between two stations + average fare tiers' },
   { method: 'GET', path: '/api/v1/manifest', desc: 'Machine-readable dataset manifest with SHA-256 checksums' },
-  { method: 'GET', path: '/api/v1/quality', desc: 'Automated internal consistency & GeoJSON validation report (19 checks)' },
+  { method: 'GET', path: '/api/v1/quality', desc: `Automated internal consistency & GeoJSON validation report (${metrics.validation_checks_total} checks)` },
   { method: 'GET', path: '/api/v1/verification', desc: 'Independent live verification report (Wikidata CC0, GeoJSON PIP, 25 hubs, 118 routes)' },
   { method: 'GET', path: '/api/v1/data-sources', desc: 'Source registry with provenance and license notes' },
   { method: 'GET', path: '/api/v1/openapi.yaml', desc: 'OpenAPI 3.1.0 machine-readable specification' },
   { method: 'GET', path: '/api/v1/datasets/:artifactId', desc: 'Direct allowlisted file download with X-Content-SHA256 header' }
 ];
+
+interface RegistrySourceEntry extends Partial<DataSourceItem> {
+  source_id: string;
+  classification?: string;
+  url?: string;
+  retrieval_method?: string;
+  redistribution_permission?: string;
+  collection_date?: string;
+  last_update?: string;
+}
 
 interface PlaygroundResult {
   meta: {
@@ -141,7 +155,10 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
   const [manifest, setManifest] = useState<DatasetManifestResponse | null>(null);
   const [quality, setQuality] = useState<DatasetQualityReportResponse | null>(null);
   const [verification, setVerification] = useState<IndependentVerificationResponse | null>(null);
-  const [sourcesRegistry, setSourcesRegistry] = useState<{ sources?: DataSourceItem[] } | null>(null);
+  const [sourcesRegistry, setSourcesRegistry] = useState<{ sources?: RegistrySourceEntry[] } | null>(null);
+  const [metaLoading, setMetaLoading] = useState(true);
+  const [metaErrors, setMetaErrors] = useState<string[]>([]);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exampleLang, setExampleLang] = useState<'js' | 'ts' | 'py' | 'curl'>('js');
   const [tryPath, setTryPath] = useState('/api/v1/stations/CSMT');
@@ -155,21 +172,57 @@ export const DeveloperDocsView: React.FC<DeveloperDocsViewProps> = ({ overview }
     rateLimit: string | null;
   } | null>(null);
 
+  const selectSection = (id: DocSectionId) => {
+    setActiveSection(id);
+    if (typeof window !== 'undefined') {
+      const panel = document.getElementById('docs-content-panel');
+      if (panel && panel.getBoundingClientRect().top < 0) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
   useEffect(() => {
+    let cancelled = false;
+    setMetaLoading(true);
+    setMetaErrors([]);
+    const fetchJson = async (url: string, label: string) => {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return { ok: false as const, label, data: null };
+        const j = await r.json();
+        return { ok: true as const, label, data: j?.data ?? null };
+      } catch {
+        return { ok: false as const, label, data: null };
+      }
+    };
     Promise.all([
-      fetch('/api/v1/manifest').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/v1/quality').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/v1/verification').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/v1/data-sources').then((r) => (r.ok ? r.json() : null))
-    ])
-      .then(([m, q, v, s]) => {
-        if (m?.data) setManifest(m.data as DatasetManifestResponse);
-        if (q?.data) setQuality(q.data as DatasetQualityReportResponse);
-        if (v?.data) setVerification(v.data as IndependentVerificationResponse);
-        if (s?.data) setSourcesRegistry(s.data as { sources?: DataSourceItem[] });
-      })
-      .catch(() => {});
-  }, []);
+      fetchJson('/api/v1/manifest', 'Manifest'),
+      fetchJson('/api/v1/quality', 'Quality Report'),
+      fetchJson('/api/v1/verification', 'Verification Audit'),
+      fetchJson('/api/v1/data-sources', 'Data Sources')
+    ]).then(([m, q, v, s]) => {
+      if (cancelled) return;
+      const failed: string[] = [];
+      if (m.ok && m.data) setManifest(m.data as DatasetManifestResponse);
+      else failed.push(m.label);
+      if (q.ok && q.data) setQuality(q.data as DatasetQualityReportResponse);
+      else failed.push(q.label);
+      if (v.ok && v.data) setVerification(v.data as IndependentVerificationResponse);
+      else failed.push(v.label);
+      if (s.ok && s.data) setSourcesRegistry(s.data as { sources?: RegistrySourceEntry[] });
+      else failed.push(s.label);
+      setMetaErrors(failed);
+      setMetaLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadNonce]);
+
+  const activeSectionIdx = DOC_SECTIONS.findIndex((s) => s.id === activeSection);
+  const prevSection = activeSectionIdx > 0 ? DOC_SECTIONS[activeSectionIdx - 1] : null;
+  const nextSection = activeSectionIdx >= 0 && activeSectionIdx < DOC_SECTIONS.length - 1 ? DOC_SECTIONS[activeSectionIdx + 1] : null;
 
   const filteredSections = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -239,12 +292,12 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
       <button
         type="button"
         onClick={() => copyText(id, code)}
-        className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-white/10 text-[#0f172a] hover:bg-white/20 rounded"
+        className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-[#0f172a] rounded-md shadow-xs cursor-pointer transition-colors"
       >
-        {copiedId === id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        {copiedId === id ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
         {copiedId === id ? 'Copied' : 'Copy'}
       </button>
-      <pre className="p-4 pr-20 text-xs font-mono overflow-x-auto leading-relaxed">{code}</pre>
+      <pre className="p-4 pr-24 text-xs font-mono overflow-x-auto leading-relaxed">{code}</pre>
     </div>
   );
 
@@ -277,7 +330,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
             href="/api/v1/manifest"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0049ff] text-white hover:bg-white rounded-full transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-[#0049ff] text-white hover:bg-[#0039cc] rounded-full transition-colors"
           >
             <Database className="w-3.5 h-3.5" />
             Dataset Manifest JSON
@@ -285,23 +338,53 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
         </div>
       </div>
 
+      {/* Mobile compact section switcher (< lg) */}
+      <div className="lg:hidden space-y-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Documentation sections quick switcher">
+          {DOC_SECTIONS.map((item) => {
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                role="tab"
+                aria-selected={active}
+                type="button"
+                onClick={() => selectSection(item.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#0049ff] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                }`}
+              >
+                {item.title}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Main 2-column Documentation Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Searchable Docs TOC */}
-        <SurfaceSecondary as="aside" className="lg:col-span-3 rounded-2xl p-3 space-y-3 lg:sticky lg:top-20">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+        {/* Left Searchable Docs TOC (desktop) */}
+        <SurfaceSecondary as="aside" className="hidden lg:block lg:col-span-3 rounded-2xl p-3 space-y-3 lg:sticky lg:top-20">
+          <div className="rg-search-field">
+            <Search className="rg-search-icon w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               aria-label="Search documentation sections"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search documentation sections"
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md transition-colors focus:outline-none focus:border-blue-200"
+              className="rg-search-input w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md"
             />
           </div>
 
-          <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Documentation sections"
+            className="space-y-3 max-h-[68vh] overflow-y-auto pr-1"
+          >
             {groups.map((grp) => {
               const items = filteredSections.filter((s) => s.group === grp);
               if (items.length === 0) return null;
@@ -314,9 +397,11 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                       return (
                         <button
                           key={item.id}
+                          role="tab"
+                          aria-selected={active}
                           type="button"
-                          onClick={() => setActiveSection(item.id)}
-                          className={`relative w-full text-left px-2.5 py-1.5 rounded text-xs font-medium transition-colors duration-150 ${
+                          onClick={() => selectSection(item.id)}
+                          className={`relative w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
                             active ? 'text-[#0049ff]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0f172a]'
                           }`}
                         >
@@ -325,7 +410,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                               layoutId="docs-toc-active-lens"
                               transition={RG_SPRING_LENS}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded bg-blue-50 border border-blue-200"
+                              className="absolute inset-0 rounded-md bg-blue-50 border border-blue-200"
                             />
                           )}
                           <span className="relative z-10">{item.title}</span>
@@ -343,13 +428,26 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
         </SurfaceSecondary>
 
         {/* Right Documentation Content Pane */}
-        <SurfaceSecondary as="section" className="lg:col-span-9 rounded-2xl p-5 sm:p-6 min-w-0">
+        <SurfaceSecondary as="section" id="docs-content-panel" className="lg:col-span-9 rounded-2xl p-5 sm:p-6 min-w-0 scroll-mt-20">
+          {metaErrors.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+              <span>Live metadata unavailable for: {metaErrors.join(', ')}. Showing bundled snapshot metrics where possible.</span>
+              <button
+                type="button"
+                onClick={() => setReloadNonce((n) => n + 1)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 font-medium cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                Retry
+              </button>
+            </div>
+          )}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeSection}
               initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: RG_EASE_SETTLE } }}
-              exit={{ opacity: 0, y: -4, transition: { duration: 0.11, ease: RG_EASE_SHEET } }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.16, ease: RG_EASE_SETTLE } }}
+              exit={{ opacity: 0, y: -4, transition: { duration: 0.09, ease: RG_EASE_SHEET } }}
               className="space-y-5"
             >
           {activeSection === 'introduction' && (
@@ -370,7 +468,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
                   <div className="text-xs text-slate-500">Trains (Active 2026)</div>
                   <div className="text-lg font-bold font-mono text-[#0f172a] mt-0.5">
-                    {(overview.runtime_architecture?.active_2026_trains_count ?? 15384).toLocaleString()}
+                    {(overview.runtime_architecture?.active_2026_trains_count ?? metrics.trains_active).toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
@@ -381,8 +479,10 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
                   <div className="text-xs text-slate-500">Internal Checks</div>
-                  <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
-                    {quality ? `${quality.checks_passed}/${quality.checks_total} PASS` : '19/19 PASS'}
+                  <div className="text-lg font-bold font-mono text-emerald-700 mt-0.5">
+                    {quality
+                      ? `${quality.checks_passed}/${quality.checks_total} PASS`
+                      : `${metrics.validation_checks_passed}/${metrics.validation_checks_total} PASS`}
                   </div>
                 </div>
               </div>
@@ -425,51 +525,68 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-[#0f172a]">Standalone Dataset Catalog</h2>
                 <span className="text-xs font-mono text-slate-500">
-                  Snapshot: {manifest?.dataset_version || '2026.12.29'}
+                  Snapshot: {manifest?.dataset_version || metrics.dataset_version}
                 </span>
               </div>
               <p className="text-sm text-slate-600">
                 Every file below is indexed in <code className="font-mono text-xs">datasets/manifest.json</code> with a
                 verified SHA-256 digest and served directly via <code className="font-mono text-xs">/api/v1/datasets/:id</code>.
               </p>
-              <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                    <tr>
-                      <th className="py-2.5 px-3 font-semibold">Artifact ID</th>
-                      <th className="py-2.5 px-3 font-semibold">Format</th>
-                      <th className="py-2.5 px-3 font-semibold text-right">Records</th>
-                      <th className="py-2.5 px-3 font-semibold text-right">Size</th>
-                      <th className="py-2.5 px-3 font-semibold">SHA-256 (12)</th>
-                      <th className="py-2.5 px-3 font-semibold text-right">Download</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {(manifest?.artifacts || []).map((a) => (
-                      <tr key={a.id} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-3">
-                          <div className="font-mono font-medium text-[#0f172a]">{a.id}</div>
-                          <div className="text-[11px] text-slate-500">{a.description}</div>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-slate-600">{a.format}</td>
-                        <td className="py-2.5 px-3 font-mono text-right text-[#0f172a]/88">{Number(a.record_count).toLocaleString()}</td>
-                        <td className="py-2.5 px-3 font-mono text-right text-slate-600">{(a.bytes / 1024).toFixed(1)} KB</td>
-                        <td className="py-2.5 px-3 font-mono text-slate-500">{String(a.sha256).slice(0, 12)}</td>
-                        <td className="py-2.5 px-3 text-right">
-                          <a
-                            href={`/api/v1/datasets/${encodeURIComponent(a.id)}`}
-                            download
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium hg-paper-cta rounded-full"
-                          >
-                            <Download className="w-3 h-3" />
-                            Get
-                          </a>
-                        </td>
+              {metaLoading && !manifest ? (
+                <div className="p-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg">
+                  Loading dataset manifest from /api/v1/manifest...
+                </div>
+              ) : !manifest || (manifest.artifacts || []).length === 0 ? (
+                <div className="p-4 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
+                  <span>Dataset manifest could not be loaded. Download directly or retry.</span>
+                  <button
+                    type="button"
+                    onClick={() => setReloadNonce((n) => n + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md hover:bg-slate-100 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" /> Retry
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto bg-white text-[#0f172a] border border-slate-200 rounded-lg">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th className="py-2.5 px-3 font-semibold">Artifact ID</th>
+                        <th className="py-2.5 px-3 font-semibold">Format</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Records</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Size</th>
+                        <th className="py-2.5 px-3 font-semibold">SHA-256 (12)</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Download</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {manifest.artifacts.map((a) => (
+                        <tr key={a.id} className="hover:bg-slate-50">
+                          <td className="py-2.5 px-3">
+                            <div className="font-mono font-medium text-[#0f172a]">{a.id}</div>
+                            <div className="text-[11px] text-slate-500">{a.description}</div>
+                          </td>
+                          <td className="py-2.5 px-3 font-mono text-slate-600">{a.format}</td>
+                          <td className="py-2.5 px-3 font-mono text-right text-[#0f172a]">{Number(a.record_count).toLocaleString()}</td>
+                          <td className="py-2.5 px-3 font-mono text-right text-slate-600">{(a.bytes / 1024).toFixed(1)} KB</td>
+                          <td className="py-2.5 px-3 font-mono text-slate-500">{String(a.sha256).slice(0, 12)}</td>
+                          <td className="py-2.5 px-3 text-right">
+                            <a
+                              href={`/api/v1/datasets/${encodeURIComponent(a.id)}`}
+                              download
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium hg-paper-cta rounded-full"
+                            >
+                              <Download className="w-3 h-3" />
+                              Get
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               <p className="text-xs text-slate-500">
                 GTFS Status: {manifest?.gtfs_status || 'NOT_PUBLISHED — upstream schedules lack verified calendar_dates exception calendars and surveyed track shape polylines.'}
               </p>
@@ -481,7 +598,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-[#0f172a]">Station Dataset Schema</h2>
               <p className="text-sm text-slate-600">
                 Available in <code className="font-mono text-xs">datasets/stations/stations.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/stations.json</code> (9,915 unique station codes; 9,742 individual WGS84 points).
+                <code className="font-mono text-xs">data/processed/stations.json</code> ({metrics.stations_total.toLocaleString()} unique codes: {metrics.stations_india.toLocaleString()} India + {metrics.stations_cross_border} cross-border BD/NP; {metrics.stations_geocoded.toLocaleString()} WGS84 points).
               </p>
               <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -496,14 +613,15 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     {[
                       ['station_id', 'string', 'Stable internal identifier (e.g. STN_CSMT).'],
                       ['station_code', 'string (PK)', 'Official Indian Railways alphanumeric station code (unique, 0 duplicates).'],
-                      ['station_name', 'string', 'Normalized station name.'],
-                      ['latitude / longitude', 'number | null', 'WGS84 decimal degrees inside India bounding box; null for 173 unverified stations (0 centroid clusters).'],
-                      ['coordinate_status', 'enum', 'VERIFIED_COORDINATES or MISSING_COORDINATES.'],
-                      ['state / state_provenance', 'string | null', 'Indian State or Union Territory (9,801 populated via upstream + GeoJSON PIP; 114 null — never fabricated).'],
-                      ['district / district_provenance', 'string | null', 'Indian District derived via exact ray-casting Point-in-Polygon over 737 district polygons (9,735 populated).'],
+                      ['station_name', 'string', 'Normalized station name (raw_station_name preserved).'],
+                      ['country_code', 'enum', `ISO-2 code: IN (${metrics.stations_india.toLocaleString()}), BD (2), NP (1).`],
+                      ['latitude / longitude', 'number | null', `WGS84 decimal degrees inside India bounding box; null for ${metrics.stations_missing_coords} unverified stations (0 centroid clusters).`],
+                      ['coordinate_status', 'enum', 'VERIFIED_COORDINATES, MISSING_COORDINATES, or OUTLIER_FLAGGED_WIKIDATA_9KM (KTNA).'],
+                      ['state / state_provenance', 'string | null', `Standardized State/UT (${metrics.stations_state_mapped.toLocaleString()} populated; ${metrics.stations_missing_state} null — raw_state preserved).`],
+                      ['district / district_provenance', 'string | null', `District derived via ray-casting Point-in-Polygon over ${metrics.districts_count} post-2019 static polygons (${metrics.stations_district_mapped.toLocaleString()} populated).`],
                       ['wikidata_qid', 'string | null', 'Wikidata entity ID (e.g. Q63355398) where cross-verified via P5696/P625 SPARQL.'],
-                      ['railway_zone_code', 'string | null', '19 official zone codes (18 IR zones + KRCL); null when unverified (706 stations).'],
-                      ['railway_division_name', 'string | null', 'Operating division where verified (null for 1,309 stations).'],
+                      ['railway_zone_code', 'string | null', `${metrics.zones_count} official zone codes (${metrics.zones_count - 1} IR zones incl. SCoR + KRCL); null when unverified (${metrics.stations_missing_zone} stations).`],
+                      ['railway_division_name', 'string | null', `Operating division across ${metrics.divisions_count} operational divisions (null for ${metrics.stations_missing_division.toLocaleString()} stations).`],
                       ['station_type', 'enum', 'TERMINAL, JUNCTION, REGULAR_STATION, HALT, or OPERATIONAL_CABIN.'],
                       ['scheduled_train_count', 'integer', 'Number of distinct trains with scheduled passenger halts at this station.'],
                       ['source_id / data_verified_at', 'string', 'Provenance source identifier and ISO verification date.']
@@ -525,7 +643,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-[#0f172a]">Train Dataset Schema</h2>
               <p className="text-sm text-slate-600">
                 Available in <code className="font-mono text-xs">datasets/trains/trains.csv</code> and{' '}
-                <code className="font-mono text-xs">data/processed/trains.json.gz</code> (17,617 trains: 15,384 ACTIVE 2026 + 2,233 ARCHIVED).
+                <code className="font-mono text-xs">data/processed/trains.json.gz</code> ({metrics.trains_total.toLocaleString()} trains: {metrics.trains_active.toLocaleString()} ACTIVE + {metrics.trains_historical.toLocaleString()} HISTORICAL).
               </p>
               <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg">
                 <table className="w-full text-left text-xs">
@@ -539,12 +657,13 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                   <tbody className="divide-y divide-slate-100">
                     {[
                       ['train_number', 'string (PK)', '5-digit Indian Railways train number (0 duplicates).'],
-                      ['train_name', 'string', 'Official service name.'],
+                      ['train_name', 'string', 'Normalized service name (raw_train_name preserved where corrected).'],
                       ['train_type', 'enum', 'SUPERFAST, EXPRESS, RAJDHANI, SHATABDI, VANDE_BHARAT, PASSENGER, MEMU, SUBURBAN, etc.'],
-                      ['service_type', 'enum', 'LONG_DISTANCE_INTERCITY, REGIONAL_PASSENGER, or LOCAL_SUBURBAN.'],
-                      ['train_status', 'enum', 'ACTIVE (2026 live-verified roster) or ARCHIVED (historical reference).'],
+                      ['service_type', 'enum', 'LOCAL_SUBURBAN, REGULAR, SPECIAL, or MAINLINE.'],
+                      ['train_status', 'enum', 'ACTIVE (verified roster) or HISTORICAL (preserved archival reference).'],
+                      ['valid_from / valid_until', 'string | null', 'Effective-dated validity window (valid_until remains null unless officially discontinued).'],
                       ['origin_code / destination_code', 'string', 'Origin and terminating station codes.'],
-                      ['operating_days', 'string[]', 'Weekly run days (100% populated across all 15,384 active 2026 trains).'],
+                      ['operating_days', 'string[]', `Weekly run days (populated across all ${metrics.trains_active.toLocaleString()} active trains).`],
                       ['classes', 'string[]', 'Available coach classes (1A, 2A, 3A, 3E, SL, CC, EC, 2S, GN).'],
                       ['total_distance_km / total_travel_mins', 'number | null', 'Total timetable distance (km) and scheduled journey duration (minutes).'],
                       ['schedule_completeness', 'enum', 'FULL_TIMED (all intermediate stops) or ENDPOINT_TIMED_ONLY.']
@@ -566,7 +685,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
               <h2 className="text-lg font-bold text-[#0f172a]">Timetable &amp; Route Schema</h2>
               <p className="text-sm text-slate-600">
                 Each train in <code className="font-mono text-xs">data/processed/routes.json.gz</code> (or{' '}
-                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops (338,271 stops total, 100% of trains have ≥2 stops).
+                <code className="font-mono text-xs">GET /api/v1/trains/:number/route</code>) maps to an ordered array of scheduled passenger stops ({metrics.scheduled_stops_total.toLocaleString()} stops total, 100% of trains have ≥2 stops).
               </p>
               {renderCodeBlock(
                 'schema-stop',
@@ -616,15 +735,15 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     Undirected station-to-station corridor edges in <code className="font-mono">datasets/railway-tracks/railway-network-links.geojson.gz</code> derived from consecutive scheduled halts — visually &amp; schema-separated from physical track polylines.
                   </p>
                 </div>
-                <div className="p-3 border border-blue-200 bg-sky-400/10 rounded-md">
+                <div className="p-3 border border-sky-200 bg-sky-50 rounded-md">
                   <div className="font-semibold text-[#0f172a]">4. OpenStreetMap Mainline Physical Track Centerlines (ODbL · physical_track_verified: true)</div>
-                  <p className="text-sky-200 mt-0.5">
-                    Simplified physical mainline rail centerlines (<code className="font-mono">GET /api/geo/osm-tracks</code>) sourced from OpenStreetMap Overpass (<code className="font-mono">way[railway=rail][usage=main]</code>) and toggleable independently in the Leaflet route map.
+                  <p className="text-sky-900 mt-0.5">
+                    {metrics.osm_track_segments.toLocaleString()} non-zero-length physical mainline rail centerlines (<code className="font-mono">GET /api/geo/osm-tracks</code>) sourced from OpenStreetMap Overpass (<code className="font-mono">way[railway=rail][usage=main]</code>) and toggleable independently in the map.
                   </p>
                 </div>
                 <div className="p-3 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">
                   <div className="font-semibold text-[#0f172a]">5. Administrative Boundaries</div>
-                  <p className="text-slate-600 mt-0.5">Indicative 36 State/UT polygons and 737 District polygons for cartographic context.</p>
+                  <p className="text-slate-600 mt-0.5">Indicative {metrics.states_ut_count} State/UT polygons and {metrics.districts_count} District polygons for cartographic context.</p>
                 </div>
               </div>
             </div>
@@ -666,8 +785,8 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {API_ENDPOINTS.map((ep) => (
-                      <tr key={ep.path} className="hover:bg-slate-50">
-                        <td className="py-2 px-3 font-mono font-semibold text-emerald-400">{ep.method}</td>
+                      <tr key={ep.path} className="hover:bg-white">
+                        <td className="py-2 px-3 font-mono font-semibold text-emerald-700">{ep.method}</td>
                         <td className="py-2 px-3 font-mono text-[#0f172a]">{ep.path}</td>
                         <td className="py-2 px-3 text-slate-600">{ep.desc}</td>
                       </tr>
@@ -692,7 +811,7 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     }}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/80 hover:bg-slate-100 text-[11px] font-mono text-slate-800 cursor-pointer"
                   >
-                    {copiedId === 'try-curl' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    {copiedId === 'try-curl' ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
                     <span>Copy cURL</span>
                   </button>
                 </div>
@@ -729,6 +848,9 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                     aria-label="API endpoint path"
                     value={tryPath}
                     onChange={(e) => setTryPath(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') runLiveTry();
+                    }}
                     placeholder="Enter /api/v1/... or /api/... endpoint path"
                     className="flex-1 px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-md"
                   />
@@ -743,8 +865,8 @@ curl -L -o stations.csv "https://railgridindia.vercel.app/api/v1/datasets/statio
                 </div>
 
                 {tryMeta && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                    <span className={tryMeta.ok ? 'text-emerald-400 font-semibold' : 'text-red-600 font-semibold'}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono px-3 py-1.5 rounded-lg bg-white border border-slate-200/80">
+                    <span className={tryMeta.ok ? 'text-emerald-700 font-semibold' : 'text-red-600 font-semibold'}>
                       HTTP {tryMeta.status}
                     </span>
                     <span className="text-slate-700">{tryMeta.durationMs} ms</span>
@@ -801,7 +923,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
               <p className="text-sm text-slate-600">
                 Full runnable scripts are included under <code className="font-mono text-xs">examples/</code> in the repository.
               </p>
-              <div className="inline-flex flex-wrap gap-1 p-1 bg-slate-100/80 rounded-lg">
+              <div className="inline-flex flex-wrap gap-1 p-1 bg-slate-100/80 rounded-lg" role="tablist" aria-label="Code example languages">
                 {(
                   [
                     ['js', 'JavaScript (Node 18+)'],
@@ -814,9 +936,11 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                   return (
                     <button
                       key={id}
+                      role="tab"
+                      aria-selected={isSelected}
                       type="button"
                       onClick={() => setExampleLang(id)}
-                      className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 ${
+                      className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 cursor-pointer ${
                         isSelected ? 'text-white' : 'text-slate-700 hover:text-[#0f172a]'
                       }`}
                     >
@@ -825,7 +949,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                           layoutId="docs-lang-active-lens"
                           transition={RG_SPRING_LENS}
                           aria-hidden="true"
-                          className="absolute inset-0 bg-[#0049ff] rounded-full shadow-xs"
+                          className="absolute inset-0 bg-[#0049ff] rounded-md shadow-xs"
                         />
                       )}
                       <span className="relative z-10">{label}</span>
@@ -846,15 +970,45 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                 <code className="font-mono text-xs">docs/DATA_PROVENANCE.md</code>.
               </p>
               <div className="space-y-2.5">
-                {(sourcesRegistry?.sources || overview.sources || []).map((src) => (
-                  <div key={src.source_id} className="p-3.5 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md text-xs space-y-1">
+                {(sourcesRegistry?.sources || overview.sources || []).map((src: RegistrySourceEntry) => (
+                  <div key={src.source_id} className="p-3.5 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg text-xs space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-[#0f172a]">{src.name || src.source_name}</span>
-                      <span className="font-mono text-[11px] text-slate-500">{src.source_id}</span>
+                      <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
+                        {src.classification && (
+                          <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                            {src.classification}
+                          </span>
+                        )}
+                        <span>{src.source_id}</span>
+                      </div>
                     </div>
-                    <p className="text-slate-600">{src.role || src.description}</p>
-                    <div className="text-[11px] text-slate-500">
-                      License / Status: <span className="text-slate-700 font-medium">{src.license || src.redistribution_note || 'See docs/LICENSE_AND_DATA_USAGE.md'}</span>
+                    <p className="text-slate-600 leading-relaxed">
+                      {src.role || src.description || src.limitations || 'Upstream source entry registered in datasets/data-sources.json.'}
+                    </p>
+                    {(src.retrieval_method || src.data_retrieval_method) && (
+                      <div className="text-[11px] text-slate-500">
+                        Retrieval: <span className="text-slate-700">{src.retrieval_method || src.data_retrieval_method}</span>
+                        {src.last_update ? ` · Updated ${src.last_update}` : ''}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-0.5">
+                      <span>
+                        License / Status:{' '}
+                        <span className="text-slate-700 font-medium">
+                          {src.license || src.redistribution_permission || src.redistribution_note || 'See docs/LICENSE_AND_DATA_USAGE.md'}
+                        </span>
+                      </span>
+                      {(src.url || src.source_url) && (
+                        <a
+                          href={src.url || src.source_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[#0049ff] hover:underline font-medium"
+                        >
+                          Source <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -865,7 +1019,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
           {activeSection === 'quality' && (
             <div className="space-y-4">
               <h2 className="text-lg font-bold text-[#0f172a] flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                <ShieldCheck className="w-5 h-5 text-emerald-700" />
                 Automated Data Quality &amp; Validation
               </h2>
               <p className="text-sm text-slate-600">
@@ -873,7 +1027,7 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                 <code className="font-mono text-xs">scripts/data-validation/validate_datasets.mjs</code>) and enforced in GitHub Actions CI.
               </p>
               {quality ? (
-                <div className="overflow-x-auto bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg">
+                <div className="overflow-x-auto bg-white text-[#0f172a] border border-slate-200 rounded-lg">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                       <tr>
@@ -884,9 +1038,9 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {(quality.checks || []).map((c) => (
-                        <tr key={c.id}>
+                        <tr key={c.id} className="hover:bg-slate-50">
                           <td className="py-2 px-3 font-mono font-medium text-[#0f172a]">{c.id}</td>
-                          <td className={`py-2 px-3 font-mono font-semibold ${c.passed ? 'text-emerald-400' : 'text-red-600'}`}>
+                          <td className={`py-2 px-3 font-mono font-semibold ${c.passed ? 'text-emerald-700' : 'text-red-600'}`}>
                             {c.passed ? 'PASS' : 'FAIL'}
                           </td>
                           <td className="py-2 px-3 text-slate-600">
@@ -897,8 +1051,19 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                     </tbody>
                   </table>
                 </div>
-              ) : (
+              ) : metaLoading ? (
                 <div className="text-xs text-slate-500">Loading live quality report from /api/v1/quality...</div>
+              ) : (
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-600 flex items-center justify-between gap-2">
+                  <span>Live quality report unavailable. Last bundled status: {metrics.validation_checks_passed}/{metrics.validation_checks_total} {metrics.validation_status}.</span>
+                  <button
+                    type="button"
+                    onClick={() => setReloadNonce((n) => n + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md hover:bg-slate-100 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" /> Retry
+                  </button>
+                </div>
               )}
 
               {verification && (
@@ -963,7 +1128,13 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
                 while dataset snapshots use date-stamped versions (<code className="font-mono text-xs">YYYY.MM.DD</code>).
               </p>
               <div className="divide-y divide-slate-100 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-lg overflow-hidden text-xs">
-                <div className="p-3.5 bg-white/[0.025]">
+                <div className="p-3.5 bg-blue-50/40">
+                  <div className="font-semibold text-[#0f172a]">Dataset {metrics.dataset_version} — Suburban Expansion, Forensic Repair &amp; {metrics.validation_checks_total}-Gate Validation</div>
+                  <p className="text-slate-600 mt-1 leading-relaxed">
+                    Added 528 live-verified suburban, EMU, MEMU, DEMU, and local trains across 834 hubs nationwide (434 Mumbai WR, 26 CR, 7 Harbour, 9 Kolkata ER, 34 regional MEMU/DEMU/Passenger/MMTS, 18 commuter specials). Remediated station zone/division ownership via an effective-dated registry ({metrics.divisions_count} operational divisions including SCoR and JAT), tagged ISO country codes ({metrics.stations_india.toLocaleString()} IN + {metrics.stations_cross_border} cross-border BD/NP), added non-destructive alias registry (13 legacy codes, BYPL ≠ SMVB kept distinct), standardized 109 state names and 9 station names, added train validity metadata ({metrics.trains_total.toLocaleString()} trains / {metrics.trains_active.toLocaleString()} active, {metrics.scheduled_stops_total.toLocaleString()} stops), synced route traversal and skipped stations 1:1 ({metrics.corridor_inferred_passing_nodes.toLocaleString()} inferred passing nodes), deduplicated OSM tracks to {metrics.osm_track_segments.toLocaleString()} non-zero-length ODbL bbox segments, and expanded validation to {metrics.validation_checks_passed}/{metrics.validation_checks_total} automated hard gates.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-white">
                   <div className="font-semibold text-[#0f172a]">Dataset 2026.12.29 — Daily Live Sync, Verified Wikimedia Media &amp; Code Cleanup</div>
                   <p className="text-slate-600 mt-1 leading-relaxed">
                     Synced 61 national junctions live (6,372 active trains observed), updated 6,352 existing schedules, added 7 newly discovered late-December 2026 trains (17,624 total / 15,391 active, 338,285 stops), rebuilt 18,476 timetable sections, achieved 100% operating-day and stop-sequence parity across 25 hubs / 118 stratified routes, and replaced showcase imagery with verified Wikimedia Commons Indian Railways photographs.
@@ -1053,6 +1224,34 @@ const csvUrl = rail.getDatasetDownloadUrl('stations_csv');`
           )}
             </motion.div>
           </AnimatePresence>
+
+          {/* Previous / Next Section Footer */}
+          <div className="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+            {prevSection ? (
+              <button
+                type="button"
+                onClick={() => selectSection(prevSection.id)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-[#0049ff] cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>{prevSection.title}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+            {nextSection ? (
+              <button
+                type="button"
+                onClick={() => selectSection(nextSection.id)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0049ff] hover:underline cursor-pointer"
+              >
+                <span>{nextSection.title}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <span />
+            )}
+          </div>
         </SurfaceSecondary>
       </div>
     </div>

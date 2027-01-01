@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:20:14.340Z",
+  "generated_at": "2027-01-01T05:15:19.110Z",
   "stations": {
     "raw_count": 8990,
     "normalized_count": 9915,
@@ -9,7 +9,7 @@
     "duplicate_station_codes": 0,
     "duplicate_coordinate_groups": 4,
     "duplicate_coordinate_stations": 11,
-    "missing_zone": 705,
+    "missing_zone": 704,
     "missing_state": 109,
     "operational_cabin_codes": 23,
     "renamed_legacy_codes_flagged": 8,
@@ -36,14 +36,14 @@
         "detail": "Shared point 29.91998,74.02989"
       }
     ],
-    "missing_division": 1056,
+    "missing_division": 1050,
     "question_mark_zones_cleaned": 106,
     "verified_coordinates_count": 9776,
     "missing_coordinates_count": 139
   },
   "trains": {
     "raw_count": 5208,
-    "normalized_count": 17632,
+    "normalized_count": 18160,
     "duplicate_train_numbers": 0,
     "leading_zero_train_numbers": 1885,
     "missing_distance": 29,
@@ -108,12 +108,12 @@
       "7": 10477
     },
     "active_partial_timed_count": 2,
-    "active_2026_count": 15399,
+    "active_2026_count": 15927,
     "historical_archived_count": 2233
   },
   "schedules": {
     "raw_row_count": 417080,
-    "normalized_stop_count": 338303,
+    "normalized_stop_count": 339472,
     "distinct_trains_in_schedules": 17446,
     "orphan_station_codes": 0,
     "missing_day_rows": 22561,
@@ -122,13 +122,13 @@
     "duplicate_consecutive_stops": 314,
     "duplicate_consecutive_stops_removed_in_forensic_audit": 4,
     "non_monotonic_day_regressions_nulled": 32,
-    "untimed_intermediate_halts_count": 360
+    "untimed_intermediate_halts_count": 28
   },
   "graph": {
     "verified_directed_edges": 36632,
-    "verified_undirected_sections": 18316,
+    "verified_undirected_sections": 18558,
     "connected_stations": 9102,
-    "skipped_station_corridors_analyzed": 10511,
+    "skipped_station_corridors_analyzed": 11048,
     "physical_infrastructure_verified_sections": 0,
     "timetable_reconstructed_sections": 18316,
     "section_classification_breakdown": {
@@ -138,7 +138,7 @@
       "TIMETABLE_LONG_NONSTOP_CHORD": 170,
       "TIMETABLE_CONNECTIVITY_UNGEOCODED": 135
     },
-    "total_corridor_inferred_passing_nodes": 699840,
+    "total_corridor_inferred_passing_nodes": 708100,
     "reconstructed_sections_count": 18481
   },
   "halt_audit": {
@@ -177,5 +177,13 @@
     "long_distance_regular_total": 7433,
     "special_services_total": 1990,
     "network_count": 46
+  },
+  "dataset_version": "2027.01.01",
+  "validation_status": "PASSED",
+  "checks_passed": 26,
+  "checks_total": 26,
+  "geospatial": {
+    "osm_track_segments": 44807,
+    "network_links_geojson": 18471
   }
 }

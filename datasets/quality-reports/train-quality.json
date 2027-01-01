@@ -1,14 +1,14 @@
 {
-  "validated_at": "2026-12-31T15:20:48.512Z",
-  "total_records": 17632,
-  "unique_train_numbers": 17632,
+  "validated_at": "2027-01-01T05:15:19.110Z",
+  "total_records": 18160,
+  "unique_train_numbers": 18160,
   "duplicate_train_numbers": 0,
   "missing_train_names": 0,
   "invalid_active_train_numbers": 0,
   "invalid_catalog_train_numbers": 0,
   "historical_slip_coach_routes": 69,
-  "active_2026_trains": 15399,
-  "active_2026_with_operating_days_populated": 15399,
+  "active_2026_trains": 15927,
+  "active_2026_with_operating_days_populated": 15927,
   "active_2026_operating_days_coverage_pct": 100,
   "historical_archived_trains": 2233,
   "missing_operating_days_total": 837,
@@ -17,7 +17,7 @@
   "origin_equals_destination_circular": 5,
   "invalid_origin_or_dest_station_refs": 0,
   "source_distribution": {
-    "SRC_ERAIL_LIVE_2026": 15397,
+    "SRC_ERAIL_LIVE_2026": 15925,
     "SRC_PIB_RAILWAYS": 2,
     "SRC_DATAMEET_RAILWAYS": 2231,
     "SRC_SUBURBAN_TIMETABLES": 2

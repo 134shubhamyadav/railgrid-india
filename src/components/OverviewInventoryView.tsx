@@ -27,6 +27,8 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
 }) => {
   const [selectedZoneCode, setSelectedZoneCode] = useState<string>('NR');
   const [tierFilter, setTierFilter] = useState<'ALL' | '1' | '2' | '3'>('ALL');
+  const [trainMetricMode, setTrainMetricMode] = useState<'originating' | 'tagged'>('originating');
+  const [zoneSortBy, setZoneSortBy] = useState<'stations' | 'trains'>('stations');
 
   const q = overview.quality_report;
   const filteredSources =
@@ -36,19 +38,66 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
 
   const selectedZone = overview.zones.find((z) => z.zone_code === selectedZoneCode);
   const zoneDivisions = overview.divisions.filter((d) => d.zone_code === selectedZoneCode);
+  const unmappedCounts = useMemo(
+    () =>
+      overview.unmapped_zone_counts ?? {
+        stations: q.stations.missing_zone ?? 0,
+        trains_missing_zone_code: 0,
+        trains_unmapped_origin: 0
+      },
+    [overview.unmapped_zone_counts, q.stations.missing_zone]
+  );
+  const zeroDataZones = useMemo(
+    () =>
+      overview.zones.filter(
+        (z) => z.station_count === 0 && z.train_count === 0 && (z.originating_train_count ?? 0) === 0
+      ),
+    [overview.zones]
+  );
 
   const zoneChartData = useMemo(() => {
-    return [...overview.zones]
-      .filter((z) => z.station_count > 0 || z.train_count > 0)
-      .sort((a, b) => b.station_count - a.station_count)
-      .slice(0, 12)
-      .map((z) => ({
-        zone_code: z.zone_code,
-        zone_name: z.zone_name,
-        station_count: z.station_count,
-        train_count: z.train_count
-      }));
-  }, [overview.zones]);
+    const rows = overview.zones
+      .filter((z) => z.station_count > 0 || z.train_count > 0 || (z.originating_train_count ?? 0) > 0)
+      .map((z) => {
+        const originating = z.originating_train_count ?? z.train_count;
+        return {
+          zone_code: z.zone_code,
+          zone_name: z.zone_name,
+          station_count: z.station_count,
+          originating_train_count: originating,
+          tagged_train_count: z.train_count,
+          active_train_count: trainMetricMode === 'originating' ? originating : z.train_count,
+          is_unmapped: false
+        };
+      });
+
+    if (
+      unmappedCounts.stations > 0 ||
+      (trainMetricMode === 'originating'
+        ? unmappedCounts.trains_unmapped_origin
+        : unmappedCounts.trains_missing_zone_code) > 0
+    ) {
+      rows.push({
+        zone_code: 'Unmap',
+        zone_name: 'Unmapped / Missing Zone Code',
+        station_count: unmappedCounts.stations,
+        originating_train_count: unmappedCounts.trains_unmapped_origin,
+        tagged_train_count: unmappedCounts.trains_missing_zone_code,
+        active_train_count:
+          trainMetricMode === 'originating'
+            ? unmappedCounts.trains_unmapped_origin
+            : unmappedCounts.trains_missing_zone_code,
+        is_unmapped: true
+      });
+    }
+
+    return rows.sort((a, b) => {
+      if (a.is_unmapped !== b.is_unmapped) return a.is_unmapped ? 1 : -1;
+      return zoneSortBy === 'trains'
+        ? b.active_train_count - a.active_train_count
+        : b.station_count - a.station_count;
+    });
+  }, [overview.zones, trainMetricMode, zoneSortBy, unmappedCounts]);
 
   const handleZoneKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>, z: ZoneItem) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -217,65 +266,170 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
       {/* Zonal Footprint Comparison Chart */}
       {zoneChartData.length > 0 && (
         <SurfaceSecondary as="section" className="p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
             <div>
               <h2 className="font-serif text-lg font-normal tracking-tight text-[#0f172a] inline-flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#0049ff]" />
-                <span>Top Railway Zones by Mapped Stations &amp; Originating Trains</span>
+                <span>
+                  All Railway Zones by Mapped Stations &amp;{' '}
+                  {trainMetricMode === 'originating' ? 'Originating Trains' : 'Trains Tagged to Zone'}
+                </span>
                 <MethodologyHint
                   label="Explain zonal footprint counts"
-                  detail="Counts reflect station_master and train_master records carrying an explicit verified zone code. 706 stations lacking verified zone codes remain excluded from per-zone totals."
+                  detail={`Shows all ${overview.zones.length - zeroDataZones.length} active railway zones plus Unmapped (${unmappedCounts.stations.toLocaleString()} stations lacking zone codes). 'Originating Trains' maps each train by its origin station's owning zone (so SCoR shows all trains starting at VSKP/BZA/GTL/GNT). 'Zone Tag' shows the raw train.zone_code field (${unmappedCounts.trains_missing_zone_code.toLocaleString()} trains untagged; upstream feeds have not yet migrated SCoR train tags).${zeroDataZones.length > 0 ? ` Excluded zero-record entities: ${zeroDataZones.map((z) => z.zone_code).join(', ')}.` : ''}`}
                 />
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Interactive Recharts distribution across the 12 highest-volume railway zones (green = stations, blue = trains).
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#2e7d32] inline-block" />
+                  Mapped Stations ({q.stations.normalized_count.toLocaleString()} total)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#0049ff] inline-block" />
+                  {trainMetricMode === 'originating' ? 'Originating Trains' : 'Train zone_code Tag'} (
+                  {q.trains.normalized_count.toLocaleString()} total)
+                </span>
+                {zeroDataZones.length > 0 && (
+                  <span className="text-slate-400">
+                    No records in dataset: {zeroDataZones.map((z) => z.zone_code).join(', ')}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div
+                className="flex items-center gap-0.5 p-0.5 bg-slate-100/90 rounded-lg"
+                role="group"
+                aria-label="Train attribution mode"
+              >
+                <button
+                  type="button"
+                  aria-pressed={trainMetricMode === 'originating'}
+                  onClick={() => setTrainMetricMode('originating')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    trainMetricMode === 'originating'
+                      ? 'bg-[#0049ff] text-white'
+                      : 'text-slate-600 hover:text-[#0f172a]'
+                  }`}
+                >
+                  Originating
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={trainMetricMode === 'tagged'}
+                  onClick={() => setTrainMetricMode('tagged')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    trainMetricMode === 'tagged'
+                      ? 'bg-[#0049ff] text-white'
+                      : 'text-slate-600 hover:text-[#0f172a]'
+                  }`}
+                >
+                  Zone Tag
+                </button>
+              </div>
+              <div
+                className="flex items-center gap-0.5 p-0.5 bg-slate-100/90 rounded-lg"
+                role="group"
+                aria-label="Sort zones"
+              >
+                <button
+                  type="button"
+                  aria-pressed={zoneSortBy === 'stations'}
+                  onClick={() => setZoneSortBy('stations')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    zoneSortBy === 'stations'
+                      ? 'bg-slate-800 text-white'
+                      : 'text-slate-600 hover:text-[#0f172a]'
+                  }`}
+                >
+                  Sort: Stations
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={zoneSortBy === 'trains'}
+                  onClick={() => setZoneSortBy('trains')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    zoneSortBy === 'trains'
+                      ? 'bg-slate-800 text-white'
+                      : 'text-slate-600 hover:text-[#0f172a]'
+                  }`}
+                >
+                  Sort: Trains
+                </button>
+              </div>
             </div>
           </div>
-          <div
-            className="h-64 w-full"
-            role="img"
-            aria-label="Bar chart of top 12 Indian Railway zones comparing mapped stations and cataloged trains"
-          >
-            <ResponsiveContainer width="100%" height={245} initialDimension={{ width: 640, height: 245 }}>
-              <BarChart data={zoneChartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.08)" vertical={false} />
-                <XAxis
-                  dataKey="zone_code"
-                  tick={{ fill: '#334155', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                  axisLine={{ stroke: 'rgba(15,23,42,0.14)' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'JetBrains Mono' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: 'rgba(0,73,255,0.06)' }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const z = payload[0].payload as {
-                      zone_code: string;
-                      zone_name: string;
-                      station_count: number;
-                      train_count: number;
-                    };
-                    return (
-                      <div className="rounded-lg bg-[#f8fafc] border border-slate-200 px-3 py-2 text-xs font-mono shadow-xl space-y-1">
-                        <div className="text-[#0049ff] font-semibold">
-                          {z.zone_code} · {z.zone_name}
+
+          <div className="w-full overflow-x-auto">
+            <div
+              className="h-72 min-w-[780px] w-full"
+              role="img"
+              aria-label={`Bar chart of all ${zoneChartData.length} railway zone buckets comparing mapped stations and ${
+                trainMetricMode === 'originating' ? 'originating trains' : 'trains tagged by zone_code'
+              }`}
+            >
+              <ResponsiveContainer width="100%" height={280} initialDimension={{ width: 960, height: 280 }}>
+                <BarChart data={zoneChartData} margin={{ top: 10, right: 12, left: 0, bottom: 8 }} barGap={2}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.08)" vertical={false} />
+                  <XAxis
+                    dataKey="zone_code"
+                    interval={0}
+                    tick={{ fill: '#334155', fontSize: 10.5, fontFamily: 'JetBrains Mono' }}
+                    axisLine={{ stroke: 'rgba(15,23,42,0.14)' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(0,73,255,0.06)' }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const z = payload[0].payload as {
+                        zone_code: string;
+                        zone_name: string;
+                        station_count: number;
+                        originating_train_count: number;
+                        tagged_train_count: number;
+                        is_unmapped: boolean;
+                      };
+                      return (
+                        <div className="rounded-lg bg-[#f8fafc] border border-slate-200 px-3 py-2 text-xs font-mono shadow-xl space-y-1 max-w-xs">
+                          <div className="text-[#0049ff] font-semibold">
+                            {z.is_unmapped ? z.zone_name : `${z.zone_code} · ${z.zone_name}`}
+                          </div>
+                          <div className="text-[#2e7d32]">
+                            Stations: {z.station_count.toLocaleString()}
+                          </div>
+                          <div className="text-[#0f172a]">
+                            Originating trains: {z.originating_train_count.toLocaleString()}
+                          </div>
+                          <div className="text-slate-600">
+                            Tagged zone_code: {z.tagged_train_count.toLocaleString()}
+                          </div>
+                          {z.zone_code === 'SCoR' && z.tagged_train_count === 0 && (
+                            <div className="text-[10px] font-sans text-amber-700 pt-0.5 leading-snug">
+                              Upstream train.zone_code tags still list SCR/ECoR; Originating mode counts trains departing SCoR stations.
+                            </div>
+                          )}
                         </div>
-                        <div className="text-[#0f172a]">Stations: {z.station_count.toLocaleString()}</div>
-                        <div className="text-slate-800">Trains: {z.train_count.toLocaleString()}</div>
-                      </div>
-                    );
-                  }}
-                />
-                <Bar dataKey="station_count" fill="#2e7d32" radius={[3, 3, 0, 0]} maxBarSize={22} />
-                <Bar dataKey="train_count" fill="#0049ff" radius={[3, 3, 0, 0]} maxBarSize={22} />
-              </BarChart>
-            </ResponsiveContainer>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="station_count" name="Stations" fill="#2e7d32" radius={[3, 3, 0, 0]} maxBarSize={18} />
+                  <Bar
+                    dataKey="active_train_count"
+                    name={trainMetricMode === 'originating' ? 'Originating Trains' : 'Tagged Trains'}
+                    fill="#0049ff"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={18}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </SurfaceSecondary>
       )}
@@ -375,7 +529,7 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
         </SurfaceFlat>
       </section>
 
-      {/* Organizational Hierarchy: 18 Railway Zones + KRCL PSU + 68 Divisions */}
+      {/* Organizational Hierarchy: 18 Railway Zones + KRCL PSU + 70 Operational Divisions */}
       <section className="space-y-3">
         <div>
           <h2 className="font-serif text-xl font-normal tracking-tight text-[#0f172a]">
@@ -397,7 +551,8 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
                     <th className="py-2.5 px-3.5">Zone Name &amp; Headquarters</th>
                     <th className="py-2.5 px-3.5 text-right">Divisions</th>
                     <th className="py-2.5 px-3.5 text-right">Stations</th>
-                    <th className="py-2.5 px-3.5 text-right">Trains</th>
+                    <th className="py-2.5 px-3.5 text-right">Originating</th>
+                    <th className="py-2.5 px-3.5 text-right">Zone Tag</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -429,7 +584,10 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
                         <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs text-slate-700">
                           {z.station_count.toLocaleString()}
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs text-slate-700">
+                        <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs font-medium text-[#0f172a]">
+                          {(z.originating_train_count ?? z.train_count).toLocaleString()}
+                        </td>
+                        <td className="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs text-slate-500">
                           {z.train_count.toLocaleString()}
                         </td>
                       </tr>
@@ -471,7 +629,7 @@ export const OverviewInventoryView: React.FC<OverviewInventoryViewProps> = ({
                   </div>
                   {zoneDivisions.length === 0 ? (
                     <div className="text-xs text-slate-500 py-4 border border-dashed border-slate-200 rounded-md px-3">
-                      This entity operates without standard geographical railway divisions in the 68-division Ministry of Railways baseline.
+                      This entity operates without standard geographical railway divisions in the {overview.divisions.length}-division Ministry of Railways baseline.
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100 bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md">

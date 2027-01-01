@@ -1,0 +1,24 @@
+{
+  "repaired_at": "2027-01-01T04:24:15.030Z",
+  "stations_total": 9915,
+  "stations_zone_fixed_override": 20,
+  "stations_zone_fixed_division": 864,
+  "stations_zone_transferred_scor": 407,
+  "stations_division_normalized": 8827,
+  "stations_state_normalized": 109,
+  "stations_country_code_tagged": {
+    "IN": 9912,
+    "BD": 2,
+    "NP": 1
+  },
+  "stations_names_updated": 9,
+  "stations_aliases_tagged": 13,
+  "stations_type_fixed": 1,
+  "stations_outlier_flagged": 1,
+  "trains_total": 17632,
+  "trains_validity_fields_added": 17632,
+  "trains_names_normalized": 2,
+  "osm_raw_features": 45354,
+  "osm_zero_length_removed": 547,
+  "osm_kept_features": 44807
+}

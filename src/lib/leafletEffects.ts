@@ -12,10 +12,25 @@ export function prefersReducedMotion(): boolean {
 export function animatePolylineDraw(polyline: L.Polyline, durationMs = 780): void {
   if (prefersReducedMotion()) return;
   const el = (polyline as unknown as { _path?: SVGPathElement })._path;
+  const map = (polyline as unknown as { _map?: L.Map })._map;
   if (!el || typeof el.getTotalLength !== 'function') return;
   try {
     const length = el.getTotalLength();
     if (!Number.isFinite(length) || length <= 0) return;
+
+    let cleaned = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (timerId !== null) clearTimeout(timerId);
+      el.removeEventListener('transitionend', cleanup);
+      if (map) map.off('zoomstart', cleanup);
+      el.style.transition = '';
+      el.style.strokeDasharray = '';
+      el.style.strokeDashoffset = '';
+    };
+
     el.style.transition = 'none';
     el.style.strokeDasharray = `${length} ${length}`;
     el.style.strokeDashoffset = `${length}`;
@@ -23,6 +38,10 @@ export function animatePolylineDraw(polyline: L.Polyline, durationMs = 780): voi
     void el.getBoundingClientRect();
     el.style.transition = `stroke-dashoffset ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
     el.style.strokeDashoffset = '0';
+
+    el.addEventListener('transitionend', cleanup, { once: true });
+    if (map) map.once('zoomstart', cleanup);
+    timerId = setTimeout(cleanup, durationMs + 120);
   } catch {
     // Safe fallback if element is detached
   }

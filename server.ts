@@ -682,15 +682,32 @@ function registerApiRoutes() {
   app.get('/api/overview', (_req, res) => {
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     const zoneStationCounts: Record<string, number> = {};
+    const stationZoneByCode = new Map<string, string>();
+    let unmappedStations = 0;
     for (const s of stations) {
+      const code = String(s.station_code || '').toUpperCase();
       if (s.railway_zone_code) {
         zoneStationCounts[s.railway_zone_code] = (zoneStationCounts[s.railway_zone_code] || 0) + 1;
+        if (code) stationZoneByCode.set(code, s.railway_zone_code);
+      } else {
+        unmappedStations++;
       }
     }
     const zoneTrainCounts: Record<string, number> = {};
+    const zoneOriginatingTrainCounts: Record<string, number> = {};
+    let unmappedTrainZoneTags = 0;
+    let unmappedOriginTrains = 0;
     for (const t of trains) {
       if (t.zone_code) {
         zoneTrainCounts[t.zone_code] = (zoneTrainCounts[t.zone_code] || 0) + 1;
+      } else {
+        unmappedTrainZoneTags++;
+      }
+      const origZone = stationZoneByCode.get(String(t.origin_code || '').toUpperCase());
+      if (origZone) {
+        zoneOriginatingTrainCounts[origZone] = (zoneOriginatingTrainCounts[origZone] || 0) + 1;
+      } else {
+        unmappedOriginTrains++;
       }
     }
     const activeTrainsCount = trains.filter((t) => t.train_status === 'ACTIVE').length;
@@ -729,8 +746,14 @@ function registerApiRoutes() {
       zones: OFFICIAL_RAILWAY_ZONES.map((z) => ({
         ...z,
         station_count: zoneStationCounts[z.zone_code] || 0,
-        train_count: zoneTrainCounts[z.zone_code] || 0
+        train_count: zoneTrainCounts[z.zone_code] || 0,
+        originating_train_count: zoneOriginatingTrainCounts[z.zone_code] || 0
       })),
+      unmapped_zone_counts: {
+        stations: unmappedStations,
+        trains_missing_zone_code: unmappedTrainZoneTags,
+        trains_unmapped_origin: unmappedOriginTrains
+      },
       divisions: OFFICIAL_RAILWAY_DIVISIONS,
       station_renamings: VERIFIED_STATION_RENAMINGS,
       states: distinctStates,
@@ -3095,6 +3118,83 @@ async function startLocalServer() {
   // Mount Vite middleware in development or serve built dist/ in production
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
+    // When running Vite middleware with hmr/ws disabled, Vite 8 still injects /@vite/client
+    // which attempts a dead wss://...:24678 handshake. Serve a faithful style/stub shim instead.
+    const viteClientNoWsShim = `
+const sheetsMap = new Map();
+const linkSheetsMap = new Map();
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('style[data-vite-dev-id]').forEach((el) => {
+    sheetsMap.set(el.getAttribute('data-vite-dev-id'), el);
+  });
+  document.querySelectorAll('link[rel="stylesheet"][data-vite-dev-id]').forEach((el) => {
+    linkSheetsMap.set(el.getAttribute('data-vite-dev-id'), el);
+  });
+}
+let lastInsertedStyle;
+function updateStyle(id, content) {
+  if (typeof document === 'undefined' || linkSheetsMap.has(id)) return;
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    if (!lastInsertedStyle) {
+      document.head.appendChild(style);
+      setTimeout(() => { lastInsertedStyle = void 0; }, 0);
+    } else {
+      lastInsertedStyle.insertAdjacentElement('afterend', style);
+    }
+    lastInsertedStyle = style;
+  } else if (style.textContent !== content) {
+    style.textContent = content;
+  }
+  sheetsMap.set(id, style);
+}
+function removeStyle(id) {
+  if (typeof document === 'undefined') return;
+  if (linkSheetsMap.has(id)) {
+    document.querySelectorAll('link[rel="stylesheet"][data-vite-dev-id="' + CSS.escape(id) + '"]').forEach((el) => el.remove());
+    linkSheetsMap.delete(id);
+  }
+  const style = sheetsMap.get(id);
+  if (style && style.parentNode) {
+    style.parentNode.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+function createHotContext() {
+  const noop = () => {};
+  return {
+    data: {},
+    accept: noop,
+    acceptExports: noop,
+    dispose: noop,
+    prune: noop,
+    invalidate: noop,
+    on: noop,
+    off: noop,
+    send: noop,
+    decline: noop
+  };
+}
+function injectQuery(url, queryToInject) {
+  if (!url || (url[0] !== '.' && url[0] !== '/')) return url;
+  const pathname = url.replace(/[?#].*$/, '');
+  const parsed = new URL(url, 'http://vite.dev');
+  return pathname + '?' + queryToInject + (parsed.search ? '&' + parsed.search.slice(1) : '') + (parsed.hash || '');
+}
+class ErrorOverlay extends (typeof HTMLElement !== 'undefined' ? HTMLElement : Object) {}
+export { ErrorOverlay, createHotContext, injectQuery, removeStyle, updateStyle };
+`.trimStart();
+
+    app.get('/@vite/client', (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(viteClientNoWsShim);
+    });
+
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false, ws: false },

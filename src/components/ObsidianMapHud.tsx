@@ -94,7 +94,7 @@ export const ObsidianMapLayerButton: React.FC<ObsidianMapLayerButtonProps> = ({
       active
         ? accent
           ? 'bg-[#0049ff] border-[#0049ff] text-white'
-          : 'bg-[#0049ff] border-[#f3f0e8] text-white'
+          : 'bg-[#0049ff] border-[#0049ff] text-white'
         : 'bg-slate-50 backdrop-blur-md border-slate-200 text-slate-700 hover:text-[#0f172a] hover:bg-slate-100/80'
     }`}
   >

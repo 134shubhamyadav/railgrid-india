@@ -325,7 +325,7 @@ function RailGridShell() {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Search trains, stations, and datasets"
-                className="inline-flex items-center gap-2 h-9 px-3.5 text-xs sm:text-sm font-medium text-slate-800 hover:text-[#0f172a] rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+                className="rg-header-search inline-flex items-center gap-2 h-9 px-3.5 text-xs sm:text-sm font-medium text-slate-800 hover:text-[#0f172a] rounded-full bg-slate-100/80 border border-slate-200 cursor-pointer"
               >
                 <Search className="w-4 h-4 text-[#0049ff]" />
                 <span className="hidden sm:inline">Search</span>

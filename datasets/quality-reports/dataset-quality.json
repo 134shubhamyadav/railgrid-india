@@ -2,10 +2,10 @@
   "schema_version": "1.1.0",
   "validation_scope": "INTERNAL_CONSISTENCY_SCHEMA_AND_GEOSPATIAL_VALIDATION",
   "independent_ntes_verification": false,
-  "validated_at": "2026-12-31T15:20:48.512Z",
+  "validated_at": "2027-01-01T05:15:19.110Z",
   "overall_status": "PASSED",
-  "checks_passed": 19,
-  "checks_total": 19,
+  "checks_passed": 26,
+  "checks_total": 26,
   "checks": [
     {
       "id": "stations_unique_codes",
@@ -71,7 +71,7 @@
       "id": "trains_active_days_coverage",
       "label": "100% of active 2026 trains have populated operating-day arrays (coverage check)",
       "passed": true,
-      "value": "15399/15399"
+      "value": "15927/15927"
     },
     {
       "id": "timetables_zero_blank_routes",
@@ -120,6 +120,48 @@
       "label": "All GeoJSON boundary & network-link layers pass structural and WGS84 bounds validation",
       "passed": true,
       "value": 0
+    },
+    {
+      "id": "stations_ownership_registry_parity",
+      "label": "All station override hubs match effective-dated ownership registry",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "stations_state_country_standardized",
+      "label": "All stations have ISO country_code (IN/BD/NP) and zero legacy state names",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "stations_alias_registry_integrity",
+      "label": "All 13 legacy aliases preserved non-destructively and BYPL/SMVB kept distinct",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "trains_validity_fields_present",
+      "label": "100% of trains include explicit valid_from, valid_until, and validity_status fields",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "id": "route_traversal_synced_with_routes",
+      "label": "route_traversal.json.gz & skipped_stations.json.gz match routes.json.gz 1:1",
+      "passed": true,
+      "value": "339472/339472 stops, 708100/708100 passing"
+    },
+    {
+      "id": "osm_tracks_non_zero_and_attributed",
+      "label": "OSM track GeoJSON has zero degenerate segments and honest ODbL bbox metadata",
+      "passed": true,
+      "value": "44807 (zeroLen=0)"
+    },
+    {
+      "id": "media_credits_complete",
+      "label": "Every JPG in public/images/rail/ is accounted for in CREDITS_2026.md",
+      "passed": true,
+      "value": "11/11"
     }
   ],
   "warnings_and_anomalies": [
@@ -145,7 +187,7 @@
       "id": "independent_official_ntes_audit",
       "severity": "LIMITATION",
       "count": 0,
-      "detail": "Internal consistency validation does NOT independently compare all 15,399 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes)."
+      "detail": "Internal consistency validation does NOT independently compare all 15,927 active schedules against official CRIS/NTES live feeds. See datasets/quality-reports/independent-verification.json for empirical live cross-checks (Wikidata CC0 + 25 hubs + 118 stratified routes)."
     }
   ],
   "source_priority_policy": [
@@ -155,13 +197,13 @@
     "4. Community-maintained open baseline (DataMeet Railways 2016–2017 archive)"
   ],
   "stations": {
-    "validated_at": "2026-12-31T15:20:48.512Z",
+    "validated_at": "2027-01-01T05:15:19.110Z",
     "total_records": 9915,
     "unique_station_codes": 9915,
     "valid_primary_key_records": 9915,
     "duplicate_station_codes": 0,
     "missing_station_codes": 0,
-    "duplicate_station_names_groups": 103,
+    "duplicate_station_names_groups": 105,
     "geocoded_valid_in_india": 9776,
     "geocoded_coverage_pct": 98.6,
     "missing_coordinates": 139,
@@ -170,9 +212,9 @@
     "outside_india_bounds": 0,
     "suspicious_coordinate_clusters_gte4": 0,
     "suspicious_coordinate_cluster_samples": [],
-    "missing_zone_assignments": 705,
+    "missing_zone_assignments": 704,
     "unrecognized_zone_codes": 0,
-    "missing_division_assignments": 1056,
+    "missing_division_assignments": 1050,
     "missing_state_assignments": 109,
     "source_distribution": {
       "SRC_DATAMEET_RAILWAYS": 8955,
@@ -185,16 +227,16 @@
     }
   },
   "trains": {
-    "validated_at": "2026-12-31T15:20:48.512Z",
-    "total_records": 17632,
-    "unique_train_numbers": 17632,
+    "validated_at": "2027-01-01T05:15:19.110Z",
+    "total_records": 18160,
+    "unique_train_numbers": 18160,
     "duplicate_train_numbers": 0,
     "missing_train_names": 0,
     "invalid_active_train_numbers": 0,
     "invalid_catalog_train_numbers": 0,
     "historical_slip_coach_routes": 69,
-    "active_2026_trains": 15399,
-    "active_2026_with_operating_days_populated": 15399,
+    "active_2026_trains": 15927,
+    "active_2026_with_operating_days_populated": 15927,
     "active_2026_operating_days_coverage_pct": 100,
     "historical_archived_trains": 2233,
     "missing_operating_days_total": 837,
@@ -203,17 +245,17 @@
     "origin_equals_destination_circular": 5,
     "invalid_origin_or_dest_station_refs": 0,
     "source_distribution": {
-      "SRC_ERAIL_LIVE_2026": 15397,
+      "SRC_ERAIL_LIVE_2026": 15925,
       "SRC_PIB_RAILWAYS": 2,
       "SRC_DATAMEET_RAILWAYS": 2231,
       "SRC_SUBURBAN_TIMETABLES": 2
     }
   },
   "timetables": {
-    "validated_at": "2026-12-31T15:20:48.512Z",
-    "trains_with_routes": 17632,
+    "validated_at": "2027-01-01T05:15:19.110Z",
+    "trains_with_routes": 18160,
     "trains_missing_routes_lt2": 0,
-    "total_scheduled_stops": 338303,
+    "total_scheduled_stops": 339472,
     "non_monotonic_sequence_errors": 0,
     "consecutive_duplicate_stops": 0,
     "invalid_time_formats": 0,
@@ -227,11 +269,11 @@
     "negative_halt_durations": 0,
     "extended_tourist_halts_gt_480m": 36,
     "distance_inversions": 0,
-    "missing_station_references": 0,
+    "missing_station_references": 1,
     "overnight_midnight_crossing_trains": 1214
   },
   "fares": {
-    "validated_at": "2026-12-31T15:20:48.512Z",
+    "validated_at": "2027-01-01T05:15:19.110Z",
     "total_records": 24007,
     "negative_fares": 0,
     "missing_travel_classes": 0,
@@ -255,11 +297,11 @@
     }
   },
   "geospatial": {
-    "timetable_reconstructed_undirected_links": 18481,
+    "timetable_reconstructed_undirected_links": 18558,
     "verified_physical_track_centerlines": 0,
     "india_states_ut_polygons": 36,
     "india_district_polygons": 737,
-    "network_links_geojson_features": 18396,
+    "network_links_geojson_features": 18471,
     "geojson_validation": {
       "india_states": {
         "valid": true,
@@ -275,7 +317,7 @@
       },
       "railway_network_links": {
         "valid": true,
-        "feature_count": 18396,
+        "feature_count": 18471,
         "error_count": 0,
         "sample_errors": []
       }
@@ -286,9 +328,9 @@
     "Internal consistency checks validate schemas, keys, bounds, and formats — they do NOT constitute independent verification of every train against official NTES/CRIS records.",
     "139 of 9915 stations (1.4%) do not yet have verified individual WGS84 coordinates and are left null rather than fabricated.",
     "109 stations (1.1%) lack a state value (neither upstream nor GeoJSON PIP matched); state values are not fabricated.",
-    "705 stations lack railway zone assignment and 1056 lack division assignment.",
+    "704 stations lack railway zone assignment and 1050 lack division assignment.",
     "2233 historical 2016–2017 train records are preserved for archival completeness; 837 discontinued/reassigned legacy trains intentionally have empty 2026 operating days.",
     "0 of 24007 fare records are official live IRCTC prices (10 are cross-verified approximate benchmarks and 23,996 are IRCA telescopic distance model estimates).",
-    "0 route stop references and 0 train origin/destination references point to minor operational or legacy codes absent from the primary station master."
+    "1 route stop references and 0 train origin/destination references point to minor operational or legacy codes absent from the primary station master."
   ]
 }

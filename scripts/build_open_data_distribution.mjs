@@ -109,6 +109,9 @@ async function main() {
     'station_id',
     'station_code',
     'station_name',
+    'country_code',
+    'canonical_station_code',
+    'station_code_status',
     'latitude',
     'longitude',
     'coordinate_status',
@@ -129,6 +132,9 @@ async function main() {
     station_id: s.station_id,
     station_code: s.station_code,
     station_name: s.station_name,
+    country_code: s.country_code || 'IN',
+    canonical_station_code: s.canonical_station_code || '',
+    station_code_status: s.station_code_status || 'ACTIVE',
     latitude: s.latitude ?? '',
     longitude: s.longitude ?? '',
     coordinate_status: s.coordinate_status || '',
@@ -257,7 +263,7 @@ async function main() {
     division_name: d.division_name,
     zone_code: d.zone_code,
     headquarters: d.headquarters,
-    source: 'Ministry of Railways 68-Division Roster',
+    source: `Ministry of Railways ${officialDivisions.length}-Division Roster`,
     verification_status: d.verification_status || 'VERIFIED_OFFICIAL'
   }));
   fs.writeFileSync(
@@ -326,8 +332,8 @@ async function main() {
         last_update: TODAY,
         license: 'Public factual government organizational directory',
         redistribution_permission: 'Permitted with attribution (factual identifiers)',
-        transformations: 'Normalized zone codes, headquarters, and 68-division hierarchy',
-        limitations: 'South Coast Railway (SCoR) divisional restructuring ongoing; reflected with remarks',
+        transformations: `Normalized zone codes, headquarters, and ${divisionsPayload.length}-division hierarchy`,
+        limitations: 'South Coast Railway (SCoR) includes Visakhapatnam, Vijayawada, Guntur, and Guntakal; Rayagada remains in ECoR',
         verification_status: 'VERIFIED_OFFICIAL'
       },
       {
@@ -525,7 +531,7 @@ async function main() {
       format: 'JSON',
       record_count: divisionsPayload.length,
       api_endpoint: '/api/v1/divisions',
-      description: 'Official 68 Ministry of Railways divisions linked to parent zones.'
+      description: `Official ${divisionsPayload.length} Ministry of Railways operational divisions linked to parent zones (incl. SCoR and JAT).`
     }),
     statArtifact('data/processed/train_fares.json.gz', {
       id: 'train_fares_json_gz',
@@ -533,7 +539,7 @@ async function main() {
       format: 'JSON (gzip)',
       record_count: fares.length,
       api_endpoint: '/api/trains/:number/fare-forecast',
-      description: '24,007 class fare records (10 cross-verified approximate, 23,996 IRCA model estimates, 1 unavailable; 0 official live IRCTC prices).'
+      description: `${fares.length.toLocaleString()} class fare records (indicative IRCA model estimates / approximate benchmarks; 0 official live IRCTC prices).`
     }),
     statArtifact('datasets/railway-tracks/railway-network-links.geojson.gz', {
       id: 'network_links_geojson_gz',
@@ -543,13 +549,59 @@ async function main() {
       api_endpoint: '/api/graph/sections',
       description: 'Timetable-reconstructed station-to-station connectivity links (NOT verified physical track centerlines).'
     }),
+    statArtifact('data/processed/route_traversal.json.gz', {
+      id: 'route_traversal_json_gz',
+      category: 'schedules',
+      format: 'JSON (gzip)',
+      record_count: trains.length,
+      api_endpoint: '/api/trains/:number/route',
+      description: 'Full route traversal combining scheduled stops and corridor-inferred passing nodes.'
+    }),
+    statArtifact('data/processed/skipped_stations.json.gz', {
+      id: 'skipped_stations_json_gz',
+      category: 'schedules',
+      format: 'JSON (gzip)',
+      record_count: fs.existsSync(path.join(PROC_DIR, 'skipped_stations.json.gz'))
+        ? Object.values(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(PROC_DIR, 'skipped_stations.json.gz'))).toString('utf8'))).reduce((a, arr) => a + (Array.isArray(arr) ? arr.length : 0), 0)
+        : 0,
+      api_endpoint: '/api/trains/:number/route',
+      description: 'Complete corridor-inferred passing-through stations index (1:1 parity with route_traversal.json.gz).'
+    }),
+    statArtifact('data/processed/osm_corridor_tracks.geojson.gz', {
+      id: 'osm_corridor_tracks_geojson_gz',
+      category: 'geospatial',
+      format: 'GeoJSON (gzip)',
+      record_count: fs.existsSync(path.join(PROC_DIR, 'osm_corridor_tracks.geojson.gz'))
+        ? JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(PROC_DIR, 'osm_corridor_tracks.geojson.gz'))).toString('utf8')).features.length
+        : 0,
+      api_endpoint: '/api/geo/osm-tracks',
+      description: 'OpenStreetMap (ODbL-1.0) non-zero-length 4-quadrant bbox rail track segments (not polygon-clipped; parallel tracks preserved).'
+    }),
+    statArtifact('datasets/registries/station_ownership_registry.json', {
+      id: 'station_ownership_registry_json',
+      category: 'registries',
+      format: 'JSON',
+      record_count: 1,
+      api_endpoint: '/api/v1/divisions',
+      description: 'Effective-dated authoritative station ownership and division normalization registry.'
+    }),
+    statArtifact('datasets/registries/station_alias_registry.json', {
+      id: 'station_alias_registry_json',
+      category: 'registries',
+      format: 'JSON',
+      record_count: fs.existsSync(path.join(DS_DIR, 'registries', 'station_alias_registry.json'))
+        ? JSON.parse(fs.readFileSync(path.join(DS_DIR, 'registries', 'station_alias_registry.json'), 'utf8')).aliases.length
+        : 13,
+      api_endpoint: '/api/v1/stations/:code',
+      description: 'Non-destructive legacy station code alias registry and explicit non-merge decisions (BYPL != SMVB).'
+    }),
     statArtifact('data/processed/india_states.geojson', {
       id: 'india_states_geojson',
       category: 'geospatial',
       format: 'GeoJSON',
       record_count: 36,
       api_endpoint: '/api/geo/india-boundaries',
-      description: '36 Indian States and Union Territories administrative polygons (WGS84).'
+      description: '36 Indian States and Union Territories administrative polygons (WGS84, static post-2019 snapshot).'
     }),
     statArtifact('data/processed/india_districts.geojson.gz', {
       id: 'india_districts_geojson_gz',
@@ -557,15 +609,15 @@ async function main() {
       format: 'GeoJSON (gzip)',
       record_count: 737,
       api_endpoint: '/api/geo/india-districts',
-      description: '737 Indian district administrative polygons (WGS84, gzip compressed).'
+      description: '737 Indian district administrative polygons (WGS84, gzip compressed, static post-2019 snapshot).'
     }),
     statArtifact('datasets/quality-reports/dataset-quality.json', {
       id: 'dataset_quality_json',
       category: 'quality-reports',
       format: 'JSON',
       record_count: fs.existsSync(path.join(DS_DIR, 'quality-reports', 'dataset-quality.json'))
-        ? JSON.parse(fs.readFileSync(path.join(DS_DIR, 'quality-reports', 'dataset-quality.json'), 'utf8')).checks_total || 19
-        : 19,
+        ? JSON.parse(fs.readFileSync(path.join(DS_DIR, 'quality-reports', 'dataset-quality.json'), 'utf8')).checks_total || 26
+        : 26,
       api_endpoint: '/api/v1/quality',
       description: 'Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.'
     }),

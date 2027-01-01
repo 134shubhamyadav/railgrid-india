@@ -410,8 +410,8 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
       {/* Filter Bar for Station Master Data Grid */}
       <SurfaceSecondary className="rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="rg-search-field flex-1 min-w-[200px]">
+            <Search className="rg-search-icon w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               aria-label="Search stations by code, name, or state"
@@ -421,7 +421,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
                 setPage(1);
               }}
               placeholder="Search by station code, name, or state"
-              className="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md focus:outline-none focus:border-blue-200"
+              className="rg-search-input w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 text-[#0f172a] border border-slate-200 rounded-md"
             />
           </div>
 

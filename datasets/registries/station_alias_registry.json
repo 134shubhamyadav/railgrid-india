@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "effective_date": "2027-01-01",
+  "policy": "Non-destructive alias registry. Historical station codes are NEVER deleted from stations.json; aliases map legacy codes to canonical codes without merging physically distinct terminals.",
+  "aliases": [
+    { "old_code": "MGS", "canonical_code": "DDU", "effective_date": "2018-08-05", "source": "SRC_IRCTC_PRS", "reason": "Mughalsarai renamed Pt. Deen Dayal Upadhyaya Jn" },
+    { "old_code": "ALD", "canonical_code": "PRYJ", "effective_date": "2020-02-20", "source": "SRC_IRCTC_PRS", "reason": "Allahabad Jn renamed Prayagraj Jn" },
+    { "old_code": "JHS", "canonical_code": "VGLJ", "effective_date": "2022-01-01", "source": "SRC_IRCTC_PRS", "reason": "Jhansi Jn renamed Virangana Lakshmibai Jhansi Jn" },
+    { "old_code": "HBJ", "canonical_code": "RKMP", "effective_date": "2021-11-15", "source": "SRC_IRCTC_PRS", "reason": "Habibganj renamed Rani Kamalapati" },
+    { "old_code": "MUV", "canonical_code": "BSBS", "effective_date": "2021-07-15", "source": "SRC_IRCTC_PRS", "reason": "Manduadih renamed Banaras" },
+    { "old_code": "PBH", "canonical_code": "MBDP", "effective_date": "2023-10-09", "source": "SRC_IRCTC_PRS", "reason": "Pratapgarh Jn renamed Maa Belha Devi Dham Pratapgarh Jn" },
+    { "old_code": "AWB", "canonical_code": "CPSN", "effective_date": "2024-01-01", "source": "SRC_IRCTC_PRS", "reason": "Aurangabad renamed Chhatrapati Sambhajinagar" },
+    { "old_code": "UMD", "canonical_code": "DRSV", "effective_date": "2024-01-01", "source": "SRC_IRCTC_PRS", "reason": "Osmanabad renamed Dharashiv" },
+    { "old_code": "JAIS", "canonical_code": "GUGD", "effective_date": "2024-08-27", "source": "SRC_IRCTC_PRS", "reason": "Jais renamed Guru Gorakhnath Dham" },
+    { "old_code": "BCT", "canonical_code": "MMCT", "effective_date": "2018-02-01", "source": "SRC_IRCTC_PRS", "reason": "Mumbai Central code migrated BCT -> MMCT" },
+    { "old_code": "FD", "canonical_code": "AYC", "effective_date": "2021-10-23", "source": "SRC_IRCTC_PRS", "reason": "Faizabad Jn renamed Ayodhya Cantt" },
+    { "old_code": "CSTM", "canonical_code": "CSMT", "effective_date": "2017-06-30", "source": "SRC_IRCTC_PRS", "reason": "Chhatrapati Shivaji Terminus updated to CSMT" },
+    { "old_code": "DHCA", "canonical_code": "DSNB", "effective_date": null, "source": "SRC_DATAMEET_RAILWAYS", "reason": "Cross-border Dhaka Cantonment alias mapping in Bangladesh" }
+  ],
+  "non_merge_decisions": [
+    {
+      "codes": ["BYPL", "SMVB"],
+      "decision": "KEEP_SEPARATE",
+      "reason": "Baiyappanahalli (BYPL) and Sir M. Visvesvaraya Terminal Bengaluru (SMVB) are physically distinct adjacent stations/terminals in Bengaluru and MUST NOT be merged into one station record."
+    }
+  ]
+}

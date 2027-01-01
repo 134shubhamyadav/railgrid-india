@@ -221,7 +221,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         layer.on({
           mouseover: (e: L.LeafletMouseEvent) => {
             const target = e.target as L.Path;
-            target.setStyle({ weight: 2.0, color: '#0049ff', fillColor: '#1b1f2d', fillOpacity: 0.96 });
+            target.setStyle({ weight: 2.0, color: '#0049ff', fillColor: '#eef4ff', fillOpacity: 0.96 });
           },
           mouseout: (e: L.LeafletMouseEvent) => {
             geoLayer.resetStyle(e.target as L.Path);
@@ -260,8 +260,8 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         weight: 0.65,
         opacity: 0.45,
         dashArray: '2, 2',
-        fillColor: '#1a1e2b',
-        fillOpacity: 0.18
+        fillColor: '#dbeafe',
+        fillOpacity: 0.16
       }),
       onEachFeature: (feature, layer) => {
         const p = feature?.properties as DistrictGeoProps | undefined;
@@ -376,7 +376,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
     if (!pathData || pathData.legs.length === 0) return;
 
     const allLatLngs: L.LatLngExpression[] = [];
-    const legColors = ['#0049ff', '#34d399'];
+    const legColors = ['#0049ff', '#059669'];
 
     pathData.legs.forEach((leg, legIdx) => {
       const color = legColors[legIdx % legColors.length];
@@ -384,8 +384,8 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
       if (leg.path_coordinates.length >= 2) {
         L.polyline(leg.path_coordinates, {
           color: '#ffffff',
-          weight: 6.5,
-          opacity: 0.9,
+          weight: 7,
+          opacity: 0.95,
           lineJoin: 'round',
           lineCap: 'round'
         }).addTo(routeGroup);
@@ -393,13 +393,13 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         // Timetable-reconstructed station-to-station corridor path (not physical track centerline)
         const mainLine = L.polyline(leg.path_coordinates, {
           color,
-          weight: 3.5,
-          opacity: 0.95,
+          weight: 4,
+          opacity: 1,
           lineJoin: 'round',
           lineCap: 'round'
         }).addTo(routeGroup);
 
-        animatePolylineDraw(mainLine, 780);
+        animatePolylineDraw(mainLine, 650);
 
         mainLine.bindTooltip(
           `<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
@@ -456,11 +456,11 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           : `Scheduled Halt #${st.seq}`;
 
         const popupHtml = `
-          <div style="font-family: 'DM Sans', sans-serif; min-width: 190px; font-size: 12px; color: #f5f3ef;">
+          <div style="font-family: 'Inter', sans-serif; min-width: 195px; font-size: 12px; color: #0f172a;">
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #0049ff; font-weight: 600;">
               ${st.code} · ${roleLabel}
             </div>
-            <div style="font-weight: 600; margin-top: 2px;">${st.name}</div>
+            <div style="font-weight: 600; margin-top: 2px; color: #0f172a;">${st.name}</div>
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569; margin-top: 4px;">
               Arr: ${st.arr || '--'} · Dep: ${st.dep || '--'}${st.halt !== null ? ` · Halt ${st.halt}m` : ''}
             </div>
@@ -474,8 +474,8 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
         if (isJourneyOrigin || isJourneyDest || isTransferNode) {
           marker.bindTooltip(`${st.code} · ${st.name}`, {
             permanent: true,
-            direction: 'top',
-            offset: [0, -8],
+            direction: isJourneyDest ? 'bottom' : 'top',
+            offset: isJourneyDest ? [0, 10] : [0, -10],
             className: 'railgrid-leaflet-label'
           });
         } else {
@@ -576,12 +576,12 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {pathData && pathData.mode === 'DIRECT' && onInspectTrain && (
             <button
               type="button"
               onClick={() => onInspectTrain(pathData.legs[0].train_number)}
-              className="px-2.5 py-1.5 text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-md hover:border-blue-200 hover:text-[#0049ff] transition-colors whitespace-nowrap shrink-0"
+              className="px-2.5 py-1.5 text-[11px] font-medium bg-slate-50 text-slate-800 border border-slate-200 rounded-lg hover:border-blue-200 hover:text-[#0049ff] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Full Timetable
             </button>
@@ -599,7 +599,7 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
             Network Links
           </ObsidianMapLayerButton>
           <ObsidianMapLayerButton active={showOsmTracks} onClick={() => setShowOsmTracks((v) => !v)}>
-            <Layers className="w-3.5 h-3.5 text-[#0049ff]" />
+            <Layers className={`w-3.5 h-3.5 ${showOsmTracks ? 'text-white' : 'text-[#0049ff]'}`} />
             OSM Tracks
           </ObsidianMapLayerButton>
           <ObsidianMapLayerButton
@@ -663,18 +663,18 @@ export const JourneyRouteLeafletMap: React.FC<JourneyRouteLeafletMapProps> = ({
           </span>
           {pathData?.mode === 'TRANSFER' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-emerald-400 inline-block" /> Leg 2 Path
+              <span className="w-3 h-0.5 bg-[#059669] inline-block" /> Leg 2 Path
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" /> Boarding Origin
+            <span className="w-2.5 h-2.5 rounded-full bg-[#15803d] inline-block" /> Boarding Origin
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#d50000] inline-block" /> Alighting Destination
+            <span className="w-2.5 h-2.5 rounded-full bg-[#b91c1c] inline-block" /> Alighting Destination
           </span>
           {pathData?.mode === 'TRANSFER' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0049ff] inline-block" /> Transfer Junction
+              <span className="w-2.5 h-2.5 rounded-full bg-[#d97706] inline-block" /> Transfer Junction
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">

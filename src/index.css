@@ -523,7 +523,11 @@
   color: var(--rg-text);
   border: 1px solid rgba(15, 23, 42, 0.16);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+  transition:
+    border-color 220ms var(--hg-ease),
+    box-shadow 260ms var(--hg-ease),
+    background-color 220ms var(--hg-ease),
+    transform 260ms var(--hg-ease);
 }
 
 .hg-input::placeholder {
@@ -535,7 +539,145 @@
   outline: none;
   background-color: #ffffff;
   border-color: var(--rg-blue);
-  box-shadow: 0 0 0 3px rgba(0, 73, 255, 0.14);
+  box-shadow:
+    0 0 0 3px rgba(0, 73, 255, 0.16),
+    0 6px 20px -4px rgba(0, 73, 255, 0.18),
+    0 0 16px -2px rgba(0, 149, 255, 0.22);
+}
+
+/* Smooth expand + luminous glow transition for search bars */
+.rg-search-dock {
+  transition: transform 360ms var(--hg-ease);
+  will-change: transform;
+}
+
+.rg-search-dock:focus-within {
+  transform: scale(1.014) translateY(-2px);
+}
+
+.rg-search-glow {
+  transition:
+    opacity 380ms var(--hg-ease),
+    transform 420ms var(--hg-ease),
+    filter 380ms var(--hg-ease);
+}
+
+.rg-search-dock:focus-within .rg-search-glow {
+  opacity: 0.92;
+  transform: scale(1.045);
+  filter: blur(28px);
+}
+
+.rg-search-dock-surface {
+  transition:
+    box-shadow 360ms var(--hg-ease),
+    border-color 300ms var(--hg-ease);
+}
+
+.rg-search-dock:focus-within .rg-search-dock-surface {
+  border-color: rgba(0, 73, 255, 0.36);
+  box-shadow:
+    0 0 0 3px rgba(0, 73, 255, 0.12),
+    0 18px 46px -12px rgba(0, 73, 255, 0.22),
+    0 0 36px -6px rgba(0, 149, 255, 0.20),
+    0 24px 60px -20px rgba(15, 23, 42, 0.14);
+}
+
+.rg-search-field {
+  position: relative;
+  transform-origin: center;
+  transition: transform 240ms var(--hg-ease);
+}
+
+.rg-search-field:focus-within {
+  z-index: 10;
+}
+
+.rg-search-field .rg-search-icon {
+  transition:
+    scale 220ms var(--hg-ease),
+    color 200ms var(--hg-ease);
+}
+
+.rg-search-field:focus-within .rg-search-icon {
+  color: var(--rg-blue);
+  scale: 1.08;
+}
+
+.rg-search-input {
+  transition:
+    border-color 200ms var(--hg-ease),
+    box-shadow 220ms var(--hg-ease),
+    background-color 200ms var(--hg-ease);
+}
+
+.rg-search-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--rg-blue);
+  box-shadow:
+    0 0 0 3px rgba(0, 73, 255, 0.14),
+    0 4px 14px -4px rgba(0, 73, 255, 0.18);
+}
+
+/* Header Search pill button expand + glow */
+.rg-header-search {
+  transition:
+    transform 240ms var(--hg-ease),
+    box-shadow 260ms var(--hg-ease),
+    border-color 220ms var(--hg-ease),
+    background-color 220ms var(--hg-ease),
+    padding 260ms var(--hg-ease);
+}
+
+.rg-header-search:hover,
+.rg-header-search:focus-visible {
+  transform: scale(1.045);
+  background-color: #ffffff;
+  border-color: rgba(0, 73, 255, 0.42);
+  box-shadow:
+    0 0 0 3px rgba(0, 73, 255, 0.14),
+    0 6px 20px -4px rgba(0, 73, 255, 0.22);
+}
+
+/* Command palette search bar animated underline + soft halo */
+.rg-cmd-search-bar {
+  position: relative;
+  transition:
+    background-color 260ms var(--hg-ease),
+    box-shadow 300ms var(--hg-ease);
+}
+
+.rg-cmd-search-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #0049ff 0%, #0095ff 55%, #00d4ff 100%);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 320ms var(--hg-ease);
+}
+
+.rg-cmd-search-bar:focus-within {
+  background-color: #ffffff;
+  box-shadow:
+    inset 0 -10px 24px -18px rgba(0, 73, 255, 0.28),
+    0 6px 24px -10px rgba(0, 73, 255, 0.18);
+}
+
+.rg-cmd-search-bar:focus-within::after {
+  transform: scaleX(1);
+}
+
+.rg-cmd-search-bar .rg-cmd-search-icon {
+  transition: transform 260ms var(--hg-ease);
+}
+
+.rg-cmd-search-bar:focus-within .rg-cmd-search-icon {
+  transform: scale(1.14);
 }
 
 .hg-select option {
@@ -680,7 +822,22 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hg-deck-card:hover, .hg-ticket-stub:hover, .hg-paper-cta:hover, .hg-amber-cta:hover { transform: none; }
+  .hg-deck-card:hover,
+  .hg-ticket-stub:hover,
+  .hg-paper-cta:hover,
+  .hg-amber-cta:hover,
+  .rg-search-dock:focus-within,
+  .rg-search-dock:focus-within .rg-search-glow,
+  .rg-search-field:focus-within,
+  .rg-search-field:focus-within .rg-search-icon {
+    scale: 1;
+    transform: none;
+  }
+  .rg-header-search:hover,
+  .rg-header-search:focus-visible,
+  .rg-cmd-search-bar:focus-within .rg-cmd-search-icon {
+    transform: none;
+  }
   .rg-live-beacon-ring { opacity: 0.35; transform: translate(-50%, -50%) scale(1.1); }
 }
 

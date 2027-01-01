@@ -31,6 +31,7 @@ export interface ZoneItem {
   division_count: number;
   station_count: number;
   train_count: number;
+  originating_train_count?: number;
   source: string;
   verification_status: string;
   remarks: string;
@@ -370,6 +371,11 @@ export interface OverviewResponse {
   quality_report: QualityReport;
   sources: DataSourceItem[];
   zones: ZoneItem[];
+  unmapped_zone_counts?: {
+    stations: number;
+    trains_missing_zone_code: number;
+    trains_unmapped_origin: number;
+  };
   divisions: DivisionItem[];
   station_renamings: StationRenamingItem[];
   states: string[];

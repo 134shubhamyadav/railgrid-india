@@ -1,12 +1,12 @@
 /**
- * Fast Nationwide Corridor Skipped-Station Analyzer (2026 — All 17,446 Trains)
+ * Fast Nationwide Corridor Skipped-Station Analyzer
  *
  * Uses an inverted station->stopping-trains index to infer intermediate
  * CORRIDOR_INFERRED passing-through stations between consecutive scheduled halts
- * on EVERY full-timed train across India, with a strict geodesic detour guard
- * (detourRatio <= 1.25, max direct hop <= 220 km, max 25 inferred nodes per hop).
+ * on every full-timed train across India, with a strict geodesic detour guard
+ * (detourRatio <= 1.28, max direct hop <= 240 km, max 25 inferred nodes per hop).
  *
- * Keeps route_traversal.json.gz and skipped_stations.json.gz compact (<8 MB each).
+ * Emits full 1:1 parity between route_traversal.json.gz and skipped_stations.json.gz.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -217,25 +217,23 @@ function main() {
             stPassCounts.set(nc, (stPassCounts.get(nc) || 0) + 1);
             totalInferredNodes++;
 
-            // Keep skipped_stations summary compact for top mainline/flagship & multi-pass trains
-            if (skipped.length < 60) {
-              skipped.push({
-                train_number: tn,
-                station_code: node.code,
-                station_name: node.name,
-                railway_section: `${codeA} - ${codeB}`,
-                sequence_on_corridor: passSeq++,
-                corridor_seq: curSeq,
-                passing_time: null,
-                day_offset: s.dep_day ?? s.day ?? 0,
-                status: 'PASSING_THROUGH',
-                passage_evidence_tier: 'CORRIDOR_INFERRED',
-                nearest_previous_halt_station: codeA,
-                nearest_next_halt_station: codeB,
-                confidence_level: inferred.supportingCount >= 3 ? 'CORRIDOR_INFERRED_MULTI_SERVICE' : 'CORRIDOR_INFERRED',
-                inference_method: `Inferred via ${inferred.supportingCount} stopping service(s) on ${codeA}→${codeB} (ref ${inferred.refTn})`
-              });
-            }
+            // Keep full 1:1 parity with route_traversal.json.gz (no 60-item truncation)
+            skipped.push({
+              train_number: tn,
+              station_code: node.code,
+              station_name: node.name,
+              railway_section: `${codeA} - ${codeB}`,
+              sequence_on_corridor: passSeq++,
+              corridor_seq: curSeq,
+              passing_time: null,
+              day_offset: s.dep_day ?? s.day ?? 0,
+              status: 'PASSING_THROUGH',
+              passage_evidence_tier: 'CORRIDOR_INFERRED',
+              nearest_previous_halt_station: codeA,
+              nearest_next_halt_station: codeB,
+              confidence_level: inferred.supportingCount >= 3 ? 'CORRIDOR_INFERRED_MULTI_SERVICE' : 'CORRIDOR_INFERRED',
+              inference_method: `Inferred via ${inferred.supportingCount} stopping service(s) on ${codeA}→${codeB} (ref ${inferred.refTn})`
+            });
           }
         }
       }

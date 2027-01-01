@@ -20,6 +20,7 @@ import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
 import { RailHeroBackdrop } from './RailHeroBackdrop';
 import { MotionShowcaseSection } from './MotionShowcaseSection';
 import { SavedBookmarksStrip } from './SavedBookmarksStrip';
+import metrics from '../data/generated_metrics.json';
 import {
   CountUpMetric,
   FlowingStepConnector,
@@ -94,8 +95,8 @@ const ROLE_SHOWCASE = [
   {
     id: 'analysts',
     label: 'Data Analysts',
-    title: 'Audit 9,915 stations & 338,070 scheduled stops.',
-    desc: 'Explore 18 Indian Railways zones plus Konkan Railway, 36 States & UTs, 737 Districts, and automated data quality reports.',
+    title: `Audit ${metrics.stations_total.toLocaleString()} stations & ${metrics.scheduled_stops_total.toLocaleString()} scheduled stops.`,
+    desc: `Explore ${metrics.zones_count - 1} Indian Railways zones plus Konkan Railway (${metrics.divisions_count} operational divisions), ${metrics.states_ut_count} States & UTs, ${metrics.districts_count} Districts, and automated data quality reports.`,
     cta: 'Explore Data Quality',
     tab: 'quality',
     image: '/images/rail/bangalore_rajdhani_apr2026.jpg'
@@ -311,17 +312,17 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.35, ease: RG_EASE_SETTLE }}
-          className="relative mt-10 z-20"
+          className="rg-search-dock relative mt-10 z-20"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-[32px] blur-2xl opacity-50"
+            className="rg-search-glow pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-[32px] blur-2xl opacity-50"
             style={{
               background:
                 'radial-gradient(60% 80% at 50% 50%, rgba(255, 214, 0, 0.28), rgba(0, 149, 255, 0.16) 55%, transparent 80%)'
             }}
           />
-          <SurfacePrimary className="relative p-4 sm:p-7 space-y-5 rounded-[28px] backdrop-blur-xl">
+          <SurfacePrimary className="rg-search-dock-surface relative p-4 sm:p-7 space-y-5 rounded-[28px] backdrop-blur-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="inline-flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-full self-start">
                 {(
@@ -480,18 +481,18 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                   exit={{ opacity: 0, y: -4, transition: { duration: 0.13, ease: RG_EASE_SHEET } }}
                   className="space-y-4"
                 >
-                  <div className="relative">
+                  <div className="rg-search-field">
                     <label htmlFor="home-unified-lookup" className="sr-only">
                       Search train number, train name, or station
                     </label>
-                    <Search className="w-4 h-4 text-[#0049ff] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="rg-search-icon w-4 h-4 text-[#0049ff] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="home-unified-lookup"
                       type="text"
                       value={lookupQuery}
                       onChange={(e) => setLookupQuery(e.target.value)}
                       placeholder="Search by train number, train name, or station"
-                      className="hg-input w-full pl-10 pr-4 h-11 text-sm rounded-xl"
+                      className="hg-input rg-search-input w-full pl-10 pr-4 h-11 text-sm rounded-xl"
                     />
                   </div>
 

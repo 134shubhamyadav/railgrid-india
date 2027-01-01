@@ -165,7 +165,7 @@ export function buildQualityReportMd(quality: ExtendedQualityReport, forensic?: 
 - Normalized scheduled stops in \`routes.json\`: **${quality.schedules.normalized_stop_count.toLocaleString()}**
 - Duplicate consecutive stops removed in forensic audit: **${quality.schedules.duplicate_consecutive_stops_removed_in_forensic_audit ?? 4}** (\`11447\` OBR, \`11448\` OBR, \`51913\` THBN, \`08788\` DURG)
 - Non-monotonic day regressions nulled to \`UNKNOWN_IN_SOURCE\`: **${quality.schedules.non_monotonic_day_regressions_nulled ?? 32}**
-- Untimed intermediate halts (from \`ENDPOINT_TIMED_ONLY\` active overlay): **${quality.schedules.untimed_intermediate_halts_count ?? 360}**
+- Untimed intermediate halts (from \`ENDPOINT_TIMED_ONLY\` active overlay): **${quality.schedules.untimed_intermediate_halts_count ?? 0}**
 
 ## 4. Passing-Through & Skipped-Station Evidence Separation
 - \`OFFICIALLY_VERIFIED_PASSAGE\`: **0**

@@ -278,37 +278,10 @@ function backfillZoneAndDivisionFromAdjacency(stations, routesByTrain) {
   let zonesInferred = 0;
   let divisionsInferred = 0;
 
-  for (const st of stations) {
-    const code = String(st.station_code).trim().toUpperCase();
-    const adjCodes = Array.from(neighbors.get(code) || []);
-    if (adjCodes.length < 2) continue;
-
-    if (!st.railway_zone_code || st.railway_zone_code === '?') {
-      const adjZones = adjCodes
-        .map((c) => stationByCode.get(c)?.railway_zone_code)
-        .filter((z) => z && OFFICIAL_ZONES.has(z));
-      if (adjZones.length >= 2 && new Set(adjZones).size === 1) {
-        st.railway_zone_code = adjZones[0];
-        st.zone_provenance = 'CORRIDOR_ADJACENCY_INFERRED';
-        zonesInferred++;
-      }
-    }
-
-    if (!st.railway_division_name || st.railway_division_name === '?') {
-      const adjDivs = adjCodes
-        .map((c) => stationByCode.get(c)?.railway_division_name)
-        .filter((d) => typeof d === 'string' && d.trim().length > 1 && d !== '?');
-      if (adjDivs.length >= 2 && new Set(adjDivs).size === 1) {
-        st.railway_division_name = adjDivs[0];
-        st.division_provenance = 'CORRIDOR_ADJACENCY_INFERRED';
-        divisionsInferred++;
-      }
-    }
-  }
-
-  console.log(
-    `[Adjacency Backfill] Unanimous neighbor zones inferred: ${zonesInferred}; divisions inferred: ${divisionsInferred}`
-  );
+  // Ownership policy: never infer station zone/division from corridor neighbors.
+  void neighbors;
+  void stationByCode;
+  console.log('[Adjacency Backfill] Disabled per forensic ownership policy (0 inferred).');
   return { zonesInferred, divisionsInferred };
 }
 
@@ -331,7 +304,7 @@ async function fetchOsmTrunkTracks() {
     console.log(`[OSM Tracks] ${q.name}: received ${elements.length} ways`);
 
     for (const el of elements) {
-      if (el.type !== 'way' || seenWayIds.has(el.id) || !Array.isArray(el.geometry) || el.geometry.length < 2) {
+      if (el.type !== 'way' || !Array.isArray(el.geometry) || el.geometry.length < 2) {
         continue;
       }
       const rawCoords = el.geometry
@@ -343,9 +316,14 @@ async function fetchOsmTrunkTracks() {
         Number(lng.toFixed(4)),
         Number(lat.toFixed(4))
       ]);
-      if (simplified.length < 2) continue;
+      const isZeroLen =
+        simplified.length < 2 ||
+        simplified.every((pt) => pt[0] === simplified[0][0] && pt[1] === simplified[0][1]);
+      if (isZeroLen) continue;
 
-      seenWayIds.add(el.id);
+      const dedupKey = `${el.id}:${JSON.stringify(simplified)}`;
+      if (seenWayIds.has(dedupKey)) continue;
+      seenWayIds.add(dedupKey);
       features.push({
         type: 'Feature',
         properties: {

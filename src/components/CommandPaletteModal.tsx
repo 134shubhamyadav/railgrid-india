@@ -19,6 +19,7 @@ import { apiFetch } from '../lib/queryClient';
 import type { NavTab } from '../hooks/useUrlNavigation';
 import type { JourneyLaunchParams } from './HomeHubView';
 import type { TrainRecord } from '../types/railway';
+import metrics from '../data/generated_metrics.json';
 
 interface StationOption {
   station_code: string;
@@ -168,7 +169,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'view-trains',
         group: 'Views',
         title: 'Trains & Routes Directory',
-        subtitle: 'Browse 17,617 trains, timetables, skipped nodes & forecasts',
+        subtitle: `Browse ${metrics.trains_total.toLocaleString()} trains, timetables, skipped nodes & forecasts`,
         icon: TrainFront,
         onSelect: closeAnd(() => onNavigateTab('trains'))
       },
@@ -184,7 +185,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'view-stations',
         group: 'Views',
         title: 'Stations & Activity Atlas',
-        subtitle: 'Explore 9,915 stations, 36 states & 24h platform profiles',
+        subtitle: `Explore ${metrics.stations_total.toLocaleString()} stations, ${metrics.states_ut_count} states & 24h platform profiles`,
         icon: MapPin,
         onSelect: closeAnd(() => onNavigateTab('stations'))
       },
@@ -295,8 +296,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             Search Indian Railways stations, train numbers, corridors, or jump to workspace views.
           </DialogDescription>
 
-          <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
-            <Search className="w-4 h-4 text-[#0049ff] shrink-0" />
+          <div className="rg-cmd-search-bar flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
+            <Search className="rg-cmd-search-icon w-4 h-4 text-[#0049ff] shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -334,7 +335,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           >
             {loading && debouncedQuery.length >= 2 && items.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-500">
-                Searching 9,915 stations &amp; 17,617 trains...
+                Searching {metrics.stations_total.toLocaleString()} stations &amp; {metrics.trains_total.toLocaleString()} trains...
               </div>
             ) : items.length === 0 ? (
               <div className="py-10 text-center space-y-2">

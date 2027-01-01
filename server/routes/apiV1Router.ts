@@ -20,19 +20,39 @@ export interface ApiV1Deps {
 }
 
 const API_VERSION = '1.0.0';
-const DATASET_VERSION = (() => {
-  try {
-    const manifestPath = path.resolve(process.cwd(), 'datasets', 'manifest.json');
-    const raw = fs.readFileSync(manifestPath, 'utf8');
-    const parsed = JSON.parse(raw) as { dataset_version?: unknown };
-    if (typeof parsed.dataset_version === 'string' && parsed.dataset_version.trim()) {
-      return parsed.dataset_version.trim();
+function resolveDatasetVersion(): string {
+  const manifest = loadJsonArtifact('datasets/manifest.json');
+  return typeof manifest?.dataset_version === 'string' && manifest.dataset_version.trim()
+    ? manifest.dataset_version.trim()
+    : '2027.01.01';
+}
+function loadAliasRegistryByCode(): Map<string, any> {
+  const reg = loadJsonArtifact('datasets/registries/station_alias_registry.json');
+  const map = new Map<string, any>();
+  if (Array.isArray(reg?.aliases)) {
+    for (const entry of reg.aliases) {
+      if (entry.old_code) {
+        map.set(String(entry.old_code).toUpperCase(), { role: 'LEGACY_ALIAS', ...entry });
+      }
+      if (entry.canonical_code) {
+        const key = String(entry.canonical_code).toUpperCase();
+        const existing = map.get(key);
+        if (existing && Array.isArray(existing.legacy_codes)) {
+          existing.legacy_codes.push(entry.old_code);
+        } else {
+          map.set(key, {
+            role: 'CANONICAL_CODE',
+            canonical_code: entry.canonical_code,
+            legacy_codes: [entry.old_code],
+            effective_date: entry.effective_date ?? null,
+            source: entry.source ?? null
+          });
+        }
+      }
     }
-  } catch {
-    // Fall back to last known snapshot if manifest.json is unavailable
   }
-  return '2026.12.31';
-})();
+  return map;
+}
 const DAY_SHORT_TO_FULL: Record<string, string> = {
   mon: 'Monday',
   monday: 'Monday',
@@ -249,6 +269,8 @@ function loadJsonArtifact(relativePath: string): any | null {
 export function createApiV1Router(deps: ApiV1Deps): Router {
   const router = express.Router();
   const rootDir = process.cwd();
+  const DATASET_VERSION = resolveDatasetVersion();
+  const aliasRegistryByCode = loadAliasRegistryByCode();
 
   const maxPerMin = Math.max(10, Number(process.env.API_V1_RATE_LIMIT) || 120);
   const rateLimitMiddleware = createRateLimiter(maxPerMin, 60_000);
@@ -457,6 +479,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
       .slice(0, 30);
 
     const rename = deps.verifiedRenamings.find((r) => r.old_code === code || r.new_code === code) || null;
+    const aliasInfo = aliasRegistryByCode.get(code) || null;
 
     res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     return res.json({
@@ -465,6 +488,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
         ...st,
         passenger_boarding_eligible: deps.isPassengerBoardingStation(code),
         code_aliases: aliases,
+        alias_info: aliasInfo,
         rename_history: rename,
         halting_train_count: haltingTrains.length,
         halting_trains_sample: haltingTrains.slice(0, 100),
