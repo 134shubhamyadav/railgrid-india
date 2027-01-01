@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -13,15 +13,35 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { HomeHubView, type JourneyLaunchParams } from './components/HomeHubView';
-import { OverviewInventoryView } from './components/OverviewInventoryView';
-import { StationsExplorerView } from './components/StationsExplorerView';
-import { TrainsRoutesView } from './components/TrainsRoutesView';
-import { JourneyPlannerView } from './components/JourneyPlannerView';
-import { LiveTrackerView } from './components/LiveTrackerView';
-import { QualityAuditView } from './components/QualityAuditView';
-import { SchemaExportsView } from './components/SchemaExportsView';
-import { DeveloperDocsView } from './components/DeveloperDocsView';
-import { ContactLegalView, type LegalSubTab } from './components/ContactLegalView';
+import type { LegalSubTab } from './components/ContactLegalView';
+
+const OverviewInventoryView = lazy(() =>
+  import('./components/OverviewInventoryView').then((m) => ({ default: m.OverviewInventoryView }))
+);
+const StationsExplorerView = lazy(() =>
+  import('./components/StationsExplorerView').then((m) => ({ default: m.StationsExplorerView }))
+);
+const TrainsRoutesView = lazy(() =>
+  import('./components/TrainsRoutesView').then((m) => ({ default: m.TrainsRoutesView }))
+);
+const JourneyPlannerView = lazy(() =>
+  import('./components/JourneyPlannerView').then((m) => ({ default: m.JourneyPlannerView }))
+);
+const LiveTrackerView = lazy(() =>
+  import('./components/LiveTrackerView').then((m) => ({ default: m.LiveTrackerView }))
+);
+const QualityAuditView = lazy(() =>
+  import('./components/QualityAuditView').then((m) => ({ default: m.QualityAuditView }))
+);
+const SchemaExportsView = lazy(() =>
+  import('./components/SchemaExportsView').then((m) => ({ default: m.SchemaExportsView }))
+);
+const DeveloperDocsView = lazy(() =>
+  import('./components/DeveloperDocsView').then((m) => ({ default: m.DeveloperDocsView }))
+);
+const ContactLegalView = lazy(() =>
+  import('./components/ContactLegalView').then((m) => ({ default: m.ContactLegalView }))
+);
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
 import { LusionCursorTrail } from './components/LusionEffects';
@@ -499,80 +519,96 @@ function RailGridShell() {
                     onNavigateTab={(t) => navigateTo(t as NavTab)}
                   />
                 )}
-                {activeTab === 'planner' && (
-                  <JourneyPlannerView
-                    overview={overview}
-                    initialSearch={targetJourney}
-                    onSearchExecuted={(from, to, daysAhead, quota) =>
-                      commitState(
-                        (prev) => ({
-                          ...prev,
-                          journeyFrom: from,
-                          journeyTo: to,
-                          journeyDays: daysAhead,
-                          journeyQuota: quota
-                        }),
-                        'replace'
-                      )
+                {activeTab !== 'home' && (
+                  <Suspense
+                    fallback={
+                      <div className="space-y-6 pt-4">
+                        <ShimmerSkeleton className="h-10 w-1/3 rounded-xl" />
+                        <ShimmerSkeleton className="h-40 w-full rounded-2xl" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {[0, 1, 2].map((i) => (
+                            <ShimmerSkeleton key={i} className="h-36 rounded-2xl" />
+                          ))}
+                        </div>
+                      </div>
                     }
-                    onInspectTrain={handleInspectTrain}
-                    onInspectStation={handleInspectStation}
-                    onTrackTrain={handleTrackTrain}
-                  />
-                )}
-                {activeTab === 'trains' && (
-                  <TrainsRoutesView
-                    overview={overview}
-                    geoPoints={geoPoints}
-                    initialTrainNumber={targetTrainNumber}
-                    onTrainChange={(trainNumber) =>
-                      commitState((prev) => ({ ...prev, trainNumber }), 'replace')
-                    }
-                    onInspectStation={handleInspectStation}
-                    onTrackTrain={handleTrackTrain}
-                  />
-                )}
-                {activeTab === 'live' && (
-                  <LiveTrackerView
-                    initialTrainNumber={targetTrackTrainNumber}
-                    onInspectStation={handleInspectStation}
-                    onInspectTrain={handleInspectTrain}
-                  />
-                )}
-                {activeTab === 'stations' && (
-                  <StationsExplorerView
-                    overview={overview}
-                    geoPoints={geoPoints}
-                    initialStationCode={targetStationCode}
-                    onStationChange={(stationCode) =>
-                      commitState((prev) => ({ ...prev, stationCode: stationCode || 'CSMT' }), 'replace')
-                    }
-                    onInspectTrain={handleInspectTrain}
-                  />
-                )}
-                {activeTab === 'overview' && (
-                  <OverviewInventoryView
-                    overview={overview}
-                    onNavigateTab={(t) => navigateTo(t as NavTab)}
-                    onInspectStation={handleInspectStation}
-                  />
-                )}
-                {activeTab === 'quality' && (
-                  <QualityAuditView
-                    overview={overview}
-                    onInspectStation={handleInspectStation}
-                    onInspectTrain={handleInspectTrain}
-                  />
-                )}
-                {activeTab === 'exports' && <SchemaExportsView overview={overview} />}
-                {activeTab === 'docs' && <DeveloperDocsView overview={overview} />}
-                {activeTab === 'contact' && (
-                  <ContactLegalView
-                    initialSubTab={targetLegalTab}
-                    onSubTabChange={(legalTab) =>
-                      commitState((prev) => ({ ...prev, legalTab }), 'replace')
-                    }
-                  />
+                  >
+                    {activeTab === 'planner' && (
+                      <JourneyPlannerView
+                        overview={overview}
+                        initialSearch={targetJourney}
+                        onSearchExecuted={(from, to, daysAhead, quota) =>
+                          commitState(
+                            (prev) => ({
+                              ...prev,
+                              journeyFrom: from,
+                              journeyTo: to,
+                              journeyDays: daysAhead,
+                              journeyQuota: quota
+                            }),
+                            'replace'
+                          )
+                        }
+                        onInspectTrain={handleInspectTrain}
+                        onInspectStation={handleInspectStation}
+                        onTrackTrain={handleTrackTrain}
+                      />
+                    )}
+                    {activeTab === 'trains' && (
+                      <TrainsRoutesView
+                        overview={overview}
+                        geoPoints={geoPoints}
+                        initialTrainNumber={targetTrainNumber}
+                        onTrainChange={(trainNumber) =>
+                          commitState((prev) => ({ ...prev, trainNumber }), 'replace')
+                        }
+                        onInspectStation={handleInspectStation}
+                        onTrackTrain={handleTrackTrain}
+                      />
+                    )}
+                    {activeTab === 'live' && (
+                      <LiveTrackerView
+                        initialTrainNumber={targetTrackTrainNumber}
+                        onInspectStation={handleInspectStation}
+                        onInspectTrain={handleInspectTrain}
+                      />
+                    )}
+                    {activeTab === 'stations' && (
+                      <StationsExplorerView
+                        overview={overview}
+                        geoPoints={geoPoints}
+                        initialStationCode={targetStationCode}
+                        onStationChange={(stationCode) =>
+                          commitState((prev) => ({ ...prev, stationCode: stationCode || 'CSMT' }), 'replace')
+                        }
+                        onInspectTrain={handleInspectTrain}
+                      />
+                    )}
+                    {activeTab === 'overview' && (
+                      <OverviewInventoryView
+                        overview={overview}
+                        onNavigateTab={(t) => navigateTo(t as NavTab)}
+                        onInspectStation={handleInspectStation}
+                      />
+                    )}
+                    {activeTab === 'quality' && (
+                      <QualityAuditView
+                        overview={overview}
+                        onInspectStation={handleInspectStation}
+                        onInspectTrain={handleInspectTrain}
+                      />
+                    )}
+                    {activeTab === 'exports' && <SchemaExportsView overview={overview} />}
+                    {activeTab === 'docs' && <DeveloperDocsView overview={overview} />}
+                    {activeTab === 'contact' && (
+                      <ContactLegalView
+                        initialSubTab={targetLegalTab}
+                        onSubTabChange={(legalTab) =>
+                          commitState((prev) => ({ ...prev, legalTab }), 'replace')
+                        }
+                      />
+                    )}
+                  </Suspense>
                 )}
               </PageTransitionView>
             </AnimatePresence>

@@ -81,8 +81,9 @@ const DOC_SECTIONS: DocSection[] = [
 
 const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1', desc: 'API v1 root discovery and endpoint directory' },
+  { method: 'GET', path: '/api/v1/health', desc: 'API v1 health and readiness check with loaded dataset counts' },
   { method: 'GET', path: '/api/v1/stations', desc: 'Paginated stations (zone, division, state, geocoded, sort)' },
-  { method: 'GET', path: '/api/v1/stations/search?q=Mumbai', desc: 'Ranked search across station codes, names, and states' },
+  { method: 'GET', path: '/api/v1/stations/search?q=Mumbai', desc: 'Alias-aware ranked search across codes, names, legacy/new names, and states' },
   { method: 'GET', path: '/api/v1/stations/CSMT', desc: 'Station dossier, halting trains summary, and connected links' },
   { method: 'GET', path: '/api/v1/trains', desc: 'Paginated trains (type, zone, status, day, serviceType)' },
   { method: 'GET', path: '/api/v1/trains/search?q=Rajdhani', desc: 'Search trains by number, name, origin, or destination' },
@@ -94,6 +95,10 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/v1/manifest', desc: 'Machine-readable dataset manifest with SHA-256 checksums' },
   { method: 'GET', path: '/api/v1/quality', desc: `Automated internal consistency & GeoJSON validation report (${metrics.validation_checks_total} checks)` },
   { method: 'GET', path: '/api/v1/verification', desc: 'Independent live verification report (Wikidata CC0, GeoJSON PIP, 25 hubs, 118 routes)' },
+  { method: 'GET', path: '/api/v1/changes?since=2026-12-01', desc: 'Incremental Change Intelligence feed (added trains, repairs, renamings, audit logs)' },
+  { method: 'GET', path: '/api/v1/reconciliation?issue=missing_coords', desc: 'Proposal-only station reconciliation queue (zero auto-overwrites)' },
+  { method: 'GET', path: '/api/v1/topology', desc: 'ODbL 1.0 physical OSM track layer vs CC BY 4.0 timetable link graph analysis' },
+  { method: 'GET', path: '/api/v1/history?kind=all', desc: 'Retained historical trains (2,233) and official station renaming transitions' },
   { method: 'GET', path: '/api/v1/data-sources', desc: 'Source registry with provenance and license notes' },
   { method: 'GET', path: '/api/v1/openapi.yaml', desc: 'OpenAPI 3.1.0 machine-readable specification' },
   { method: 'GET', path: '/api/v1/datasets/:artifactId', desc: 'Direct allowlisted file download with X-Content-SHA256 header' }

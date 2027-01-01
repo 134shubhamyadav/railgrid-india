@@ -474,7 +474,7 @@ export const IndiaRailCanvasMap: React.FC<IndiaRailCanvasMapProps> = ({
         map.removeLayer(statesLayerRef.current);
       }
     };
-  }, [indiaStates, showStateBorders, showDistrictBorders, selectedState, routeStops]);
+  }, [indiaStates, showStateBorders, showDistrictBorders, selectedState, routeStops, basemap]);
 
   // 5. Render WGS84 Railway Stations on high-speed Canvas renderer
   useEffect(() => {

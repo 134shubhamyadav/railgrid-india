@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type NextFunction, type Router } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { loadStationAliasIndex, scoreAndFilterStations } from '../services/stationSearchService';
 
 export interface ApiV1Deps {
   stations: any[];
@@ -27,31 +28,7 @@ function resolveDatasetVersion(): string {
     : '2027.01.01';
 }
 function loadAliasRegistryByCode(): Map<string, any> {
-  const reg = loadJsonArtifact('datasets/registries/station_alias_registry.json');
-  const map = new Map<string, any>();
-  if (Array.isArray(reg?.aliases)) {
-    for (const entry of reg.aliases) {
-      if (entry.old_code) {
-        map.set(String(entry.old_code).toUpperCase(), { role: 'LEGACY_ALIAS', ...entry });
-      }
-      if (entry.canonical_code) {
-        const key = String(entry.canonical_code).toUpperCase();
-        const existing = map.get(key);
-        if (existing && Array.isArray(existing.legacy_codes)) {
-          existing.legacy_codes.push(entry.old_code);
-        } else {
-          map.set(key, {
-            role: 'CANONICAL_CODE',
-            canonical_code: entry.canonical_code,
-            legacy_codes: [entry.old_code],
-            effective_date: entry.effective_date ?? null,
-            source: entry.source ?? null
-          });
-        }
-      }
-    }
-  }
-  return map;
+  return loadStationAliasIndex().byCode;
 }
 const DAY_SHORT_TO_FULL: Record<string, string> = {
   mon: 'Monday',
@@ -335,6 +312,10 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
         manifest: '/api/v1/manifest',
         quality: '/api/v1/quality',
         verification: '/api/v1/verification',
+        changes: '/api/v1/changes?since=2026-12-01',
+        reconciliation: '/api/v1/reconciliation?issue=missing_coords',
+        topology: '/api/v1/topology',
+        history: '/api/v1/history?kind=all',
         data_sources: '/api/v1/data-sources',
         dataset_download: '/api/v1/datasets/:artifactId'
       }
@@ -404,22 +385,22 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
       return sendError(res, 400, 'INVALID_QUERY', 'Query parameter "q" is required and must be 1–80 characters.');
     }
     const limit = Math.min(50, Math.max(1, parseInt(String(req.query.limit || '20'), 10) || 20));
-    const qLower = q.toLowerCase();
+    const aliasIndex = loadStationAliasIndex(rootDir);
 
-    const matches = deps.stations
-      .filter(
-        (s) =>
-          String(s.station_code).toLowerCase().includes(qLower) ||
-          String(s.station_name).toLowerCase().includes(qLower) ||
-          (s.state && String(s.state).toLowerCase().includes(qLower))
-      )
-      .sort((a, b) => {
-        const aExact = String(a.station_code).toLowerCase() === qLower ? 2 : String(a.station_code).toLowerCase().startsWith(qLower) ? 1 : 0;
-        const bExact = String(b.station_code).toLowerCase() === qLower ? 2 : String(b.station_code).toLowerCase().startsWith(qLower) ? 1 : 0;
-        if (aExact !== bExact) return bExact - aExact;
-        return (b.scheduled_train_count || 0) - (a.scheduled_train_count || 0);
-      })
-      .slice(0, limit);
+    const matches = scoreAndFilterStations(deps.stations, q, {
+      includeAddress: false,
+      sortBy: 'trains',
+      rootDir
+    })
+      .slice(0, limit)
+      .map(({ station, matched_alias }) => {
+        const altNames = aliasIndex.alternateNamesByCode.get(String(station.station_code).toUpperCase());
+        return {
+          ...station,
+          ...(matched_alias ? { matched_alias } : {}),
+          ...(altNames && altNames.length ? { alternate_names: altNames } : {})
+        };
+      });
 
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
     return res.json({
@@ -479,7 +460,8 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
       .slice(0, 30);
 
     const rename = deps.verifiedRenamings.find((r) => r.old_code === code || r.new_code === code) || null;
-    const aliasInfo = aliasRegistryByCode.get(code) || null;
+    const aliasInfo = loadStationAliasIndex(rootDir).byCode.get(code) || aliasRegistryByCode.get(code) || null;
+    const alternateNames = loadStationAliasIndex(rootDir).alternateNamesByCode.get(code) || [];
 
     res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     return res.json({
@@ -488,6 +470,7 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
         ...st,
         passenger_boarding_eligible: deps.isPassengerBoardingStation(code),
         code_aliases: aliases,
+        alternate_names: alternateNames,
         alias_info: aliasInfo,
         rename_history: rename,
         halting_train_count: haltingTrains.length,
@@ -829,6 +812,212 @@ export function createApiV1Router(deps: ApiV1Deps): Router {
     }
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.json({ api_version: API_VERSION, data: verification });
+  });
+
+  // 12c. GET /api/v1/changes (Incremental Change Intelligence feed)
+  router.get('/changes', (req, res) => {
+    const feed = loadJsonArtifact('datasets/quality-reports/changelog-feed.json');
+    if (!feed || !Array.isArray(feed.events)) {
+      return sendError(
+        res,
+        503,
+        'CHANGES_FEED_UNAVAILABLE',
+        'Change intelligence feed has not been generated yet. Run node scripts/build_railgrid_intelligence.mjs.'
+      );
+    }
+    const since = String(req.query.since || '').trim();
+    const category = String(req.query.category || '').trim().toUpperCase();
+    const entityType = String(req.query.entityType || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const { page, limit } = parsePagination(req, 50, 200);
+
+    if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+      return sendError(res, 400, 'INVALID_DATE', 'Query parameter "since" must use YYYY-MM-DD format.');
+    }
+
+    let events = feed.events as any[];
+    if (since) events = events.filter((e) => String(e.detected_at || '') >= since);
+    if (category) events = events.filter((e) => String(e.category || '').toUpperCase() === category);
+    if (entityType) events = events.filter((e) => String(e.entity_type || '').toLowerCase() === entityType);
+    if (q) {
+      events = events.filter(
+        (e) =>
+          String(e.entity_id || '').toLowerCase().includes(q) ||
+          String(e.rationale || '').toLowerCase().includes(q) ||
+          String(e.new_value || '').toLowerCase().includes(q) ||
+          String(e.previous_value || '').toLowerCase().includes(q)
+      );
+    }
+
+    const paged = paginate(events, page, limit);
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
+    return res.json({
+      api_version: API_VERSION,
+      dataset_version: feed.dataset_version || DATASET_VERSION,
+      snapshot_window: feed.snapshot_window || null,
+      summary: feed.summary || null,
+      filters: { since: since || null, category: category || null, entity_type: entityType || null, q: q || null },
+      ...paged
+    });
+  });
+
+  // 12d. GET /api/v1/reconciliation (Proposal-only station reconciliation queue)
+  router.get('/reconciliation', (req, res) => {
+    const report = loadJsonArtifact('datasets/quality-reports/station-reconciliation.json');
+    if (!report || !Array.isArray(report.proposals)) {
+      return sendError(
+        res,
+        503,
+        'RECONCILIATION_UNAVAILABLE',
+        'Station reconciliation report has not been generated yet. Run node scripts/build_railgrid_intelligence.mjs.'
+      );
+    }
+    const issue = String(req.query.issue || '').trim().toLowerCase();
+    const confidence = String(req.query.confidence || '').trim().toUpperCase();
+    const zone = String(req.query.zone || '').trim().toUpperCase();
+    const state = String(req.query.state || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const { page, limit } = parsePagination(req, 50, 200);
+
+    const allowedIssues = new Set(['missing_coords', 'missing_zone', 'missing_division', 'missing_state', 'coord_outlier']);
+    if (issue && !allowedIssues.has(issue)) {
+      return sendError(
+        res,
+        400,
+        'INVALID_ISSUE',
+        'Query parameter "issue" must be one of missing_coords, missing_zone, missing_division, missing_state, coord_outlier.'
+      );
+    }
+
+    let proposals = report.proposals as any[];
+    if (issue) proposals = proposals.filter((p) => String(p.issue || '').toLowerCase() === issue);
+    if (confidence) proposals = proposals.filter((p) => String(p.confidence || '').toUpperCase() === confidence);
+    if (zone) proposals = proposals.filter((p) => String(p.evidence?.zone || '').toUpperCase() === zone);
+    if (state) proposals = proposals.filter((p) => String(p.evidence?.state || '').toLowerCase() === state);
+    if (q) {
+      proposals = proposals.filter(
+        (p) =>
+          String(p.station_code || '').toLowerCase().includes(q) ||
+          String(p.station_name || '').toLowerCase().includes(q)
+      );
+    }
+
+    const paged = paginate(proposals, page, limit);
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.json({
+      api_version: API_VERSION,
+      dataset_version: report.dataset_version || DATASET_VERSION,
+      policy: report.policy || 'PROPOSAL_ONLY',
+      summary: report.summary || null,
+      ...paged
+    });
+  });
+
+  // 12e. GET /api/v1/topology (Physical OSM track layer vs timetable link layer analysis)
+  router.get('/topology', (_req, res) => {
+    const topology = loadJsonArtifact('datasets/quality-reports/network-topology.json');
+    if (!topology) {
+      return sendError(
+        res,
+        503,
+        'TOPOLOGY_UNAVAILABLE',
+        'Network topology report has not been generated yet. Run node scripts/build_railgrid_intelligence.mjs.'
+      );
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.json({ api_version: API_VERSION, data: topology });
+  });
+
+  // 12f. GET /api/v1/history (Historical trains + official station renamings explorer)
+  router.get('/history', (req, res) => {
+    const kind = String(req.query.kind || 'all').trim().toLowerCase();
+    const zone = String(req.query.zone || '').trim().toUpperCase();
+    const type = String(req.query.type || '').trim().toUpperCase();
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const { page, limit } = parsePagination(req, 50, 200);
+
+    if (kind !== 'all' && kind !== 'trains' && kind !== 'renamings') {
+      return sendError(res, 400, 'INVALID_KIND', 'Query parameter "kind" must be "all", "trains", or "renamings".');
+    }
+
+    let historicalTrains = deps.trains.filter((t) => String(t.train_status || '').toUpperCase() === 'HISTORICAL');
+    const byZone: Record<string, number> = {};
+    const byType: Record<string, number> = {};
+    for (const t of historicalTrains) {
+      const z = t.zone_code || 'UNKNOWN';
+      const tp = t.train_type || 'UNKNOWN';
+      byZone[z] = (byZone[z] || 0) + 1;
+      byType[tp] = (byType[tp] || 0) + 1;
+    }
+
+    if (zone) historicalTrains = historicalTrains.filter((t) => String(t.zone_code || '').toUpperCase() === zone);
+    if (type) historicalTrains = historicalTrains.filter((t) => String(t.train_type || '').toUpperCase() === type);
+    if (q) {
+      historicalTrains = historicalTrains.filter(
+        (t) =>
+          String(t.train_number || '').toLowerCase().includes(q) ||
+          String(t.train_name || '').toLowerCase().includes(q) ||
+          String(t.origin_code || '').toLowerCase().includes(q) ||
+          String(t.destination_code || '').toLowerCase().includes(q)
+      );
+    }
+
+    let renamings = deps.verifiedRenamings || [];
+    if (q) {
+      renamings = renamings.filter(
+        (r) =>
+          String(r.old_code || '').toLowerCase().includes(q) ||
+          String(r.new_code || '').toLowerCase().includes(q) ||
+          String(r.old_name || '').toLowerCase().includes(q) ||
+          String(r.new_name || '').toLowerCase().includes(q)
+      );
+    }
+
+    const totalHistoricalAll = deps.trains.filter((t) => String(t.train_status || '').toUpperCase() === 'HISTORICAL').length;
+    const summary = {
+      historical_trains_total: totalHistoricalAll,
+      station_renamings_total: (deps.verifiedRenamings || []).length,
+      by_zone: byZone,
+      by_type: byType
+    };
+
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    if (kind === 'renamings') {
+      return res.json({
+        api_version: API_VERSION,
+        dataset_version: DATASET_VERSION,
+        kind,
+        summary,
+        ...paginate(renamings, page, limit)
+      });
+    }
+
+    const pagedTrains = paginate(
+      historicalTrains.map((t) => ({
+        train_number: t.train_number,
+        train_name: t.train_name,
+        train_type: t.train_type,
+        service_type: t.service_type,
+        train_status: t.train_status,
+        zone_code: t.zone_code ?? null,
+        origin_code: t.origin_code,
+        destination_code: t.destination_code,
+        stop_count: t.stop_count ?? 0,
+        total_distance_km: t.total_distance_km ?? null,
+        validity_status: t.validity_status ?? null,
+        route_endpoint: `/api/v1/trains/${t.train_number}/route`
+      })),
+      page,
+      limit
+    );
+
+    return res.json({
+      api_version: API_VERSION,
+      dataset_version: DATASET_VERSION,
+      kind,
+      summary,
+      ...(kind === 'trains' ? pagedTrains : { ...pagedTrains, station_renamings: renamings })
+    });
   });
 
   // 13. GET /api/v1/data-sources

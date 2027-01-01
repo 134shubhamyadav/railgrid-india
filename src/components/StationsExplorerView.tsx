@@ -224,7 +224,7 @@ export const StationsExplorerView: React.FC<StationsExplorerViewProps> = ({
           </h1>
           <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 max-w-3xl leading-relaxed">
             Inspect {overview.quality_report.stations.normalized_count.toLocaleString()} normalized railway stations,
-            WGS84 coordinate precision flags, scheduled platform activity profiles, and Haversine proximity clusters.
+            WGS84 coordinate precision flags, scheduled station activity profiles, and Haversine proximity clusters.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">

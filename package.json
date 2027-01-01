@@ -49,6 +49,7 @@
     "enrich:stations": "node scripts/enrich_wikidata_and_pip.mjs",
     "enrich:osm": "node scripts/enrich_osm_and_tracks.mjs",
     "audit:independent": "node scripts/independent_verification_audit.mjs",
+    "build:intelligence": "node scripts/build_railgrid_intelligence.mjs",
     "smoke:prod": "node scripts/smoke_test_deployment.mjs",
     "bench:api": "node scripts/benchmark_api.mjs",
     "test": "node --import tsx --test tests/*.test.mjs packages/sdk/test/*.test.mjs",

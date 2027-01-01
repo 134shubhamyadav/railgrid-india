@@ -97,7 +97,7 @@ export const MotionShowcaseSection: React.FC<MotionShowcaseSectionProps> = ({
       id: 'activity',
       num: '03',
       label: 'Platform Pulse',
-      title: '24-Hour Scheduled Platform Activity Index',
+      title: '24-Hour Scheduled Station Activity Index',
       subtitle: 'Hourly halting volume, dwell load & turnaround windows',
       description:
         'Inspect hour-by-hour IST arrivals, scheduled dwell load scores, and quieter off-peak windows computed from published timetables.',

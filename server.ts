@@ -23,6 +23,7 @@ import {
   type SuburbanIngestionReport
 } from './server/services/suburbanIngestionService.js';
 import { NoticeVerificationService } from './server/services/noticeVerificationService.js';
+import { loadStationAliasIndex, scoreAndFilterStations } from './server/services/stationSearchService.js';
 import { sqliteRailStore, type SqliteEngineSummary } from './server/services/sqliteRailStore.js';
 import {
   computeTrainFareForecast,
@@ -417,29 +418,12 @@ for (const sec of sections) {
   sectionsByStation.get(v)!.push({ neighbor: u, combined_trains: sec.combined_trains, sample_trains: sec.sample_trains });
 }
 
-// Modern <-> legacy station code alias helper (transparent, never conflates records)
-const CODE_ALIASES: Record<string, string[]> = {
-  DDU: ['DDU', 'MGS'],
-  MGS: ['MGS', 'DDU'],
-  PRYJ: ['PRYJ', 'ALD'],
-  ALD: ['ALD', 'PRYJ'],
-  VGLJ: ['VGLJ', 'JHS'],
-  JHS: ['JHS', 'VGLJ'],
-  RKMP: ['RKMP', 'HBJ'],
-  HBJ: ['HBJ', 'RKMP'],
-  MMCT: ['MMCT', 'BCT'],
-  BCT: ['BCT', 'MMCT'],
-  CSMT: ['CSMT', 'CSTM'],
-  CSTM: ['CSTM', 'CSMT'],
-  PBHD: ['PBHD', 'EPR'],
-  EPR: ['EPR', 'PBHD'],
-  AYC: ['AYC', 'FD'],
-  FD: ['FD', 'AYC']
-};
+// Modern <-> legacy station code alias helper loaded from datasets/registries/station_alias_registry.json
+const stationAliasIndex = loadStationAliasIndex();
 
 function expandStationAliases(code: string): string[] {
   const up = code.toUpperCase().trim();
-  return CODE_ALIASES[up] || [up];
+  return stationAliasIndex.codeAliasesMap.get(up) || [up];
 }
 
 function timeToMinutes(hhmm: string | null): number | null {
@@ -829,12 +813,14 @@ function registerApiRoutes() {
 
   // 2. Paginated & Filterable Station Master
   app.get('/api/stations', (req, res) => {
-    const q = String(req.query.q || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim();
     const zone = String(req.query.zone || '').trim();
     const state = String(req.query.state || '').trim();
     const coordStatus = String(req.query.coordStatus || '').trim();
     const stationType = String(req.query.stationType || '').trim();
-    const sortBy = String(req.query.sortBy || 'trains');
+    const sortByRaw = String(req.query.sortBy || 'trains');
+    const sortBy: 'trains' | 'name' | 'code' =
+      sortByRaw === 'name' ? 'name' : sortByRaw === 'code' ? 'code' : 'trains';
     const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
     const limit = Math.min(200, Math.max(10, parseInt(String(req.query.limit || '50'), 10) || 50));
 
@@ -843,29 +829,30 @@ function registerApiRoutes() {
     if (state) filtered = filtered.filter((s) => s.state === state);
     if (coordStatus) filtered = filtered.filter((s) => s.coordinate_status === coordStatus);
     if (stationType) filtered = filtered.filter((s) => s.station_type === stationType);
+
+    let sortedItems: any[];
     if (q) {
-      filtered = filtered.filter(
-        (s) =>
-          s.station_code.toLowerCase().includes(q) ||
-          s.station_name.toLowerCase().includes(q) ||
-          (s.state && s.state.toLowerCase().includes(q)) ||
-          (s.address && s.address.toLowerCase().includes(q))
-      );
+      sortedItems = scoreAndFilterStations(filtered, q, {
+        includeAddress: true,
+        sortBy
+      }).map(({ station, matched_alias }) => {
+        const altNames = stationAliasIndex.alternateNamesByCode.get(String(station.station_code).toUpperCase());
+        return {
+          ...station,
+          ...(matched_alias ? { matched_alias } : {}),
+          ...(altNames && altNames.length ? { alternate_names: altNames } : {})
+        };
+      });
+    } else {
+      sortedItems = [...filtered].sort((a, b) => {
+        if (sortBy === 'name') return a.station_name.localeCompare(b.station_name);
+        if (sortBy === 'code') return a.station_code.localeCompare(b.station_code);
+        return b.scheduled_train_count - a.scheduled_train_count;
+      });
     }
 
-    const sorted = [...filtered].sort((a, b) => {
-      if (q) {
-        const aExact = a.station_code.toLowerCase() === q ? 1 : 0;
-        const bExact = b.station_code.toLowerCase() === q ? 1 : 0;
-        if (aExact !== bExact) return bExact - aExact;
-      }
-      if (sortBy === 'name') return a.station_name.localeCompare(b.station_name);
-      if (sortBy === 'code') return a.station_code.localeCompare(b.station_code);
-      return b.scheduled_train_count - a.scheduled_train_count;
-    });
-
-    const total = sorted.length;
-    const items = sorted.slice((page - 1) * limit, page * limit);
+    const total = sortedItems.length;
+    const items = sortedItems.slice((page - 1) * limit, page * limit);
     res.json({ total, page, limit, totalPages: Math.ceil(total / limit), items });
   });
 
@@ -1405,6 +1392,13 @@ function registerApiRoutes() {
     }
     if (fromCode === toCode) {
       return res.status(400).json({ error: 'Origin and destination station codes must differ.' });
+    }
+    if (!stationByCode.has(fromCode) || !stationByCode.has(toCode)) {
+      const missing = !stationByCode.has(fromCode) ? fromCode : toCode;
+      return res.status(404).json({
+        error: `Station "${missing}" does not exist in RailGrid India.`,
+        code: 'STATION_NOT_FOUND'
+      });
     }
 
     const fromAliases = expandStationAliases(fromCode);

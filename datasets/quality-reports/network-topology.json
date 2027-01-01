@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2027.01.01",
+  "generated_at": "2027-01-01T07:19:37.883Z",
+  "separation_policy": "RailGrid strictly separates ODbL 1.0 physical OpenStreetMap track centerlines from CC BY 4.0 timetable-reconstructed station links. These layers are NOT interchangeable.",
+  "physical_track_layer": {
+    "license": "ODbL 1.0",
+    "source": "OpenStreetMap railway=rail (4-quadrant India bounding-box query)",
+    "physical_track_verified": true,
+    "polygon_clipped_to_india_border": false,
+    "polygon_clipping_note": "Extracted via 4-quadrant bounding-box queries; border-adjacent segments may slightly exceed India administrative polygons until polygon clipping is applied.",
+    "segment_count": 44807,
+    "total_vertices": 100189,
+    "approx_cumulative_track_km": 98166,
+    "attribute_coverage": {
+      "gauge_populated_pct": 99.6,
+      "electrified_populated_pct": 97.8,
+      "usage_populated_pct": 100,
+      "name_populated_pct": 33.8
+    },
+    "gauge_breakdown": {
+      "1000": 39,
+      "1435": 24,
+      "1676": 44544,
+      "UNSPECIFIED": 197,
+      "610;1676": 3
+    },
+    "electrified_breakdown": {
+      "contact_line": 42988,
+      "UNSPECIFIED": 985,
+      "no": 707,
+      "yes": 10,
+      "rail": 36,
+      "construction": 81
+    },
+    "usage_breakdown": {
+      "main": 44807
+    }
+  },
+  "timetable_link_layer": {
+    "license": "CC BY 4.0",
+    "source": "Reconstructed from consecutive scheduled passenger halts in routes.json.gz",
+    "physical_track_verified": false,
+    "undirected_section_count": 18558,
+    "total_straight_line_km": 588870,
+    "section_classification": {
+      "TIMETABLE_ADJACENT_SHORT_HOP": 15038,
+      "TIMETABLE_EXPRESS_HOP": 3520
+    },
+    "station_degree_distribution": {
+      "0_isolated": 812,
+      "1_terminal_or_spur": 115,
+      "2_through_station": 4147,
+      "3_to_4_junction": 2541,
+      "5_plus_major_hub": 2300
+    },
+    "top_junction_hubs": [
+      {
+        "station_code": "BZA",
+        "station_name": "VIJAYAWADA JN",
+        "railway_zone_code": "SCoR",
+        "state": "Andhra Pradesh",
+        "adjacent_section_count": 46,
+        "combined_edge_train_volume": 1297
+      },
+      {
+        "station_code": "CNB",
+        "station_name": "KANPUR CENTRAL",
+        "railway_zone_code": "NCR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 45,
+        "combined_edge_train_volume": 1090
+      },
+      {
+        "station_code": "BSB",
+        "station_name": "VARANASI JN",
+        "railway_zone_code": "NR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 44,
+        "combined_edge_train_volume": 802
+      },
+      {
+        "station_code": "NDLS",
+        "station_name": "NEW DELHI",
+        "railway_zone_code": "NR",
+        "state": "Delhi",
+        "adjacent_section_count": 42,
+        "combined_edge_train_volume": 611
+      },
+      {
+        "station_code": "DDU",
+        "station_name": "Pt. Deen Dayal Upadhyaya Junction",
+        "railway_zone_code": "ECR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 38,
+        "combined_edge_train_volume": 1270
+      },
+      {
+        "station_code": "BRC",
+        "station_name": "VADODARA JN",
+        "railway_zone_code": "WR",
+        "state": "Gujarat",
+        "adjacent_section_count": 38,
+        "combined_edge_train_volume": 1223
+      },
+      {
+        "station_code": "PRYJ",
+        "station_name": "Prayagraj Junction",
+        "railway_zone_code": "NCR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 37,
+        "combined_edge_train_volume": 753
+      },
+      {
+        "station_code": "BSL",
+        "station_name": "BHUSAVAL JN",
+        "railway_zone_code": "CR",
+        "state": "Maharashtra",
+        "adjacent_section_count": 35,
+        "combined_edge_train_volume": 1241
+      },
+      {
+        "station_code": "MB",
+        "station_name": "MORADABAD",
+        "railway_zone_code": "NR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 34,
+        "combined_edge_train_volume": 903
+      },
+      {
+        "station_code": "LKO",
+        "station_name": "LUCKNOW",
+        "railway_zone_code": "NR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 34,
+        "combined_edge_train_volume": 799
+      },
+      {
+        "station_code": "UMB",
+        "station_name": "AMBALA CANT JN",
+        "railway_zone_code": "NR",
+        "state": "Haryana",
+        "adjacent_section_count": 34,
+        "combined_edge_train_volume": 786
+      },
+      {
+        "station_code": "PNBE",
+        "station_name": "PATNA JN",
+        "railway_zone_code": "ECR",
+        "state": "Bihar",
+        "adjacent_section_count": 34,
+        "combined_edge_train_volume": 754
+      },
+      {
+        "station_code": "NGP",
+        "station_name": "NAGPUR",
+        "railway_zone_code": "CR",
+        "state": "Maharashtra",
+        "adjacent_section_count": 33,
+        "combined_edge_train_volume": 776
+      },
+      {
+        "station_code": "GKP",
+        "station_name": "GORAKHPUR JN",
+        "railway_zone_code": "NER",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 33,
+        "combined_edge_train_volume": 752
+      },
+      {
+        "station_code": "SC",
+        "station_name": "SECUNDERABAD JN",
+        "railway_zone_code": "SCR",
+        "state": "Telangana",
+        "adjacent_section_count": 33,
+        "combined_edge_train_volume": 651
+      },
+      {
+        "station_code": "AGC",
+        "station_name": "AGRA CANTT",
+        "railway_zone_code": "NCR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 33,
+        "combined_edge_train_volume": 549
+      },
+      {
+        "station_code": "VGLJ",
+        "station_name": "Virangana Lakshmibai Jhansi Junction",
+        "railway_zone_code": "NCR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 32,
+        "combined_edge_train_volume": 765
+      },
+      {
+        "station_code": "BJU",
+        "station_name": "BARAUNI JN",
+        "railway_zone_code": "ECR",
+        "state": "Bihar",
+        "adjacent_section_count": 32,
+        "combined_edge_train_volume": 731
+      },
+      {
+        "station_code": "PNVL",
+        "station_name": "PANVEL",
+        "railway_zone_code": "CR",
+        "state": "Maharashtra",
+        "adjacent_section_count": 32,
+        "combined_edge_train_volume": 728
+      },
+      {
+        "station_code": "DLI",
+        "station_name": "OLD DELHI",
+        "railway_zone_code": "NR",
+        "state": "Delhi",
+        "adjacent_section_count": 32,
+        "combined_edge_train_volume": 499
+      },
+      {
+        "station_code": "HWH",
+        "station_name": "HOWRAH JN",
+        "railway_zone_code": "ER",
+        "state": "West Bengal",
+        "adjacent_section_count": 31,
+        "combined_edge_train_volume": 878
+      },
+      {
+        "station_code": "KGP",
+        "station_name": "KHARAGPUR JN",
+        "railway_zone_code": "SER",
+        "state": "West Bengal",
+        "adjacent_section_count": 31,
+        "combined_edge_train_volume": 866
+      },
+      {
+        "station_code": "KPD",
+        "station_name": "KATPADI JN",
+        "railway_zone_code": "SR",
+        "state": "Tamil Nadu",
+        "adjacent_section_count": 31,
+        "combined_edge_train_volume": 824
+      },
+      {
+        "station_code": "KOTA",
+        "station_name": "KOTA JN",
+        "railway_zone_code": "WCR",
+        "state": "Rajasthan",
+        "adjacent_section_count": 31,
+        "combined_edge_train_volume": 648
+      },
+      {
+        "station_code": "GAYA",
+        "station_name": "GAYA JN",
+        "railway_zone_code": "ECR",
+        "state": "Bihar",
+        "adjacent_section_count": 31,
+        "combined_edge_train_volume": 505
+      },
+      {
+        "station_code": "ET",
+        "station_name": "ITARSI JN",
+        "railway_zone_code": "WCR",
+        "state": "Madhya Pradesh",
+        "adjacent_section_count": 30,
+        "combined_edge_train_volume": 1358
+      },
+      {
+        "station_code": "ADI",
+        "station_name": "AHMEDABAD JN",
+        "railway_zone_code": "WR",
+        "state": "Gujarat",
+        "adjacent_section_count": 30,
+        "combined_edge_train_volume": 693
+      },
+      {
+        "station_code": "GWL",
+        "station_name": "GWALIOR JN",
+        "railway_zone_code": "NCR",
+        "state": "Madhya Pradesh",
+        "adjacent_section_count": 30,
+        "combined_edge_train_volume": 564
+      },
+      {
+        "station_code": "ST",
+        "station_name": "SURAT",
+        "railway_zone_code": "WR",
+        "state": "Gujarat",
+        "adjacent_section_count": 29,
+        "combined_edge_train_volume": 1126
+      },
+      {
+        "station_code": "GZB",
+        "station_name": "GHAZIABAD",
+        "railway_zone_code": "NR",
+        "state": "Uttar Pradesh",
+        "adjacent_section_count": 29,
+        "combined_edge_train_volume": 877
+      }
+    ]
+  },
+  "planned_topology_upgrades": [
+    "Clip OSM bounding-box geometries cleanly to india_states.geojson polygons",
+    "Snap scheduled station nodes to physical OSM track junctions with explicit distance tolerance",
+    "Preserve multi-track corridor cardinality and directionality separate from timetable OD pairs"
+  ]
+}

@@ -311,7 +311,7 @@ function main() {
   const stationByCode = new Map(stations.map((s) => [s.station_code.toUpperCase(), s]));
   let stationsAdded = 0;
   let stationsCoordsFilled = 0;
-  let stationsZoneFilled = 0;
+  const stationsZoneFilled = 0;
   let stationsDivFilled = 0;
 
   function ensureStation(code, name, zone, div, lat, lng) {

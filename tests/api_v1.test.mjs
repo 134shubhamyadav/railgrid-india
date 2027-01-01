@@ -91,6 +91,84 @@ test('GET /api/v1/stations/search and /api/v1/stations/:code handle valid & inva
   assert.equal((await notFound.json()).error.code, 'STATION_NOT_FOUND');
 });
 
+test('GET /api/v1/stations/search reads both old and new codes and names from station_alias_registry.json', async () => {
+  const cases = [
+    { q: 'Mughalsarai', expectTop: 'DDU', mustInclude: ['DDU', 'MGS'] },
+    { q: 'Mughal Sarai', expectTop: 'DDU', mustInclude: ['DDU', 'MGS'] },
+    { q: 'MGS', expectTop: 'MGS', mustInclude: ['MGS', 'DDU'] },
+    { q: 'DDU', expectTop: 'DDU', mustInclude: ['DDU', 'MGS'] },
+    { q: 'Bengaluru', expectTop: 'SBC', mustInclude: ['SBC', 'SMVB', 'BNC', 'BNCE'] },
+    { q: 'Bangalore', expectTop: 'SBC', mustInclude: ['SBC', 'SMVB', 'BNC', 'BNCE'] },
+    { q: 'KSR Bengaluru', expectTop: 'SBC', mustInclude: ['SBC'] },
+    { q: 'Allahabad', expectTop: 'PRYJ', mustInclude: ['PRYJ', 'ALD'] },
+    { q: 'Prayagraj', expectTop: 'PRYJ', mustInclude: ['PRYJ', 'ALD'] },
+    { q: 'Manduadih', expectTop: 'BNRS', mustInclude: ['BNRS', 'MUV', 'BSBS'] },
+    { q: 'Banaras', expectTop: 'BNRS', mustInclude: ['BNRS', 'MUV', 'BSBS'] },
+    { q: 'Osmanabad', expectTop: 'DRSV', mustInclude: ['DRSV', 'UMD'] },
+    { q: 'Dharashiv', expectTop: 'DRSV', mustInclude: ['DRSV', 'UMD'] },
+    { q: 'Pratapgarh', expectTop: 'MBDP', mustInclude: ['MBDP', 'PBH'] },
+    { q: 'Aurangabad', expectTop: 'CPSN', mustInclude: ['CPSN', 'AWB'] },
+    { q: 'Chhatrapati Sambhajinagar', expectTop: 'CPSN', mustInclude: ['CPSN', 'AWB'] },
+    { q: 'Habibganj', expectTop: 'RKMP', mustInclude: ['RKMP', 'HBJ'] },
+    { q: 'Rani Kamalapati', expectTop: 'RKMP', mustInclude: ['RKMP', 'HBJ'] },
+    { q: 'Hoshangabad', expectTop: 'NDPM', mustInclude: ['NDPM', 'HBD'] },
+    { q: 'Narmadapuram', expectTop: 'NDPM', mustInclude: ['NDPM', 'HBD'] },
+    { q: 'Gulbarga', expectTop: 'KLBG', mustInclude: ['KLBG', 'GR'] },
+    { q: 'Kalaburagi', expectTop: 'KLBG', mustInclude: ['KLBG', 'GR'] },
+    { q: 'Thrissur', expectTop: 'TCR', mustInclude: ['TCR'] },
+    { q: 'Trichur', expectTop: 'TCR', mustInclude: ['TCR'] },
+    { q: 'Ahmednagar', expectTop: 'ANG', mustInclude: ['ANG'] },
+    { q: 'Gurugram', expectTop: 'GGN', mustInclude: ['GGN'] },
+    { q: 'Elphinstone Road', expectTop: 'PBHD', mustInclude: ['PBHD', 'EPR'] },
+    { q: 'Thiruvananthapuram', expectTop: 'TVC', mustInclude: ['TVC', 'TVCN'] },
+    { q: 'Kochuveli', expectTop: 'TVCN', mustInclude: ['TVCN', 'KCVL'] },
+    { q: 'Ooty', expectTop: 'UAM', mustInclude: ['UAM'] }
+  ];
+
+  for (const tc of cases) {
+    const res = await fetch(`${baseUrl}/api/v1/stations/search?q=${encodeURIComponent(tc.q)}&limit=10`);
+    assert.equal(res.status, 200, `Query failed for "${tc.q}"`);
+    const body = await res.json();
+    const codes = body.data.map((s) => s.station_code);
+    assert.equal(codes[0], tc.expectTop, `Expected top match "${tc.expectTop}" for "${tc.q}", got: ${codes.slice(0, 5).join(', ')}`);
+    for (const must of tc.mustInclude) {
+      assert.ok(codes.includes(must), `Expected "${must}" in results for "${tc.q}", got: ${codes.join(', ')}`);
+    }
+  }
+
+  // Punctuation-only queries must NOT match every station via empty normalized substring
+  const punctRes = await fetch(`${baseUrl}/api/v1/stations/search?q=${encodeURIComponent('!@#$%^&*()')}&limit=10`);
+  assert.equal(punctRes.status, 200);
+  const punctBody = await punctRes.json();
+  assert.equal(punctBody.count, 0);
+
+  // Physically co-located Banaras codes (MUV/BSBS/BNRS) must return the active trains on BNRS
+  for (const banarasCode of ['MUV', 'BSBS', 'BNRS']) {
+    const routeRes = await fetch(`${baseUrl}/api/v1/routes?from=${banarasCode}&to=NDLS`);
+    assert.equal(routeRes.status, 200);
+    const routeBody = await routeRes.json();
+    assert.ok(routeBody.count >= 4, `Expected >=4 direct trains from ${banarasCode} to NDLS, got ${routeBody.count}`);
+  }
+
+  // Physically co-located renamed pairs expose symmetric code_aliases while keeping BYPL != SMVB separate
+  for (const [legacy, modern] of [['HBD', 'NDPM'], ['GR', 'KLBG'], ['KCVL', 'TVCN']]) {
+    const stRes = await fetch(`${baseUrl}/api/v1/stations/${legacy}`);
+    assert.equal(stRes.status, 200);
+    const stBody = await stRes.json();
+    assert.ok(stBody.data.code_aliases.includes(modern), `Expected ${legacy} code_aliases to include ${modern}`);
+  }
+  const byplRes = await fetch(`${baseUrl}/api/v1/stations/BYPL`);
+  assert.equal(byplRes.status, 200);
+  const byplBody = await byplRes.json();
+  assert.ok(!byplBody.data.code_aliases.includes('SMVB'), 'BYPL must stay strictly separate from SMVB');
+
+  // Unknown station codes on /api/journey/search must return 404 STATION_NOT_FOUND (not empty 200)
+  const badJourneyRes = await fetch(`${baseUrl}/api/journey/search?from=ZZZZ&to=NDLS`);
+  assert.equal(badJourneyRes.status, 404);
+  const badJourneyBody = await badJourneyRes.json();
+  assert.equal(badJourneyBody.code, 'STATION_NOT_FOUND');
+});
+
 test('GET /api/v1/trains, /trains/:number, and /trains/:number/route return valid structured schedules', async () => {
   const listRes = await fetch(`${baseUrl}/api/v1/trains?status=ACTIVE&day=Mon&limit=5`);
   assert.equal(listRes.status, 200);

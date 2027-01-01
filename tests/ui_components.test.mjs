@@ -9,6 +9,7 @@ const { ContactLegalView } = await import('../src/components/ContactLegalView.ts
 const { parseUrlState, buildUrlSearch } = await import('../src/hooks/useUrlNavigation.ts');
 const { ObsidianMapZoomHud, ObsidianMapLayerButton } = await import('../src/components/ObsidianMapHud.tsx');
 const { StationAutocompleteInput } = await import('../src/components/StationAutocompleteInput.tsx');
+const { RailGridWalkthroughVideo } = await import('../src/components/RailGridWalkthroughVideo.tsx');
 
 test('StationCongestionCard renders congestion index, tier badge, IST peak/quiet windows, and 24h bars', () => {
   const hourlyBins = Array.from({ length: 24 }, (_, hour) => ({
@@ -46,7 +47,7 @@ test('StationCongestionCard renders congestion index, tier badge, IST peak/quiet
 
   assert.match(html, /CSMT/);
   assert.match(html, /84/);
-  assert.match(html, /Scheduled Platform Activity Index/);
+  assert.match(html, /Scheduled Station Activity Index/);
   assert.match(html, /Severe Scheduled Activity/);
   assert.match(html, /09:00–10:00 IST/);
   assert.match(html, /03:00–04:00 IST/);
@@ -171,4 +172,12 @@ test('ObsidianMapHud and StationAutocompleteInput render accessible HUD and comb
   assert.match(comboHtml, /role="combobox"/);
   assert.match(comboHtml, /aria-autocomplete="list"/);
   assert.match(comboHtml, /aria-controls="from-station-listbox"/);
+});
+
+test('RailGridWalkthroughVideo renders fast click-to-play facade without eager YouTube iframe', () => {
+  const html = renderToStaticMarkup(React.createElement(RailGridWalkthroughVideo));
+  assert.match(html, /3-Minute Product Walkthrough/);
+  assert.match(html, /8gg8oOBWTA8/);
+  assert.match(html, /Play 3-minute RailGrid India walkthrough video inline/);
+  assert.doesNotMatch(html, /<iframe/i);
 });

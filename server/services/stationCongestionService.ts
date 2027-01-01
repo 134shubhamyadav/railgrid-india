@@ -143,6 +143,6 @@ export function computeStationPlatformCongestion(
       peakBin.halting_count === 0 ? 0 : Math.max(1, Math.ceil(peakBin.platform_dwell_mins / 60)),
     hourly_bins: hourlyBins,
     methodology_note:
-      'Computed directly from all scheduled halting arrivals, departures, terminal turnaround dwells, and passing movements in the 2026 timetable.'
+      'Scheduled Station Activity Index computed strictly from scheduled halting arrivals, departures, terminal turnaround dwells, and passing movements — not actual platform occupancy or live crowd counts.'
   };
 }

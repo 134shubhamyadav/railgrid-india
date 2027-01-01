@@ -1,21 +1,427 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "effective_date": "2027-01-01",
-  "policy": "Non-destructive alias registry. Historical station codes are NEVER deleted from stations.json; aliases map legacy codes to canonical codes without merging physically distinct terminals.",
+  "policy": "Non-destructive alias registry. Historical station codes are NEVER deleted from stations.json; aliases map legacy codes and old/new station names to canonical records for search without merging physically distinct terminals.",
   "aliases": [
-    { "old_code": "MGS", "canonical_code": "DDU", "effective_date": "2018-08-05", "source": "SRC_IRCTC_PRS", "reason": "Mughalsarai renamed Pt. Deen Dayal Upadhyaya Jn" },
-    { "old_code": "ALD", "canonical_code": "PRYJ", "effective_date": "2020-02-20", "source": "SRC_IRCTC_PRS", "reason": "Allahabad Jn renamed Prayagraj Jn" },
-    { "old_code": "JHS", "canonical_code": "VGLJ", "effective_date": "2022-01-01", "source": "SRC_IRCTC_PRS", "reason": "Jhansi Jn renamed Virangana Lakshmibai Jhansi Jn" },
-    { "old_code": "HBJ", "canonical_code": "RKMP", "effective_date": "2021-11-15", "source": "SRC_IRCTC_PRS", "reason": "Habibganj renamed Rani Kamalapati" },
-    { "old_code": "MUV", "canonical_code": "BSBS", "effective_date": "2021-07-15", "source": "SRC_IRCTC_PRS", "reason": "Manduadih renamed Banaras" },
-    { "old_code": "PBH", "canonical_code": "MBDP", "effective_date": "2023-10-09", "source": "SRC_IRCTC_PRS", "reason": "Pratapgarh Jn renamed Maa Belha Devi Dham Pratapgarh Jn" },
-    { "old_code": "AWB", "canonical_code": "CPSN", "effective_date": "2024-01-01", "source": "SRC_IRCTC_PRS", "reason": "Aurangabad renamed Chhatrapati Sambhajinagar" },
-    { "old_code": "UMD", "canonical_code": "DRSV", "effective_date": "2024-01-01", "source": "SRC_IRCTC_PRS", "reason": "Osmanabad renamed Dharashiv" },
-    { "old_code": "JAIS", "canonical_code": "GUGD", "effective_date": "2024-08-27", "source": "SRC_IRCTC_PRS", "reason": "Jais renamed Guru Gorakhnath Dham" },
-    { "old_code": "BCT", "canonical_code": "MMCT", "effective_date": "2018-02-01", "source": "SRC_IRCTC_PRS", "reason": "Mumbai Central code migrated BCT -> MMCT" },
-    { "old_code": "FD", "canonical_code": "AYC", "effective_date": "2021-10-23", "source": "SRC_IRCTC_PRS", "reason": "Faizabad Jn renamed Ayodhya Cantt" },
-    { "old_code": "CSTM", "canonical_code": "CSMT", "effective_date": "2017-06-30", "source": "SRC_IRCTC_PRS", "reason": "Chhatrapati Shivaji Terminus updated to CSMT" },
-    { "old_code": "DHCA", "canonical_code": "DSNB", "effective_date": null, "source": "SRC_DATAMEET_RAILWAYS", "reason": "Cross-border Dhaka Cantonment alias mapping in Bangladesh" }
+    {
+      "old_code": "MGS",
+      "canonical_code": "DDU",
+      "effective_date": "2018-08-05",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Mughalsarai renamed Pt. Deen Dayal Upadhyaya Jn",
+      "old_names": ["Mughalsarai", "Mughal Sarai", "Mughalsarai Junction", "Mughal Sarai Jn"],
+      "new_names": ["Pt. Deen Dayal Upadhyaya Junction", "Pt. Deen Dayal Upadhyaya", "Deen Dayal Upadhyaya Junction", "Deen Dayal Upadhyaya", "DD Upadhyaya"]
+    },
+    {
+      "old_code": "ALD",
+      "canonical_code": "PRYJ",
+      "effective_date": "2020-02-20",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Allahabad Jn renamed Prayagraj Jn",
+      "old_names": ["Allahabad", "Allahabad Junction", "Allahabad Jn"],
+      "new_names": ["Prayagraj", "Prayagraj Junction", "Prayagraj Jn"]
+    },
+    {
+      "old_code": "JHS",
+      "canonical_code": "VGLJ",
+      "effective_date": "2022-01-01",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Jhansi Jn renamed Virangana Lakshmibai Jhansi Jn",
+      "old_names": ["Jhansi", "Jhansi Junction", "Jhansi Jn"],
+      "new_names": ["Virangana Lakshmibai Jhansi", "Virangana Lakshmibai Jhansi Junction", "Virangana Laxmibai Jhansi", "VLB Jhansi"]
+    },
+    {
+      "old_code": "HBJ",
+      "canonical_code": "RKMP",
+      "effective_date": "2021-11-15",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Habibganj renamed Rani Kamalapati",
+      "old_names": ["Habibganj", "Habibganj Bhopal"],
+      "new_names": ["Rani Kamalapati", "Rani Kamlapati", "Kamalapati"]
+    },
+    {
+      "old_code": "MUV",
+      "canonical_code": "BSBS",
+      "effective_date": "2021-07-15",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Manduadih renamed Banaras",
+      "old_names": ["Manduadih", "Maduadih"],
+      "new_names": ["Banaras", "Benares"]
+    },
+    {
+      "old_code": "PBH",
+      "canonical_code": "MBDP",
+      "effective_date": "2023-10-09",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Pratapgarh Jn renamed Maa Belha Devi Dham Pratapgarh Jn",
+      "old_names": ["Pratapgarh", "Pratapgarh Junction", "Partapgarh", "Partapgarh Jn"],
+      "new_names": ["Maa Belha Devi Dham Pratapgarh", "Maa Belha Devi Dham Pratapgarh Jn", "Ma Belhadevi Pratapgarh Jn", "Pratapgarh Junction"]
+    },
+    {
+      "old_code": "AWB",
+      "canonical_code": "CPSN",
+      "effective_date": "2024-01-01",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Aurangabad renamed Chhatrapati Sambhajinagar",
+      "old_names": ["Aurangabad"],
+      "new_names": ["Chhatrapati Sambhajinagar", "Chh. Sambhajinagar", "C Sambhajinagar", "Sambhajinagar", "Sambhaji Nagar"]
+    },
+    {
+      "old_code": "UMD",
+      "canonical_code": "DRSV",
+      "effective_date": "2024-01-01",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Osmanabad renamed Dharashiv",
+      "old_names": ["Osmanabad", "Usmanabad"],
+      "new_names": ["Dharashiv"]
+    },
+    {
+      "old_code": "JAIS",
+      "canonical_code": "GUGD",
+      "effective_date": "2024-08-27",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Jais renamed Guru Gorakhnath Dham",
+      "old_names": ["Jais"],
+      "new_names": ["Guru Gorakhnath Dham"]
+    },
+    {
+      "old_code": "BCT",
+      "canonical_code": "MMCT",
+      "effective_date": "2018-02-01",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Mumbai Central code migrated BCT -> MMCT",
+      "old_names": ["Bombay Central", "Mumbai Central"],
+      "new_names": ["Mumbai Central"]
+    },
+    {
+      "old_code": "FD",
+      "canonical_code": "AYC",
+      "effective_date": "2021-10-23",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Faizabad Jn renamed Ayodhya Cantt",
+      "old_names": ["Faizabad", "Faizabad Junction", "Faizabad Jn"],
+      "new_names": ["Ayodhya Cantt", "Ayodhya Cantonment"]
+    },
+    {
+      "old_code": "CSTM",
+      "canonical_code": "CSMT",
+      "effective_date": "2017-06-30",
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Chhatrapati Shivaji Terminus updated to CSMT",
+      "old_names": ["Bombay VT", "Victoria Terminus", "Mumbai CST", "Chhatrapati Shivaji Terminus"],
+      "new_names": ["Chhatrapati Shivaji Maharaj Terminus", "Mumbai CSMT"]
+    },
+    {
+      "old_code": "DHCA",
+      "canonical_code": "DSNB",
+      "effective_date": null,
+      "source": "SRC_DATAMEET_RAILWAYS",
+      "reason": "Cross-border Dhaka Cantonment alias mapping in Bangladesh",
+      "old_names": ["Dhaca Cantt", "Dhaka Cantt"],
+      "new_names": ["Dhaka Cantonment"]
+    }
+  ],
+  "name_aliases": [
+    {
+      "codes": ["SBC"],
+      "names": ["Bengaluru", "KSR Bengaluru", "KSR Bengaluru City Junction", "Krantivira Sangolli Rayanna", "Bengaluru City", "Bengaluru City Junction", "Bangalore", "Bangalore City Junction"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Bangalore City Jn to Krantivira Sangolli Rayanna (KSR) Bengaluru City Jn (code SBC unchanged; distinct from KSR Kasturi)."
+    },
+    {
+      "codes": ["BNC"],
+      "names": ["Bengaluru", "Bengaluru Cantt", "Bengaluru Cantonment", "Bangalore Cantt", "Bangalore Cantonment"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Bangalore -> Bengaluru city renaming."
+    },
+    {
+      "codes": ["BNCE"],
+      "names": ["Bengaluru", "Bengaluru East", "Bangalore East"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Bangalore -> Bengaluru city renaming."
+    },
+    {
+      "codes": ["SMVB"],
+      "names": ["Bengaluru", "Bangalore", "Sir M Visvesvaraya Terminal", "SMVT Bengaluru", "SMVT Bangalore"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Alternate spelling/city alias for SMVB (kept strictly distinct from BYPL)."
+    },
+    {
+      "codes": ["BNRS"],
+      "names": ["Banaras", "Benares", "Manduadih", "Maduadih"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Active Banaras (BNRS) station entry corresponding to legacy Manduadih (MUV / BSBS)."
+    },
+    {
+      "codes": ["BSB", "BCY"],
+      "names": ["Benares", "Kashi", "Varanasi"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Common historical and alternate city name spellings for Varanasi (kept distinct from BNRS Banaras)."
+    },
+    {
+      "codes": ["EPR", "PBHD"],
+      "names": ["Elphinstone Road", "Mumbai Elphinstone Road", "Prabhadevi"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Elphinstone Road (EPR) to Prabhadevi (PBHD)."
+    },
+    {
+      "codes": ["HBD", "NDPM"],
+      "names": ["Hoshangabad", "Narmadapuram"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Hoshangabad to Narmadapuram."
+    },
+    {
+      "codes": ["GR", "KLBG"],
+      "names": ["Gulbarga", "Kalaburagi"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Gulbarga to Kalaburagi."
+    },
+    {
+      "codes": ["ANG"],
+      "names": ["Ahmednagar", "Ahmadnagar", "Ahilyanagar"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Ahmednagar to Ahilyanagar."
+    },
+    {
+      "codes": ["GGN"],
+      "names": ["Gurugram", "Gurgaon"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Gurgaon to Gurugram."
+    },
+    {
+      "codes": ["AY"],
+      "names": ["Ayodhya", "Ayodhya Dham", "Ayodhya Junction", "Ayodhya Dham Junction"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Ayodhya Junction to Ayodhya Dham Junction."
+    },
+    {
+      "codes": ["PCOI", "PRRB", "PYGS", "ALY"],
+      "names": ["Allahabad", "Prayagraj"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Allahabad -> Prayagraj city renaming across terminal stations."
+    },
+    {
+      "codes": ["TVC", "TVP", "TVCS"],
+      "names": ["Thiruvananthapuram", "Trivandrum"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Trivandrum -> Thiruvananthapuram city name alignment."
+    },
+    {
+      "codes": ["TVCN", "KCVL"],
+      "names": ["Thiruvananthapuram North", "Trivandrum North", "Kochuveli", "Thiruvananthapuram", "Trivandrum"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Kochuveli (KCVL) to Thiruvananthapuram North (TVCN)."
+    },
+    {
+      "codes": ["TCR"],
+      "names": ["Thrissur", "Trichur", "Thrisur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Spelling alignment between Thrisur (legacy DB spelling), Thrissur, and Trichur."
+    },
+    {
+      "codes": ["BGM"],
+      "names": ["Belagavi", "Belgaum"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Belgaum to Belagavi."
+    },
+    {
+      "codes": ["MYS"],
+      "names": ["Mysuru", "Mysore"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Mysore to Mysuru."
+    },
+    {
+      "codes": ["UBL"],
+      "names": ["Hubballi", "Hubli", "SSS Hubballi"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Hubli to Siddharoodha Swamiji Hubballi."
+    },
+    {
+      "codes": ["MAJN", "MAQ"],
+      "names": ["Mangaluru", "Mangalore"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Mangalore to Mangaluru."
+    },
+    {
+      "codes": ["SMET", "SME"],
+      "names": ["Shivamogga", "Shimoga"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Shimoga to Shivamogga."
+    },
+    {
+      "codes": ["BJP"],
+      "names": ["Vijayapura", "Bijapur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Bijapur to Vijayapura."
+    },
+    {
+      "codes": ["BAY", "BYC"],
+      "names": ["Ballari", "Bellary"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Bellary to Ballari."
+    },
+    {
+      "codes": ["HPT"],
+      "names": ["Hosapete", "Hospet"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Hospet to Hosapete."
+    },
+    {
+      "codes": ["TK"],
+      "names": ["Tumakuru", "Tumkur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Tumkur to Tumakuru."
+    },
+    {
+      "codes": ["PDY"],
+      "names": ["Pondicherry", "Puducherry"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Pondicherry to Puducherry."
+    },
+    {
+      "codes": ["CLT"],
+      "names": ["Calicut", "Kozhikode"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Kozhikode."
+    },
+    {
+      "codes": ["QLN"],
+      "names": ["Quilon", "Kollam"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Kollam."
+    },
+    {
+      "codes": ["PGT", "PGTN"],
+      "names": ["Palghat", "Palakkad"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Palakkad."
+    },
+    {
+      "codes": ["ALLP"],
+      "names": ["Alappuzha", "Alleppey"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Alappuzha."
+    },
+    {
+      "codes": ["CAN", "CS"],
+      "names": ["Cannanore", "Kannur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Kannur."
+    },
+    {
+      "codes": ["TN"],
+      "names": ["Thoothukudi", "Tuticorin"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming of Tuticorin to Thoothukudi."
+    },
+    {
+      "codes": ["TJ"],
+      "names": ["Tanjore", "Thanjavur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official name mapping for Thanjavur."
+    },
+    {
+      "codes": ["TPJ"],
+      "names": ["Trichy", "Trichinopoly", "Tiruchirappalli", "Tiruchchirappalli"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Common abbreviation and legacy spelling for Tiruchirappalli."
+    },
+    {
+      "codes": ["UAM"],
+      "names": ["Ooty", "Udhagamandalam", "Udagamandalam", "Ootacamund"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Common and official spellings for Udagamandalam (Ooty)."
+    },
+    {
+      "codes": ["CAPE"],
+      "names": ["Cape Comorin", "Kanniyakumari", "Kanyakumari"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and alternate spellings for Kanyakumari."
+    },
+    {
+      "codes": ["MAS", "MS", "MSB"],
+      "names": ["Madras", "Chennai"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Madras -> Chennai city renaming."
+    },
+    {
+      "codes": ["MSD"],
+      "names": ["Mumbai Masjid", "Bombay Masjid", "Masjid Bunder"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Station saved as BOMBAY MASJID; map to Mumbai as well."
+    },
+    {
+      "codes": ["SDAH", "KOAA", "SHM", "HWH"],
+      "names": ["Calcutta", "Kolkata"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official Calcutta -> Kolkata city renaming for major rail terminals."
+    },
+    {
+      "codes": ["BRC"],
+      "names": ["Baroda", "Vadodara"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Vadodara."
+    },
+    {
+      "codes": ["PUNE"],
+      "names": ["Poona", "Pune"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Pune."
+    },
+    {
+      "codes": ["VSKP"],
+      "names": ["Vizag", "Waltair", "Visakhapatnam"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Common and legacy name mapping for Visakhapatnam."
+    },
+    {
+      "codes": ["CNB"],
+      "names": ["Cawnpore", "Kanpur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Kanpur."
+    },
+    {
+      "codes": ["JBP"],
+      "names": ["Jubbulpore", "Jabalpur"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Jabalpur."
+    },
+    {
+      "codes": ["GHY"],
+      "names": ["Gauhati", "Guwahati"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Guwahati."
+    },
+    {
+      "codes": ["BZA"],
+      "names": ["Bezwada", "Vijayawada"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Vijayawada."
+    },
+    {
+      "codes": ["BWN"],
+      "names": ["Burdwan", "Barddhaman"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Barddhaman."
+    },
+    {
+      "codes": ["SML"],
+      "names": ["Simla", "Shimla"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Legacy and official city name mapping for Shimla."
+    },
+    {
+      "codes": ["RBGJ", "SBDR"],
+      "names": ["Robertsganj", "Roberts Ganj", "Sonbhadra"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "Official renaming and spacing normalization for Robertsganj / Sonbhadra."
+    },
+    {
+      "codes": ["TATA"],
+      "names": ["Jamshedpur", "Tatanagar"],
+      "source": "SRC_IRCTC_PRS",
+      "reason": "City name alias mapping for Tatanagar Junction (serving Jamshedpur)."
+    }
   ],
   "non_merge_decisions": [
     {

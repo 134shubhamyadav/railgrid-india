@@ -9,6 +9,7 @@ interface StationOption {
   state: string | null;
   railway_zone_code: string | null;
   scheduled_train_count?: number;
+  matched_alias?: string;
 }
 
 interface StationAutocompleteInputProps {
@@ -184,6 +185,11 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
                 <div className="min-w-0">
                   <span className="font-mono font-semibold text-[#0049ff] mr-2">{opt.station_code}</span>
                   <span className="font-medium truncate">{opt.station_name}</span>
+                  {opt.matched_alias && (
+                    <span className="block text-[10px] text-slate-500 truncate mt-0.5">
+                      aka {opt.matched_alias}
+                    </span>
+                  )}
                 </div>
                 <span className="text-[11px] text-slate-500 shrink-0 font-mono">
                   {opt.railway_zone_code || opt.state || ''}

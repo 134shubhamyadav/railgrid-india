@@ -22,11 +22,6 @@ const OVERPASS_ENDPOINTS = [
   'https://overpass.kumi.systems/api/interpreter'
 ];
 
-const OFFICIAL_ZONES = new Set([
-  'CR', 'ER', 'ECR', 'ECoR', 'NR', 'NCR', 'NER', 'NFR', 'NWR',
-  'SR', 'SCR', 'SER', 'SECR', 'SWR', 'WR', 'WCR', 'SCOR', 'MTP', 'KR', 'KRCL'
-]);
-
 function readProcessed(baseName) {
   const gz = path.join(PROC, `${baseName}.json.gz`);
   const plain = path.join(PROC, `${baseName}.json`);
@@ -275,8 +270,8 @@ function backfillZoneAndDivisionFromAdjacency(stations, routesByTrain) {
     }
   }
 
-  let zonesInferred = 0;
-  let divisionsInferred = 0;
+  const zonesInferred = 0;
+  const divisionsInferred = 0;
 
   // Ownership policy: never infer station zone/division from corridor neighbors.
   void neighbors;

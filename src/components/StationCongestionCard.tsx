@@ -70,9 +70,9 @@ const TIER_STYLES: Record<
   },
   LOW: {
     label: 'Low Activity',
-    text: 'text-emerald-400',
-    bar: 'bg-emerald-400',
-    hex: '#34d399'
+    text: 'text-emerald-700',
+    bar: 'bg-emerald-500',
+    hex: '#10b981'
   }
 };
 
@@ -90,10 +90,10 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-[#0f172a]">
             <Gauge className="w-3.5 h-3.5 text-[#0049ff] shrink-0" />
-            <span>Scheduled Platform Activity Index</span>
+            <span>Scheduled Station Activity Index</span>
             <MethodologyHint
-              label="Explain Scheduled Platform Activity Index"
-              content="Derived solely from scheduled timetable halts, passing trains, and cumulative platform dwell minutes — not real-time passenger crowd sensors or live platform occupancy."
+              label="Explain Scheduled Station Activity Index"
+              content="Derived solely from scheduled timetable halts, passing trains, and cumulative platform dwell minutes — not actual platform occupancy or live passenger crowd counts."
             />
           </div>
           <div className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
@@ -142,7 +142,7 @@ export const StationCongestionCard: React.FC<StationCongestionCardProps> = ({
           <div
             className="h-32 w-full bg-slate-50 border border-slate-200/80 rounded-lg px-2 pt-2 pb-1"
             role="img"
-            aria-label={`24-hour scheduled platform activity chart for ${stationCode}, peaking at ${congestion.peak_window_label}`}
+            aria-label={`24-hour scheduled station activity chart for ${stationCode}, peaking at ${congestion.peak_window_label}`}
           >
             <ResponsiveContainer width="100%" height={112} initialDimension={{ width: 340, height: 112 }}>
               <BarChart data={congestion.hourly_bins} margin={{ top: 4, right: 2, left: -24, bottom: 0 }}>

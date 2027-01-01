@@ -19,6 +19,7 @@ import { StationAutocompleteInput } from './StationAutocompleteInput';
 import { QuickFareCalculatorWidget } from './QuickFareCalculatorWidget';
 import { RailHeroBackdrop } from './RailHeroBackdrop';
 import { MotionShowcaseSection } from './MotionShowcaseSection';
+import { RailGridWalkthroughVideo } from './RailGridWalkthroughVideo';
 import { SavedBookmarksStrip } from './SavedBookmarksStrip';
 import metrics from '../data/generated_metrics.json';
 import {
@@ -87,7 +88,7 @@ const ROLE_SHOWCASE = [
     id: 'commuters',
     label: 'Daily Commuters',
     title: 'Track schedules & suburban corridors at a glance.',
-    desc: 'Inspect station arrival patterns, 24-hour IST platform activity load, and real-time GPS corridor snapping for active services.',
+    desc: 'Inspect station arrival patterns, 24-hour IST station activity load, and real-time GPS corridor snapping for active services.',
     cta: 'Open Schedule Tracker',
     tab: 'live',
     image: '/images/rail/vande_bharat_sleeper_jun2026.jpg'
@@ -616,6 +617,10 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         normalizedStopsCount={q.schedules.normalized_stop_count}
         onNavigateTab={onNavigateTab}
       />
+
+      {/* 3. Inline 3-Minute RailGrid Walkthrough Video (loads only on click) */}
+      <LusionCrosshairDivider label="VIDEO WALKTHROUGH · 3 MIN" />
+      <RailGridWalkthroughVideo />
 
       {/* 4. High-Contrast Dark Role Showcase Card */}
       <LusionCrosshairDivider label="02 · BUILT FOR EVERYONE" />

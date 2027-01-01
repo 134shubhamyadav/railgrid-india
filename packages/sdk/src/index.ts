@@ -179,7 +179,7 @@ export class RailGridClient {
     limit?: number;
     type?: string;
     zone?: string;
-    status?: 'ACTIVE' | 'ARCHIVED' | 'ALL';
+    status?: 'ACTIVE' | 'HISTORICAL' | 'ARCHIVED' | 'ALL';
     serviceType?: string;
     day?: string;
     sort?: 'number' | 'name' | 'distance' | 'stops';
@@ -236,6 +236,55 @@ export class RailGridClient {
 
   getDataSources() {
     return this.request<ApiEnvelope<Record<string, unknown>>>('/api/v1/data-sources');
+  }
+
+  getChanges(params?: {
+    since?: string;
+    category?: string;
+    entityType?: 'station' | 'train' | 'route' | 'osm_track';
+    q?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    return this.request<PaginatedEnvelope<Record<string, unknown>> & { summary?: Record<string, unknown> }>(
+      '/api/v1/changes',
+      params
+    );
+  }
+
+  getReconciliation(params?: {
+    issue?: 'missing_coords' | 'missing_zone' | 'missing_division' | 'missing_state' | 'coord_outlier';
+    confidence?: string;
+    zone?: string;
+    state?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    return this.request<
+      PaginatedEnvelope<Record<string, unknown>> & { policy?: string; summary?: Record<string, unknown> }
+    >('/api/v1/reconciliation', params);
+  }
+
+  getTopology() {
+    return this.request<ApiEnvelope<Record<string, unknown>>>('/api/v1/topology');
+  }
+
+  getHistory(params?: {
+    kind?: 'all' | 'trains' | 'renamings';
+    zone?: string;
+    type?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    return this.request<
+      PaginatedEnvelope<Record<string, unknown>> & {
+        kind: string;
+        summary: Record<string, unknown>;
+        station_renamings?: Array<Record<string, unknown>>;
+      }
+    >('/api/v1/history', params);
   }
 
   getDatasetDownloadUrl(artifactId: string): string {

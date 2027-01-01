@@ -167,10 +167,10 @@
       "format": "JSON",
       "record_count": 13,
       "api_endpoint": "/api/v1/stations/:code",
-      "description": "Non-destructive legacy station code alias registry and explicit non-merge decisions (BYPL != SMVB).",
+      "description": "Non-destructive legacy station code and old/new station name alias registry (13 code aliases, 50 name alias groups) and explicit non-merge decisions (BYPL != SMVB).",
       "path": "datasets/registries/station_alias_registry.json",
-      "bytes": 2759,
-      "sha256": "b175aaba6733f108b48fd546ed15e3b1a301ca9f880d5228680e59a4a8c6a8fa"
+      "bytes": 15259,
+      "sha256": "49b5a0819d23b2bf8e72ba67097ce5bd483cbee37cdf6ff4e2214a6d791e99ce"
     },
     {
       "id": "india_states_geojson",
@@ -203,7 +203,7 @@
       "description": "Automated internal consistency, schema, provenance, and GeoJSON validation report computed directly from dataset files.",
       "path": "datasets/quality-reports/dataset-quality.json",
       "bytes": 11468,
-      "sha256": "4cb191fe1e5b29178d7b7e356276f019ec3d727cd460263912393833cdbf0263",
+      "sha256": "c8d90cb8962c9713f75eefc387852840677ebc6ac0a39d773e4364c8ebfc70db",
       "size_bytes": 11468
     },
     {

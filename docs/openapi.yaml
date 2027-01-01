@@ -36,6 +36,15 @@ paths:
       responses:
         '200':
           description: Endpoint directory and dataset version metadata
+  /api/v1/health:
+    get:
+      tags: [Discovery]
+      summary: API v1 health and readiness check
+      responses:
+        '200':
+          description: Service ready with loaded dataset counts
+        '503':
+          description: Datasets not yet loaded
   /api/v1/stations:
     get:
       tags: [Stations]
@@ -261,6 +270,100 @@ paths:
       responses:
         '200':
           description: Independent cross-verification report JSON
+  /api/v1/changes:
+    get:
+      tags: [Datasets & Quality]
+      summary: Incremental Change Intelligence feed (added trains, forensic repairs, official renamings, and audit logs)
+      parameters:
+        - name: since
+          in: query
+          schema: { type: string, format: date }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: entityType
+          in: query
+          schema: { type: string, enum: [station, train, route, osm_track] }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Paginated change intelligence feed JSON
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/reconciliation:
+    get:
+      tags: [Datasets & Quality]
+      summary: Proposal-only station metadata reconciliation queue (zero auto-overwrites)
+      parameters:
+        - name: issue
+          in: query
+          schema: { type: string, enum: [missing_coords, missing_zone, missing_division, missing_state, coord_outlier] }
+        - name: confidence
+          in: query
+          schema: { type: string }
+        - name: zone
+          in: query
+          schema: { type: string }
+        - name: state
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Paginated station reconciliation proposals JSON
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/topology:
+    get:
+      tags: [Datasets & Quality]
+      summary: Physical OSM track centerline layer (ODbL 1.0) vs timetable link graph layer (CC BY 4.0) topology report
+      responses:
+        '200':
+          description: Separated topology metrics and OSM attribute coverage JSON
+  /api/v1/history:
+    get:
+      tags: [Datasets & Quality]
+      summary: Historical train catalog and official station renaming explorer
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string, enum: [all, trains, renamings] }
+        - name: zone
+          in: query
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Paginated historical train records and verified station code transitions JSON
+        '400':
+          $ref: '#/components/responses/BadRequest'
   /api/v1/data-sources:
     get:
       tags: [Datasets & Quality]
