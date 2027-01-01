@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type NextFunction, type Router } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { loadStationAliasIndex, scoreAndFilterStations } from '../services/stationSearchService';
+import { loadStationAliasIndex, scoreAndFilterStations } from '../services/stationSearchService.js';
 
 export interface ApiV1Deps {
   stations: any[];
