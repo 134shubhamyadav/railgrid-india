@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "RailGrid India"
+message: "If you use RailGrid India datasets, APIs, or geospatial layers in your research or application, please cite it using the metadata from this file."
+type: dataset
+authors:
+  - family-names: Yadav
+    given-names: Shubham
+repository-code: "https://github.com/134shubhamyadav/railgrid-india"
+url: "https://railgridindia.vercel.app"
+license: Apache-2.0
+version: "2.0.0"
+date-released: "2027-01-01"
+keywords:
+  - indian-railways
+  - open-data
+  - geojson
+  - sqlite
+  - gis
+  - journey-planner
+  - openapi
+  - rest-api
