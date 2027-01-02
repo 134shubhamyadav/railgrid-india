@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Railway Explorer & Journey Planner
+    url: https://railgridindia.vercel.app
+    about: Search stations, routes, and schedules on the live web app before reporting a data issue
+  - name: Contributing Guide & Local Setup
+    url: https://github.com/134shubhamyadav/railgrid-india/blob/main/CONTRIBUTING.md
+    about: Read contributor guidelines, dataset validation checks, and PR workflow
+  - name: Security Policy
+    url: https://github.com/134shubhamyadav/railgrid-india/blob/main/SECURITY.md
+    about: Review responsible disclosure instructions for security vulnerabilities (avoid public issues)
